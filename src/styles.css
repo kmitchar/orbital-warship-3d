@@ -1,0 +1,922 @@
+:root {
+    --bg-deep: #02040a;
+    --panel-bg: rgba(8, 13, 22, 0.78);
+    --panel-border: rgba(162, 192, 224, 0.24);
+    --panel-border-hi: rgba(208, 228, 250, 0.52);
+    --text-main: #edf3fa;
+    --text-sub: #9ab0c7;
+    --text-dim: #60768f;
+    --accent-amber: #f0a846;
+    --accent-danger: #e5534b;
+    --accent-safe: #3fb984;
+    --font-ui: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+  }
+
+  #gl-canvas, #hud-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #gl-canvas { z-index: 1; cursor: grab; }
+  #gl-canvas.dragging { cursor: grabbing; }
+  #gl-canvas.combat { cursor: crosshair; }
+  #hud-canvas { z-index: 5; pointer-events: none; }
+
+  .panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ====== HANGAR OVERLAY (WoT Blitz Garage Layout) ====== */
+  #hangar-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  #hangar-overlay.hidden { opacity: 0; visibility: hidden; }
+
+  /* Subtle top & bottom vignettes so icons/text pop over bright Earth limb */
+  #hangar-overlay::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; height: 92px;
+    background: linear-gradient(180deg, rgba(4, 8, 16, 0.72), rgba(4, 8, 16, 0));
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* ---- TOP BAR ---- */
+  .wot-topbar {
+    height: 58px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 12px 0 64px;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .wot-player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+    justify-self: start;
+  }
+  .wot-emblem {
+    width: 38px;
+    height: 40px;
+    background: linear-gradient(160deg, #1d3556, #0d1a2c);
+    border: 1.5px solid #e0a648;
+    clip-path: polygon(50% 0%, 96% 18%, 88% 76%, 50% 100%, 12% 76%, 4% 18%);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffd98a;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  }
+  .wot-player-meta { line-height: 1.18; }
+  .wot-pname { font-size: 13.5px; font-weight: 700; color: #f2f6fb; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+  .wot-pname span { color: var(--accent-amber); font-weight: 700; font-size: 12px; margin-left: 4px; }
+  .wot-prank { font-size: 10.5px; color: #a9c0d8; letter-spacing: 0.06em; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+
+  /* Iconic Centered Orange BATTLE! Cluster */
+  .wot-battle-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .wot-side-pill {
+    appearance: none;
+    height: 38px;
+    min-width: 44px;
+    padding: 0 10px;
+    border: 1px solid rgba(185, 212, 240, 0.34);
+    background: linear-gradient(180deg, rgba(24, 34, 48, 0.84), rgba(10, 16, 26, 0.90));
+    color: #e6f0fb;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .wot-side-pill:hover { border-color: var(--accent-amber); background: rgba(34, 48, 68, 0.94); }
+  .wot-side-pill.amber { border-color: rgba(240, 168, 70, 0.55); color: #ffd992; }
+  .wot-side-pill svg { width: 15px; height: 15px; }
+
+  .launch-btn {
+    appearance: none;
+    height: 44px;
+    min-width: 176px;
+    padding: 0 28px;
+    border: 1px solid #ffd17a;
+    border-bottom: 3px solid #9f4b0c;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ffbd4a 0%, #f18c18 52%, #d4650c 100%);
+    color: #fffdf8;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.20em;
+    text-shadow: 0 1px 4px rgba(80, 30, 0, 0.72);
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(241, 140, 24, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.1s ease, filter 0.14s ease;
+  }
+  .launch-btn:hover { filter: brightness(1.08); }
+  .launch-btn:active { transform: translateY(1px); }
+
+  /* Right Telemetry / Resource Bar */
+  .wot-resources {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 12px;
+    pointer-events: auto;
+  }
+  .wot-res-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #edf3fa;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.92);
+  }
+  .wot-res-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .wot-top-accent-btn {
+    appearance: none;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(110, 232, 165, 0.65);
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(42, 168, 92, 0.90), rgba(22, 118, 60, 0.92));
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(32, 148, 78, 0.36);
+    transition: filter 0.14s;
+  }
+  .wot-top-accent-btn:hover { filter: brightness(1.12); }
+  .wot-top-accent-btn.muted {
+    border-color: rgba(180, 198, 218, 0.4);
+    background: rgba(30, 40, 56, 0.85);
+    color: #9ab0c7;
+    box-shadow: none;
+  }
+
+  /* ---- LEFT VERTICAL ICON RAIL (WoT Blitz Sidebar) ---- */
+  .wot-left-rail {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 52px;
+    background: linear-gradient(180deg, rgba(10, 16, 26, 0.78), rgba(6, 10, 18, 0.84));
+    border-right: 1px solid rgba(170, 200, 230, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 122px;
+    gap: 6px;
+    z-index: 22;
+    pointer-events: auto;
+  }
+  .wot-rail-logo {
+    width: 34px; height: 34px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(240, 168, 70, 0.55);
+    background: rgba(16, 26, 40, 0.85);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .wot-rail-logo::before { content: ""; position: absolute; width: 18px; height: 2px; background: var(--accent-amber); }
+  .wot-rail-logo::after { content: ""; position: absolute; width: 2px; height: 14px; background: #edf3fa; }
+
+  .wot-rail-btn {
+    appearance: none;
+    width: 40px; height: 42px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: rgba(210, 226, 244, 0.78);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    transition: all 0.15s;
+  }
+  .wot-rail-btn svg { width: 18px; height: 18px; }
+  .wot-rail-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .wot-rail-btn.active {
+    color: #ffd992;
+    border-color: rgba(240, 168, 70, 0.45);
+    background: rgba(240, 168, 70, 0.14);
+  }
+  .wot-rail-spacer { flex: 1; }
+
+  /* ---- MIDDLE OPEN STAGE WITH SLIM FLOATING BANNERS ---- */
+  .wot-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    pointer-events: none;
+  }
+
+  .wot-float-left {
+    position: absolute;
+    top: 18px;
+    left: 66px;
+    width: 214px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: auto;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .wot-float-left.collapsed { opacity: 0; transform: translateX(-16px); pointer-events: none; }
+
+  .wot-float-right {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    width: 214px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: auto;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .wot-float-right.collapsed { opacity: 0; transform: translateX(16px); pointer-events: none; }
+
+  .wot-banner-card {
+    background: rgba(10, 16, 26, 0.64);
+    border: 1px solid rgba(176, 206, 236, 0.24);
+    border-left: 3px solid var(--accent-amber);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    border-radius: 2px;
+  }
+  .wot-banner-card.right {
+    border-left: 1px solid rgba(176, 206, 236, 0.24);
+    border-right: 3px solid #4da3ff;
+  }
+  .wot-banner-card.orbit-card {
+    border-right-color: #3fb984;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #c2d6ec;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-label span.code {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--accent-amber);
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 48px 1fr 26px;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 10.5px;
+  }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-name { color: #b5cbe0; }
+  .stat-track { height: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; border-radius: 2px; }
+  .stat-fill { height: 100%; background: var(--text-main); transition: width 0.25s ease; }
+  .stat-val { font-family: var(--font-mono); font-size: 10.5px; text-align: right; color: #f0f5fa; }
+
+  .special-box {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(160, 190, 220, 0.16);
+    font-size: 10px;
+    line-height: 1.4;
+    color: #c4d6e8;
+  }
+  .special-box strong { color: var(--accent-amber); }
+
+  .seg-row { display: flex; gap: 3px; }
+  .seg-btn {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    border: 1px solid rgba(160, 190, 224, 0.22);
+    background: rgba(14, 22, 36, 0.68);
+    color: #b5cbe0;
+    padding: 4px 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    border-radius: 2px;
+    transition: all 0.14s ease;
+  }
+  .seg-btn:hover { color: #fff; border-color: var(--panel-border-hi); }
+  .seg-btn.active {
+    background: rgba(240, 168, 70, 0.22);
+    border-color: var(--accent-amber);
+    color: #ffdfa0;
+  }
+  .slot-group { margin-bottom: 6px; }
+  .slot-group:last-child { margin-bottom: 0; }
+  .slot-title { font-size: 9.5px; color: #9ab3cc; margin-bottom: 3px; display: flex; justify-content: space-between; }
+
+  /* Help Popover */
+  .wot-help-popover {
+    position: absolute;
+    left: 66px;
+    bottom: 16px;
+    width: 248px;
+    pointer-events: auto;
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: #d4e2f0;
+  }
+  .wot-help-popover.hidden { display: none; }
+  .wot-help-popover kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #ffd98a;
+    border: 1px solid rgba(240, 168, 70, 0.45);
+    padding: 0 4px;
+    margin-right: 4px;
+    background: rgba(240, 168, 70, 0.1);
+  }
+
+  /* ---- BOTTOM AREA: SHIP TITLE + WoT EQUIPMENT STRIP + NATION CAROUSEL ---- */
+  .wot-bottom-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+  }
+
+  .wot-ship-caption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 10px 3px 12px;
+    background: rgba(6, 12, 22, 0.56);
+    border: 1px solid rgba(180, 208, 236, 0.20);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 3px;
+    pointer-events: auto;
+  }
+  .showcase-badge {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: #c2d6ec;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.95);
+  }
+  .showcase-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.10em;
+    margin: 0;
+    color: #f4f8fc;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.95);
+  }
+  .cam-pill-btn {
+    appearance: none;
+    border: 1px solid rgba(190, 214, 240, 0.34);
+    background: rgba(8, 15, 26, 0.72);
+    color: #c6d8ec;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 9px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .cam-pill-btn:hover { border-color: var(--panel-border-hi); color: #fff; }
+  .cam-pill-btn.active {
+    border-color: var(--accent-amber);
+    background: rgba(240, 168, 70, 0.24);
+    color: #ffdfa0;
+  }
+
+  /* Iconic WoT Blitz Horizontal Equipment / Ammo Strip */
+  .wot-equip-strip {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 14px 5px;
+    background: linear-gradient(180deg, rgba(10, 16, 26, 0.24), rgba(6, 10, 18, 0.62));
+    border-top: 1px solid rgba(185, 210, 238, 0.14);
+    border-radius: 4px 4px 0 0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+  .wot-eq-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .wot-eq-label {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: #b8cce0;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  }
+  .wot-eq-slots {
+    display: flex;
+    gap: 4px;
+  }
+  .wot-eq-divider {
+    width: 1px;
+    height: 36px;
+    background: rgba(185, 210, 238, 0.20);
+    margin: 0 2px 4px;
+  }
+  .wot-eq-btn {
+    appearance: none;
+    position: relative;
+    width: 58px;
+    height: 44px;
+    border: 1px solid rgba(170, 200, 230, 0.22);
+    border-bottom: 2px solid rgba(170, 200, 230, 0.28);
+    border-radius: 3px;
+    background: rgba(12, 20, 32, 0.72);
+    color: #c8d9eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px 2px 3px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .wot-eq-btn:hover {
+    background: rgba(24, 38, 58, 0.90);
+    border-color: rgba(210, 230, 250, 0.55);
+    color: #fff;
+  }
+  .wot-eq-btn.active {
+    background: rgba(240, 168, 70, 0.18);
+    border-color: rgba(240, 168, 70, 0.55);
+    border-bottom: 2.5px solid #ffb74a;
+    color: #ffe3a8;
+    box-shadow: 0 0 12px rgba(240, 168, 70, 0.22);
+  }
+  .wot-eq-btn svg { width: 22px; height: 18px; }
+  .wot-eq-btn .eq-name { font-size: 9px; font-weight: 700; line-height: 1.05; white-space: nowrap; }
+  .wot-eq-btn .eq-cnt {
+    position: absolute;
+    top: 2px; right: 3px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #ffd37d;
+  }
+
+  /* Iconic WoT Blitz Bottom Vehicle Carousel Dock */
+  .wot-carousel-bar {
+    width: 100%;
+    height: 102px;
+    padding: 7px 14px 7px 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(180deg, rgba(10, 16, 26, 0.66), rgba(4, 7, 13, 0.94));
+    border-top: 1px solid rgba(180, 206, 234, 0.24);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    pointer-events: auto;
+  }
+  .faction-grid {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    justify-content: center;
+    flex: 1;
+    max-width: 980px;
+  }
+  .faction-btn {
+    appearance: none;
+    flex: 1;
+    max-width: 236px;
+    height: 86px;
+    border: 1.5px solid rgba(175, 204, 234, 0.26);
+    border-radius: 3px;
+    background: #101927;
+    color: var(--text-main);
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    font-family: inherit;
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .faction-btn:hover { border-color: rgba(232, 240, 250, 0.62); transform: translateY(-2px); }
+  .faction-btn.active {
+    border-color: #ffb84d;
+    box-shadow: 0 0 0 1px rgba(255, 184, 77, 0.5), 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 22px rgba(255, 184, 77, 0.16);
+    transform: translateY(-2px);
+  }
+  /* Diagonal Faction Flag Backgrounds echoing WoT Blitz carousel cards */
+  .faction-btn[data-faction="cn"] {
+    background: linear-gradient(128deg, #741614 0%, #3d1114 48%, #1a1e2a 100%);
+  }
+  .faction-btn[data-faction="us"] {
+    background: linear-gradient(128deg, #13366e 0%, #1c2846 46%, #4d1924 100%);
+  }
+  .faction-btn[data-faction="ru"] {
+    background: linear-gradient(128deg, #3c4636 0%, #2b302d 46%, #592614 100%);
+  }
+  .faction-btn[data-faction="eu"] {
+    background: linear-gradient(128deg, #0f3a6b 0%, #162b46 52%, #183d54 100%);
+  }
+  .f-flag-deco {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.42;
+  }
+  .f-thumb {
+    position: absolute;
+    inset: 2px 2px 4px 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 6px);
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+    pointer-events: none;
+  }
+  .f-card-top {
+    position: absolute;
+    top: 4px; left: 6px; right: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+  }
+  .f-tier {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.95);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .f-tier i {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: var(--f-color);
+    transform: rotate(45deg);
+    border: 1px solid rgba(255,255,255,0.65);
+  }
+  .f-role-tag {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: rgba(180, 42, 34, 0.88);
+    border: 1px solid rgba(255, 196, 150, 0.4);
+    color: #fff3e6;
+    letter-spacing: 0.04em;
+  }
+  .faction-btn[data-faction="us"] .f-role-tag { background: rgba(24, 90, 178, 0.88); }
+  .faction-btn[data-faction="ru"] .f-role-tag { background: rgba(168, 86, 22, 0.90); }
+  .faction-btn[data-faction="eu"] .f-role-tag { background: rgba(22, 118, 148, 0.88); }
+
+  .f-card-bot {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 12px 7px 4px;
+    background: linear-gradient(180deg, rgba(0,0,0,0), rgba(4,7,12,0.86));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 2;
+  }
+  .f-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #8ee3ff;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.95);
+  }
+  .faction-btn.active .f-name { color: #ffe094; }
+  .f-code-mini {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: rgba(220, 232, 246, 0.82);
+  }
+
+  .wot-filter-btn {
+    appearance: none;
+    width: 44px;
+    height: 86px;
+    border: 1px solid rgba(175, 204, 234, 0.28);
+    border-radius: 3px;
+    background: rgba(18, 28, 42, 0.82);
+    color: #d6e4f2;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s;
+  }
+  .wot-filter-btn:hover { border-color: var(--accent-amber); color: #ffd98a; }
+  .wot-filter-btn.active { border-color: var(--accent-amber); background: rgba(240, 168, 70, 0.16); color: #ffd98a; }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--panel-border);
+    background: rgba(10, 16, 28, 0.78);
+    color: var(--text-main);
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 2px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--panel-border-hi); background: rgba(20, 31, 48, 0.92); }
+
+  /* ====== IN-GAME HUD ====== */
+  #hud-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.25s ease;
+  }
+  #hud-overlay.hidden { opacity: 0; visibility: hidden; }
+
+  .hud-top {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  .hud-score-strip {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .faction-pip-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-left: 2px solid var(--f-color);
+  }
+  .pip-dots { display: flex; gap: 3px; }
+  .pip-dot {
+    width: 8px; height: 8px;
+    border: 1px solid var(--f-color);
+    background: var(--f-color);
+  }
+  .pip-dot.dead { background: transparent; opacity: 0.3; }
+  .hud-timer {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 0 8px;
+    border-left: 1px solid var(--panel-border);
+    border-right: 1px solid var(--panel-border);
+  }
+  .hud-controls { display: flex; gap: 6px; pointer-events: auto; }
+
+  #hud-warning {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    border: 1px solid rgba(229, 83, 75, 0.78);
+    background: rgba(68, 16, 16, 0.74);
+    color: #ffd5d2;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #hud-warning.show { opacity: 1; }
+
+  #kill-feed {
+    position: absolute;
+    top: 56px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+  .feed-item {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    background: rgba(8, 14, 24, 0.78);
+    border: 1px solid var(--panel-border);
+    border-right: 2px solid var(--accent-amber);
+    color: #dce7f5;
+  }
+
+  .hud-ship-panel {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    width: 266px;
+    padding: 11px 13px;
+  }
+  .ship-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .ship-callsign { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+  .tag-row { display: flex; gap: 4px; }
+  .sas-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 2px 5px;
+    border: 1px solid var(--panel-border);
+    color: var(--text-sub);
+  }
+  .sas-tag.drift { border-color: var(--accent-amber); color: var(--accent-amber); }
+
+  .meter { margin-bottom: 7px; }
+  .meter-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-sub); margin-bottom: 3px; }
+  .meter-bar { height: 7px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .meter-fill { height: 100%; width: 100%; transition: width 0.08s linear; }
+
+  .hud-abilities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
+  .ab-box {
+    border: 1px solid var(--panel-border);
+    background: rgba(12, 20, 34, 0.72);
+    padding: 5px 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ab-box.ready { border-color: rgba(232, 239, 248, 0.44); }
+  .ab-box.active { border-color: var(--accent-amber); background: rgba(240, 168, 70, 0.16); }
+  .ab-cd { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent-amber); }
+  .ab-key { font-family: var(--font-mono); font-size: 9.5px; color: var(--accent-amber); }
+  .ab-name { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+  .ab-val { font-family: var(--font-mono); font-size: 10px; color: var(--text-sub); }
+
+  .hud-keyhint {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 12px;
+    font-size: 10.5px;
+    color: var(--text-sub);
+    white-space: nowrap;
+    display: flex;
+    gap: 9px;
+    background: rgba(8, 13, 22, 0.7);
+    border: 1px solid rgba(148, 179, 214, 0.18);
+  }
+  .hud-keyhint kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-main);
+    border: 1px solid rgba(148, 179, 214, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0 4px;
+    margin-right: 3px;
+  }
+
+  .hud-radar-wrap {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: 146px;
+    height: 146px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  #radar-canvas { width: 136px; height: 136px; border-radius: 50%; display: block; }
+
+  /* ====== MODAL ====== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 14, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    padding: 16px;
+  }
+  .modal-backdrop.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .modal-card { width: 460px; max-width: 100%; padding: 24px 26px; text-align: center; }
+  .modal-kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--accent-amber); margin-bottom: 6px; }
+  .modal-title { margin: 0 0 8px; font-size: 26px; letter-spacing: 0.12em; }
+  .modal-desc { margin: 0 0 18px; font-size: 13px; color: var(--text-sub); line-height: 1.5; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  .stat-tile { border: 1px solid var(--panel-border); background: rgba(13, 21, 35, 0.72); padding: 10px 8px; }
+  .stat-tile .v { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
+  .stat-tile .k { font-size: 10.5px; color: var(--text-sub); margin-top: 2px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .btn-primary, .btn-secondary {
+    appearance: none; padding: 10px 18px; font-family: inherit;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; flex: 1;
+  }
+  .btn-primary { border: 1px solid var(--accent-amber); background: var(--accent-amber); color: #090e16; }
+  .btn-secondary { border: 1px solid var(--panel-border-hi); background: rgba(18, 28, 44, 0.8); color: var(--text-main); }
+
+  @media (max-width: 1020px) {
+    .hud-keyhint { display: none; }
+    .wot-float-left, .wot-float-right { display: none; }
+    .wot-resources { gap: 6px; }
+    .wot-res-item.hide-sm { display: none; }
+    .wot-equip-strip { gap: 5px; padding: 3px 6px; }
+    .wot-eq-btn { width: 46px; height: 40px; }
+    .wot-carousel-bar { height: 92px; padding-left: 58px; }
+    .faction-btn { height: 76px; }
+  }
