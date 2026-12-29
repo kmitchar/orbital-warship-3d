@@ -4203,11 +4203,49 @@
     cn: 'V', us: 'IX', ru: 'M', eu: 'X',
     cn_titan: 'T-I', us_titan: 'T-I', ru_titan: 'T-I', eu_titan: 'T-I'
   };
+  function flagStar(x, y, radius, rotation = 0) {
+    return `<polygon points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"
+      transform="translate(${x} ${y}) rotate(${rotation}) scale(${radius / 10})"/>`;
+  }
+
+  function flagBackdrop(artwork) {
+    return `<svg class="f-flag-deco" aria-hidden="true" focusable="false"
+      viewBox="0 0 240 90" preserveAspectRatio="xMinYMid slice">${artwork}</svg>`;
+  }
+
+  // Flag motifs are shifted left to leave room for the ship silhouette.
+  const americanStars = Array.from({ length: 9 }, (_, row) =>
+    Array.from({ length: row % 2 === 0 ? 6 : 5 }, (_, column) =>
+      flagStar(8 + column * 11 + (row % 2) * 5.5, 4 + row * 5.1, 1.8)
+    ).join('')
+  ).join('');
+  const europeanStars = Array.from({ length: 12 }, (_, index) => {
+    const angle = index * Math.PI / 6;
+    return flagStar(49 + 21 * Math.sin(angle), 45 - 21 * Math.cos(angle), 3.8);
+  }).join('');
+
   const FLAG_DECOS = {
-    cn: '<svg class="f-flag-deco" viewBox="0 0 240 90" preserveAspectRatio="none"><polygon points="0,0 135,0 75,90 0,90" fill="#b8241e"/><polygon points="28,22 33,35 46,35 35,43 39,55 28,47 17,55 21,43 10,35 23,35" fill="#f5c94c"/></svg>',
-    us: '<svg class="f-flag-deco" viewBox="0 0 240 90" preserveAspectRatio="none"><polygon points="0,0 110,0 60,90 0,90" fill="#184a99"/><path d="M95,12 L240,12 M85,28 L240,28 M75,44 L240,44 M65,60 L240,60 M55,76 L240,76" stroke="#b8293d" stroke-width="5"/></svg>',
-    ru: '<svg class="f-flag-deco" viewBox="0 0 240 90" preserveAspectRatio="none"><polygon points="0,0 120,0 70,90 0,90" fill="#4f5e42"/><path d="M115,0 L165,0 L105,90 L55,90 Z" fill="#9c3d12"/><polygon points="48,26 52,37 64,37 54,44 58,55 48,48 38,55 42,44 32,37 44,37" fill="#d9943d"/></svg>',
-    eu: '<svg class="f-flag-deco" viewBox="0 0 240 90" preserveAspectRatio="none"><polygon points="0,0 135,0 80,90 0,90" fill="#0d4a8a"/><circle cx="48" cy="45" r="24" fill="none" stroke="#f0c850" stroke-width="2" stroke-dasharray="3 9.5"/></svg>'
+    cn: flagBackdrop(`
+      <rect width="240" height="90" fill="#c72426"/>
+      <g fill="#ffda45">
+        ${flagStar(34, 43, 15)}
+        ${[[52, 29], [62, 35], [62, 47], [52, 55]].map(([x, y]) =>
+          flagStar(x, y, 4.6, Math.atan2(34 - x, y - 43) * 180 / Math.PI)
+        ).join('')}
+      </g>`),
+    us: flagBackdrop(`
+      <rect width="240" height="90" fill="#ad2940"/>
+      <path d="M0 10.385H240 M0 24.231H240 M0 38.077H240 M0 51.923H240 M0 65.769H240 M0 79.615H240"
+        stroke="#dedfe3" stroke-width="6.923"/>
+      <rect width="72" height="48.462" fill="#263d75"/>
+      <g fill="#f2f4ff">${americanStars}</g>`),
+    ru: flagBackdrop(`
+      <path d="M0 0H240V30H0Z" fill="#e9edf4"/>
+      <path d="M0 30H240V60H0Z" fill="#224dac"/>
+      <path d="M0 60H240V90H0Z" fill="#cc3037"/>`),
+    eu: flagBackdrop(`
+      <rect width="240" height="90" fill="#163e9c"/>
+      <g fill="#ffcf34">${europeanStars}</g>`),
   };
   const ORBIT_SHORT = { leo: '晨昏', polar: '极光', lunar: '月球' };
   const MODE_LABELS = { '1v1': '1V1', '2v2': '2V2', '3v3': '3V3', 'ffa': '混战' };

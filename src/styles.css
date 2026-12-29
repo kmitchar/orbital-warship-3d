@@ -650,19 +650,6 @@
     box-shadow: 0 0 0 1px rgba(255, 184, 77, 0.55), 0 8px 20px rgba(0, 0, 0, 0.62), inset 0 0 22px rgba(255, 184, 77, 0.20);
     transform: translateY(-2px);
   }
-  /* Diagonal Faction Flag Backgrounds echoing WoT Blitz carousel cards */
-  .faction-btn[data-nation="cn"] {
-    background: linear-gradient(128deg, #741614 0%, #3d1114 48%, #1a1e2a 100%);
-  }
-  .faction-btn[data-nation="us"] {
-    background: linear-gradient(128deg, #13366e 0%, #1c2846 46%, #4d1924 100%);
-  }
-  .faction-btn[data-nation="ru"] {
-    background: linear-gradient(128deg, #3c4636 0%, #2b302d 46%, #592614 100%);
-  }
-  .faction-btn[data-nation="eu"] {
-    background: linear-gradient(128deg, #0f3a6b 0%, #162b46 52%, #183d54 100%);
-  }
   .faction-btn.is-titan::after {
     content: '';
     position: absolute;
@@ -675,8 +662,23 @@
   .f-flag-deco {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    opacity: 0.42;
+  }
+  .faction-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(4, 8, 17, .8), transparent 32%, transparent 64%, rgba(4, 8, 17, .45)),
+      linear-gradient(108deg, rgba(4, 8, 17, .13) 0%, rgba(4, 8, 17, .26) 33%, rgba(4, 8, 17, .74) 73%, rgba(4, 8, 17, .56)),
+      repeating-linear-gradient(135deg, transparent 0 3px, rgba(5, 10, 20, .13) 3px 4px);
+  }
+  .faction-btn .f-thumb {
+    z-index: 1;
   }
   .f-thumb {
     position: absolute;
