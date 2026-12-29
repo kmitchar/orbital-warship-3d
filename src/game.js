@@ -6,7 +6,7 @@
    * ================================================================ */
   const FACTIONS = {
     cn: {
-      id: 'cn', short: '中', code: 'CN',
+      id: 'cn', nation: 'cn', isTitan: false, short: '中', code: 'CN',
       agency: 'CNSA · ORBITAL COMBAT CORE', hullCode: 'CN-TG5',
       name: '中国 · 天宫-V', shipTitle: '天宫-V 武装核心站', callsign: 'TIANGONG',
       color: '#e05248', stripeRGB: [0.76, 0.10, 0.08], goldRGB: [1.0, 0.62, 0.14],
@@ -21,7 +21,7 @@
       stats: { hull: 78, fire: 76, mob: 78, therm: 86 }
     },
     us: {
-      id: 'us', short: '美', code: 'US',
+      id: 'us', nation: 'us', isTitan: false, short: '美', code: 'US',
       agency: 'USSF / NASA · INTEGRATED TRUSS', hullCode: 'US-ISS9',
       name: '美国 · 自由-IX', shipTitle: '自由-IX 桁架巡洋站', callsign: 'LIBERTY',
       color: '#4d94f0', stripeRGB: [0.10, 0.30, 0.70], goldRGB: [1.0, 0.60, 0.14],
@@ -36,7 +36,7 @@
       stats: { hull: 72, fire: 80, mob: 74, therm: 74 }
     },
     ru: {
-      id: 'ru', short: '俄', code: 'RU',
+      id: 'ru', nation: 'ru', isTitan: false, short: '俄', code: 'RU',
       agency: 'ROSCOSMOS · BASTION MODULE', hullCode: 'RU-ZV8',
       name: '俄罗斯 · 星辰-M', shipTitle: '星辰-M 轨道堡垒', callsign: 'ZVEZDA',
       color: '#d9943d', stripeRGB: [0.76, 0.32, 0.08], goldRGB: [0.92, 0.54, 0.18],
@@ -51,7 +51,7 @@
       stats: { hull: 84, fire: 74, mob: 52, therm: 66 }
     },
     eu: {
-      id: 'eu', short: '欧', code: 'EU',
+      id: 'eu', nation: 'eu', isTitan: false, short: '欧', code: 'EU',
       agency: 'ESA · COLUMBUS PRECISION RIG', hullCode: 'EU-CLX',
       name: '欧洲 · 哥伦布-X', shipTitle: '哥伦布-X 精密实验舰', callsign: 'COLUMBUS',
       color: '#3aa9c9', stripeRGB: [0.08, 0.34, 0.68], goldRGB: [0.88, 0.78, 0.54],
@@ -64,6 +64,74 @@
       heatCap: 122, coolRate: 26, ciwsRate: 1.25,
       defaultPrimary: 'laser', defaultMissile: 'darts2', defaultUtil: 'ciws',
       stats: { hull: 68, fire: 74, mob: 94, therm: 95 }
+    },
+    cn_titan: {
+      id: 'cn_titan', nation: 'cn', isTitan: true, short: '中', code: 'CN',
+      agency: 'CNSA · TITAN DREADNOUGHT STATION', hullCode: 'CN-KL1',
+      name: '中国 · 昆仑-T', shipTitle: '昆仑-T 泰坦核心站', callsign: 'KUNLUN',
+      color: '#e86152', stripeRGB: [0.78, 0.11, 0.09], goldRGB: [1.0, 0.68, 0.18],
+      hullRGB: [0.79, 0.81, 0.84], shadeRGB: [0.44, 0.48, 0.54],
+      solarRGB: [0.02, 0.15, 0.56], solarBusRGB: [0.94, 0.66, 0.22],
+      role: '双层多舱巨型泰坦级核心空间站：双主炮位、四座副炮、双外挂导弹舱与双模块槽位，攻防极度均衡。',
+      specialName: '重炮齐鸣',
+      specialDesc: '<strong>[Q] 昆仑·穿甲齐鸣：</strong>从双主炮塔同步齐射 6 发重型钨芯穿甲弹（高穿甲、低散布），压制敌方泰坦。',
+      hp: 3450, armor: 0.22, thrust: 248, strafe: 185, turnRate: 0.44, turretRate: 2.10, maxSpeed: 205,
+      heatCap: 148, coolRate: 28, ciwsRate: 1.35, radius: 62, specialMaxCd: 13,
+      defaultPrimary: 'gauss_twin', defaultSecondary: 'sec_pulse',
+      defaultMissile: 'cruise_salvo', defaultMissile2: 'hj_twin',
+      defaultUtil: 'reactor', defaultUtil2: 'radiator',
+      stats: { hull: 94, fire: 95, mob: 48, therm: 90 }
+    },
+    us_titan: {
+      id: 'us_titan', nation: 'us', isTitan: true, short: '美', code: 'US',
+      agency: 'USSF / NASA · SUPER-TRUSS TITAN', hullCode: 'US-ZS1',
+      name: '美国 · 宙斯-T', shipTitle: '宙斯-T 超级桁架舰', callsign: 'ZEUS',
+      color: '#5aa0f8', stripeRGB: [0.10, 0.30, 0.72], goldRGB: [1.0, 0.64, 0.16],
+      hullRGB: [0.81, 0.83, 0.86], shadeRGB: [0.45, 0.49, 0.56],
+      solarRGB: [0.40, 0.18, 0.03], solarBusRGB: [0.95, 0.66, 0.22],
+      role: '双平行巨型一体化桁架与 12 片铜金太阳翼的浮空母舰级空间站，以海量供电支撑全口径齐射与蜂群护航。',
+      specialName: '蜂群母舰',
+      specialDesc: '<strong>[Q] 宙斯·护航蜂群：</strong>释放 4 架武装立方星无人机护航 14 秒，构成立体火力网并自动拦截导弹。',
+      hp: 3250, armor: 0.19, thrust: 242, strafe: 178, turnRate: 0.40, turretRate: 2.00, maxSpeed: 200,
+      heatCap: 162, coolRate: 26, ciwsRate: 1.50, radius: 64, specialMaxCd: 17,
+      defaultPrimary: 'gauss_twin', defaultSecondary: 'sec_flak',
+      defaultMissile: 'cluster_pod', defaultMissile2: 'swarm4',
+      defaultUtil: 'capacitor', defaultUtil2: 'fcs_array',
+      stats: { hull: 90, fire: 98, mob: 44, therm: 86 }
+    },
+    ru_titan: {
+      id: 'ru_titan', nation: 'ru', isTitan: true, short: '俄', code: 'RU',
+      agency: 'ROSCOSMOS · ORBITAL CITADEL TITAN', hullCode: 'RU-TS1',
+      name: '俄罗斯 · 沙皇-T', shipTitle: '沙皇-T 轨道要塞', callsign: 'TSAR',
+      color: '#e09b42', stripeRGB: [0.76, 0.32, 0.08], goldRGB: [0.94, 0.58, 0.20],
+      hullRGB: [0.68, 0.70, 0.65], shadeRGB: [0.34, 0.37, 0.33],
+      solarRGB: [0.03, 0.14, 0.44], solarBusRGB: [0.78, 0.80, 0.84],
+      role: '多级重装甲阶梯堡垒与双球形节点舱，拥有最高结构强度与五喷口推进群，但航速和转向最为沉重。',
+      specialName: '堡垒屏障',
+      specialDesc: '<strong>[Q] 沙皇·电磁屏障：</strong>开启 3.5 秒强化偏转场（减伤 40%）并清除 240m 内所有来袭导弹。',
+      hp: 3750, armor: 0.25, thrust: 210, strafe: 142, turnRate: 0.34, turretRate: 1.75, maxSpeed: 175,
+      heatCap: 142, coolRate: 23, ciwsRate: 1.15, radius: 64, specialMaxCd: 22,
+      defaultPrimary: 'heavy_cannon', defaultSecondary: 'sec_rail',
+      defaultMissile: 'torpedo', defaultMissile2: 'cluster_pod',
+      defaultUtil: 'armor', defaultUtil2: 'reactor',
+      stats: { hull: 98, fire: 91, mob: 34, therm: 78 }
+    },
+    eu_titan: {
+      id: 'eu_titan', nation: 'eu', isTitan: true, short: '欧', code: 'EU',
+      agency: 'ESA · ATHENA TRI-HULL DREADNOUGHT', hullCode: 'EU-AT1',
+      name: '欧洲 · 雅典娜-T', shipTitle: '雅典娜-T 巨型实验舰', callsign: 'ATHENA',
+      color: '#46bddb', stripeRGB: [0.08, 0.35, 0.70], goldRGB: [0.90, 0.80, 0.56],
+      hullRGB: [0.79, 0.82, 0.87], shadeRGB: [0.43, 0.48, 0.56],
+      solarRGB: [0.025, 0.17, 0.52], solarBusRGB: [0.74, 0.86, 0.98],
+      role: '三体并行拉丝铝实验巨舰配双机械臂与六组大型液氨散热阵列，泰坦级中机动与热控表现最佳。',
+      specialName: '双联聚能',
+      specialDesc: '<strong>[Q] 雅典娜·双束聚能：</strong>双侧背桥同时发射平行高能粒子宽束，融化目标装甲并汽化前方弹幕。',
+      hp: 3150, armor: 0.17, thrust: 282, strafe: 220, turnRate: 0.52, turretRate: 2.35, maxSpeed: 232,
+      heatCap: 174, coolRate: 34, ciwsRate: 1.60, radius: 60, specialMaxCd: 14,
+      defaultPrimary: 'plasma_beam', defaultSecondary: 'sec_emp',
+      defaultMissile: 'darts2', defaultMissile2: 'cruise_salvo',
+      defaultUtil: 'fcs_array', defaultUtil2: 'ciws',
+      stats: { hull: 86, fire: 93, mob: 62, therm: 98 }
     }
   };
 
@@ -71,21 +139,34 @@
     railgun: { id: 'railgun', name: '双联电磁轨道炮', desc: '高初速 · 穿甲均衡', cooldown: 0.42, heat: 9.5, damage: 60, speed: 2450, armorPen: 0.40, recoil: 26, spread: 0.004, salvo: 2 },
     autocannon: { id: 'autocannon', name: '三联速射电磁炮', desc: '高射速 · 火力压制', cooldown: 0.15, heat: 4.1, damage: 24, speed: 2050, armorPen: 0.15, recoil: 11, spread: 0.022, salvo: 1 },
     heavy_cannon: { id: 'heavy_cannon', name: '重型无后坐加农', desc: '高单发 · 击退强', cooldown: 0.94, heat: 16.5, damage: 102, speed: 1850, armorPen: 0.46, recoil: 95, spread: 0.005, salvo: 1 },
-    laser: { id: 'laser', name: '光纤连续激光', desc: '瞬间命中 · 易积热', cooldown: 0.05, heat: 2.1, dps: 96, range: 980, armorPen: 0.25 }
+    laser: { id: 'laser', name: '光纤连续激光', desc: '瞬间命中 · 易积热', cooldown: 0.05, heat: 2.1, dps: 96, range: 980, armorPen: 0.25 },
+    gauss_twin: { id: 'gauss_twin', name: '重型双联高斯炮', desc: '极速穿甲 · 泰坦重炮', cooldown: 0.62, heat: 12.8, damage: 116, speed: 2820, armorPen: 0.54, recoil: 46, spread: 0.0024, salvo: 2 },
+    plasma_beam: { id: 'plasma_beam', name: '高能重粒子光矛', desc: '远程持续 · 强融甲', cooldown: 0.05, heat: 2.85, dps: 146, range: 1180, armorPen: 0.38 }
+  };
+
+  const SECONDARY_WEAPONS = {
+    sec_flak: { id: 'sec_flak', name: '近程破片副炮', desc: '自动防空 · 破片面伤', cooldown: 0.48, heat: 2.0, damage: 24, speed: 1780, range: 780, armorPen: 0.14, spread: 0.045, flakRadius: 72 },
+    sec_pulse: { id: 'sec_pulse', name: '脉冲激光副炮', desc: '瞬间点射 · 精准稳定', cooldown: 0.34, heat: 2.4, damage: 26, range: 860, armorPen: 0.28 },
+    sec_rail: { id: 'sec_rail', name: '轻型导轨副炮', desc: '远程穿甲 · 补充输出', cooldown: 0.58, heat: 3.1, damage: 42, speed: 2380, range: 990, armorPen: 0.42, spread: 0.008 },
+    sec_emp: { id: 'sec_emp', name: 'EMP 干扰脉冲', desc: '抑制散热 · 削弱护盾', cooldown: 1.05, heat: 4.2, damage: 26, speed: 1920, range: 890, armorPen: 0.35, emp: 3.0 }
   };
 
   const MISSILES = {
     hj_twin: { id: 'hj_twin', short: '高超导弹', name: '高超反舰导弹 ×2', desc: '机动强 · 伤害均衡', cooldown: 5.5, count: 2, damage: 82, speed: 620, turn: 3.4, hp: 26, life: 9.8, blast: 58, heat: 8 },
     swarm4: { id: 'swarm4', short: '蜂群微导', name: '蜂群微导 ×4', desc: '数量多 · 难全拦截', cooldown: 6.2, count: 4, damage: 44, speed: 560, turn: 3.9, hp: 15, life: 9.2, blast: 38, heat: 10 },
     torpedo: { id: 'torpedo', short: '重型鱼雷', name: '重型反站鱼雷 ×1', desc: '高爆毁伤 · 冲击大', cooldown: 7.8, count: 1, damage: 180, speed: 440, turn: 2.0, hp: 52, life: 12.2, blast: 92, heat: 11 },
-    darts2: { id: 'darts2', short: '动能飞镖', name: '动能制导飞镖 ×2', desc: '超高速 · 难被规避', cooldown: 4.8, count: 2, damage: 66, speed: 880, turn: 2.8, hp: 20, life: 7.5, blast: 32, heat: 6 }
+    darts2: { id: 'darts2', short: '动能飞镖', name: '动能制导飞镖 ×2', desc: '超高速 · 难被规避', cooldown: 4.8, count: 2, damage: 66, speed: 880, turn: 2.8, hp: 20, life: 7.5, blast: 32, heat: 6 },
+    cruise_salvo: { id: 'cruise_salvo', short: '巡航导弹', name: '远程巡航导弹 ×3', desc: '射程远 · 齐射爆发', cooldown: 7.2, count: 3, damage: 94, speed: 560, turn: 3.2, hp: 32, life: 11.8, blast: 66, heat: 11 },
+    cluster_pod: { id: 'cluster_pod', short: '集束弹', name: '集束子母弹 ×2', desc: '爆裂分裂 · 范围覆盖', cooldown: 8.2, count: 2, damage: 80, speed: 500, turn: 2.8, hp: 36, life: 10.6, blast: 82, heat: 12, cluster: true }
   };
 
   const UTILITIES = {
-    armor: { id: 'armor', name: '惠普尔附加装甲', desc: '结构 +18% · 护甲+', hpMult: 1.18, armorAdd: 0.06, coolMult: 1.0, heatCapMult: 1.0, ciwsMult: 1.0, speedMult: 0.94 },
-    radiator: { id: 'radiator', name: '拓展液氨散热翼', desc: '散热速度 +38%', hpMult: 1.0, armorAdd: 0, coolMult: 1.38, heatCapMult: 1.08, ciwsMult: 1.0, speedMult: 0.99 },
-    capacitor: { id: 'capacitor', name: '扩容蓄能电容组', desc: '热容 +32% · 齐射强', hpMult: 1.0, armorAdd: 0, coolMult: 1.06, heatCapMult: 1.32, ciwsMult: 1.0, speedMult: 0.98 },
-    ciws: { id: 'ciws', name: '强化自动近防阵', desc: '自动拦截率 ×2.1', hpMult: 1.04, armorAdd: 0.02, coolMult: 1.0, heatCapMult: 1.0, ciwsMult: 2.1, speedMult: 1.02 }
+    armor: { id: 'armor', name: '惠普尔附加装甲', desc: '结构 +18% · 护甲+', hpMult: 1.18, armorAdd: 0.06, coolMult: 1.0, heatCapMult: 1.0, ciwsMult: 1.0, speedMult: 0.94, turretMult: 1.0, fcsMult: 1.0 },
+    radiator: { id: 'radiator', name: '拓展液氨散热翼', desc: '散热速度 +38%', hpMult: 1.0, armorAdd: 0, coolMult: 1.38, heatCapMult: 1.08, ciwsMult: 1.0, speedMult: 0.99, turretMult: 1.0, fcsMult: 1.0 },
+    capacitor: { id: 'capacitor', name: '扩容蓄能电容组', desc: '热容 +32% · 齐射强', hpMult: 1.0, armorAdd: 0, coolMult: 1.06, heatCapMult: 1.32, ciwsMult: 1.0, speedMult: 0.98, turretMult: 1.0, fcsMult: 1.0 },
+    ciws: { id: 'ciws', name: '强化自动近防阵', desc: '自动拦截率 ×2.1', hpMult: 1.04, armorAdd: 0.02, coolMult: 1.0, heatCapMult: 1.0, ciwsMult: 2.1, speedMult: 1.02, turretMult: 1.0, fcsMult: 1.0 },
+    reactor: { id: 'reactor', name: '聚变主反应堆', desc: '热容 +30% · 散热 +24%', hpMult: 1.04, armorAdd: 0.01, coolMult: 1.24, heatCapMult: 1.30, ciwsMult: 1.0, speedMult: 1.05, turretMult: 1.0, fcsMult: 1.0 },
+    fcs_array: { id: 'fcs_array', name: '相控阵火控阵列', desc: '炮塔 +28% · 锁定+', hpMult: 1.0, armorAdd: 0, coolMult: 1.05, heatCapMult: 1.06, ciwsMult: 1.28, speedMult: 1.0, turretMult: 1.28, fcsMult: 1.35 }
   };
 
   const ORBITS = {
@@ -1678,6 +1759,37 @@
       return;
     }
 
+    if (missileId === 'cruise_salvo') {
+      // === TRIPLE STACKED LONG-RANGE CRUISE MISSILE ARMORED CUPOLA ===
+      drawPBRPart(P, meshCupola, x - 0.5, py - 0.1, z, 0, 0, 0, 11.4, 4.1, 10.2, 0, hullCol, stripeCol, 0.26, 0.34, 0, 0, [0,0,0], 0.58, 0.58);
+      drawPBRPart(P, meshBox, x - 1.2, py + 3.95, z, 0, 0, 0, 5.4, 0.28, 5.2, 1, steelRim, goldCol, 0.86, 0.30);
+      drawPBRPart(P, meshBox, x + 4.35, py + 1.75, z, 0, 0, 0.62, 1.35, 2.55, 5.15, 1, gunmetal, goldCol, 0.86, 0.32);
+      for (const oz of [-1.7, 0, 1.7]) {
+        drawPBRPart(P, meshCyl, x + 5.8, py + 1.75, z + oz, 0, 0, 0, 3.4, 1.48, 1.48, 1, gunmetal, stripeCol, 0.90, 0.26);
+        drawPBRPart(P, meshRing, x + 7.4, py + 1.75, z + oz, 0, 0, 0, 0.45, 1.66, 1.66, 1, steelRim, goldCol, 0.90, 0.24);
+        drawPBRPart(P, meshCone, x + 8.3, py + 1.75, z + oz, 0, 0, 0, 2.1, 1.05, 1.05, 6, stripeCol, goldCol, 0.45, 0.28);
+      }
+      return;
+    }
+
+    if (missileId === 'cluster_pod') {
+      // === TWIN-CELL HEAVY CLUSTER SUBMUNITION CANISTER BAY ===
+      drawPBRPart(P, meshCupola, x - 0.6, py - 0.1, z, 0, 0, 0, 10.8, 4.0, 9.8, 0, hullCol, stripeCol, 0.26, 0.34, 0, 0, [0,0,0], 0.56, 0.56);
+      drawPBRPart(P, meshCyl, x - 1.2, py + 3.92, z, 0, 0, Math.PI * 0.5, 0.30, 3.6, 3.6, 1, steelRim, goldCol, 0.84, 0.30);
+      drawPBRPart(P, meshBox, x + 4.10, py + 1.75, z, 0, 0, 0.62, 1.25, 2.45, 4.95, 1, darkBore, goldCol, 0.72, 0.52);
+      for (const sgn of [-1, 1]) {
+        const dz = z + sgn * 1.45;
+        drawPBRPart(P, meshCyl, x + 5.7, py + 1.75, dz, 0, 0, 0, 3.6, 2.30, 2.30, 1, gunmetal, goldCol, 0.88, 0.28);
+        drawPBRPart(P, meshRing, x + 6.9, py + 1.75, dz, 0, 0, 0, 0.62, 2.48, 2.48, 2, goldCol, goldCol, 0.94, 0.22);
+        drawPBRPart(P, meshCyl, x + 7.55, py + 1.75, dz, 0, 0, 0, 0.32, 1.88, 1.88, 1, darkBore, darkBore, 0.5, 0.86);
+        for (let k = 0; k < 3; k++) {
+          const ka = (k / 3) * Math.PI * 2;
+          drawPBRPart(P, meshCone, x + 7.9, py + 1.75 + Math.sin(ka)*0.55, dz + Math.cos(ka)*0.55, 0, 0, 0, 1.45, 0.66, 0.66, 6, stripeCol, goldCol, 0.60, 0.26);
+        }
+      }
+      return;
+    }
+
     // === DEFAULT: INTEGRATED HULL-GRAY STEALTH MISSILE/CANNON CUPOLA (hj_twin — mirrors pasted.png lateral lab turrets!) ===
     drawPBRPart(P, meshCupola, x, py - 0.1, z, 0, 0, 0, 10.4, 3.6, 9.0, 0, hullCol, stripeCol, 0.26, 0.34, 0, 0, [0,0,0], 0.55, 0.55);
     // Subtle circular roof hatch + compact recessed dark mantlet slot
@@ -1800,6 +1912,37 @@
       drawPBRPart(T, meshRing, rx + 26.2, 2.65, 0, 0, 0, 0, 0.45, 1.96, 1.96, 1, steelRim, goldCol, 0.92, 0.22);
       drawPBRPart(T, meshCyl, rx + 26.32, 2.65, 0, 0, 0, 0, 0.24, 1.24, 1.24, 1, dark, dark, 0.5, 0.92);
 
+    } else if (primaryId === 'gauss_twin') {
+      // === TITAN HEAVY TWIN COIL-RING GAUSS CANNON (armored twin barrels + copper induction collars) ===
+      drawPBRPart(T, meshBox, 6.2, 2.65, 0, 0, 0, 0, 3.6, 2.35, 4.4, 1, gunmetal, goldCol, 0.90, 0.24);
+      for (const sgn of [-1, 1]) {
+        const bz = sgn * 1.48;
+        drawPBRPart(T, meshCyl, rx + 16.4, 2.65, bz, 0, 0, 0, 21.8, 1.38, 1.38, 1, gunmetal, goldCol, 0.92, 0.22);
+        drawPBRPart(T, meshCyl, rx + 10.0, 2.65, bz, 0, 0, 0, 5.2, 1.88, 1.88, 0, hullCol, accentCol, 0.34, 0.30, 0, 0, [0,0,0], 0.5, 0.5);
+        for (const cx of [13.5, 17.5, 21.5, 25.0]) {
+          drawPBRPart(T, meshRing, rx + cx, 2.65, bz, 0, 0, 0, 0.62, 2.02, 2.02, 2, goldCol, goldCol, 0.94, 0.22);
+        }
+        const slitCol = [0.22 + heatR * 1.25, 0.72 + heatR * 0.25, 1.55 - heatR * 0.6];
+        drawPBRPart(T, meshBox, rx + 16.8, 3.38, bz, 0, 0, 0, 17.2, 0.16, 0.32, 7, [0,0,0],[0,0,0],0,0,0,0, slitCol);
+        drawPBRPart(T, meshRing, rx + 27.3, 2.65, bz, 0, 0, 0, 0.65, 1.72, 1.72, 1, steelRim, goldCol, 0.92, 0.22);
+        drawPBRPart(T, meshCyl, rx + 27.45, 2.65, bz, 0, 0, 0, 0.24, 1.02, 1.02, 1, dark, dark, 0.5, 0.90);
+      }
+
+    } else if (primaryId === 'plasma_beam') {
+      // === TITAN HEAVY PLASMA LANCE DIRECTOR (elongated focusing rail + dual emitter rings) ===
+      drawPBRPart(T, meshCyl, 7.6, 2.65, 0, 0, 0, 0, 8.6, 4.45, 4.45, 0, hullCol, accentCol, 0.30, 0.28, 0, 0, [0,0,0], 0.85, 0.85);
+      drawPBRPart(T, meshRing, 6.2, 2.65, 0, 0, 0, 0, 0.75, 4.80, 4.80, 1, steelRim, accentCol, 0.90, 0.24);
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(T, meshBox, 15.2, 2.65, sgn * 1.95, 0, 0, 0, 15.4, 0.95, 0.65, 1, gunmetal, accentCol, 0.92, 0.22);
+      }
+      for (const cx of [11.2, 15.4, 19.6]) {
+        drawPBRPart(T, meshRing, cx, 2.65, 0, 0, 0, 0, 0.65, 4.15, 4.15, cx === 15.4 ? 2 : 1, cx === 15.4 ? goldCol : steelRim, accentCol, 0.92, 0.22);
+      }
+      const lanceGlow = [0.22 + heatR * 0.95, 0.68 + heatR * 0.55, 1.45 + heatR * 0.85];
+      drawPBRPart(T, meshCyl, 15.6, 2.65, 0, 0, 0, 0, 13.8, 1.28, 1.28, 7, [0,0,0],[0,0,0],0,0,0,0, lanceGlow);
+      drawPBRPart(T, meshRing, 22.8, 2.65, 0, 0, 0, 0, 0.85, 4.45, 4.45, 1, gunmetal, goldCol, 0.92, 0.22);
+      drawPBRPart(T, meshSphere, 22.4, 2.65, 0, 0, 0, 0, 1.65, 1.65, 1.65, 7, [0,0,0],[0,0,0],0,0,0,0, lanceGlow);
+
     } else {
       // === COMPACT HIGH-ENERGY LASER BEAM DIRECTOR SHROUD ===
       drawPBRPart(T, meshCyl, 7.2, 2.65, 0, 0, 0, 0, 7.4, 4.15, 4.15, 0, hullCol, accentCol, 0.30, 0.30, 0, 0, [0,0,0], 0.8, 0.8);
@@ -1815,16 +1958,44 @@
     }
   }
 
+  // Compact flanking secondary stealth-cupola turret used across all Titan-class stations
+  function drawSecondaryTurret3D(P, mx, my, mz, localYaw, secId, accentCol, goldCol, hullCol, sScale = 0.44) {
+    drawPBRPart(P, meshCyl, mx, my - 1.2, mz, 0, 0, Math.PI * 0.5, 2.8, 10.6 * sScale, 10.6 * sScale, 1, [0.34, 0.38, 0.44], hullCol, 0.86, 0.30);
+    drawPBRPart(P, meshCyl, mx, my - 0.12, mz, 0, 0, Math.PI * 0.5, 0.45, 11.2 * sScale, 11.2 * sScale, 1, [0.58, 0.62, 0.68], goldCol, 0.88, 0.28);
+    const T = m4.create(), L = m4.create();
+    m4.fromTRS(L, mx, my, mz, 0, -localYaw, 0, sScale, sScale, sScale);
+    m4.mul(T, P, L);
+    const gunmetal = [0.22, 0.25, 0.30], steelRim = [0.58, 0.62, 0.68];
+    drawPBRPart(T, meshCupola, 0, 0.35, 0, 0, 0, 0, 10.2, 3.6, 9.0, 0, hullCol, accentCol, 0.26, 0.34, 0, 0, [0,0,0], 0.5, 0.5);
+    drawPBRPart(T, meshCyl, -0.6, 4.0, 0, 0, 0, Math.PI * 0.5, 0.28, 3.0, 3.0, 1, steelRim, goldCol, 0.84, 0.30);
+    if (secId === 'sec_pulse' || secId === 'sec_emp') {
+      const col = secId === 'sec_emp' ? [0.45, 1.15, 1.75] : [0.30, 1.25, 0.95];
+      drawPBRPart(T, meshCyl, 6.2, 2.0, 0, 0, 0, 0, 5.2, 3.0, 3.0, 1, gunmetal, accentCol, 0.90, 0.24);
+      drawPBRPart(T, meshRing, 8.8, 2.0, 0, 0, 0, 0, 0.55, 3.35, 3.35, 2, goldCol, goldCol, 0.94, 0.22);
+      drawPBRPart(T, meshSphere, 8.75, 2.0, 0, 0, 0, 0, 1.05, 1.05, 1.05, 7, [0,0,0],[0,0,0],0,0,0,0, col);
+    } else {
+      const bLen = secId === 'sec_rail' ? 14.2 : 9.4;
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(T, meshCyl, 4.8 + bLen * 0.48, 2.0, sgn * 1.15, 0, 0, 0, bLen, 1.05, 1.05, 1, gunmetal, goldCol, 0.92, 0.22);
+        drawPBRPart(T, meshRing, 4.8 + bLen * 0.94, 2.0, sgn * 1.15, 0, 0, 0, 0.48, 1.32, 1.32, 1, steelRim, goldCol, 0.92, 0.22);
+      }
+      drawPBRPart(T, meshBox, 4.8 + bLen * 0.45, 2.0, 0, 0, 0, 0, 0.55, 0.95, 2.85, 2, goldCol, goldCol, 0.94, 0.24);
+    }
+  }
+
   function renderStation3D(ship, scale = 1, timeNow = 0) {
     const f = FACTIONS[ship.faction];
     const dmg = 1 - Math.max(0, Math.min(1, ship.hp / ship.maxHp));
     const heatR = Math.max(0, Math.min(1, ship.heat / ship.heatCap));
     const hull = f.hullRGB, shade = f.shadeRGB, stripe = f.stripeRGB, gold = f.goldRGB;
     const sc = f.solarRGB, sb = f.solarBusRGB;
-    const hasArmor = ship.util === 'armor';
-    const hasRad = ship.util === 'radiator';
-    const hasCap = ship.util === 'capacitor';
-    const hasCiws = ship.util === 'ciws';
+    const hasUtil = id => ship.util === id || (f.isTitan && ship.util2 === id);
+    const hasArmor = hasUtil('armor');
+    const hasRad = hasUtil('radiator');
+    const hasCap = hasUtil('capacitor');
+    const hasCiws = hasUtil('ciws');
+    const hasReactor = hasUtil('reactor');
+    const hasFcs = hasUtil('fcs_array');
 
     const P = m4.create(), S = m4.create();
     m4.fromShip(P, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
@@ -1834,6 +2005,7 @@
     }
 
     const turretYaw = angleDiff(ship.angle, ship.aimAngle);
+    const secYaw = ship.secAimAngle !== undefined ? angleDiff(ship.angle, ship.secAimAngle) : turretYaw;
     const radScale = (ship.venting || hasRad) ? 1.38 : 1.0;
     const solarTilt = Math.sin(timeNow * 0.16 + (ship.id || 0)) * 0.10 + 0.15;
 
@@ -2028,7 +2200,7 @@
       drawPBRPart(P, meshCyl, 15.0, 6.8, 0, 0, 0, Math.PI * 0.5, 3.4, 8.8, 8.8, 1, [0.42,0.46,0.42], hull, 0.86, 0.32);
       drawTurret3D(P, 15.0, 8.45, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
 
-    } else {
+    } else if (f.id === 'eu') {
       // === EUROPE: COLUMBUS-X Twin Brushed Aluminum Labs + Bartolomeo Rack + ERA Arm ===
       drawTruss3D(P, -30, 30, -4, 0, 4.6, [0.78, 0.82, 0.88]);
       drawSolarWing3D(P, -12, 1.2, -33, 36, 10.8, 0.24 + solarTilt*0.5, sc, sb, gold, dmg);
@@ -2085,32 +2257,359 @@
       drawMissilePod3D(P, -4, 3.0, -21, ship.missile, stripe, gold, 0.62, hull);
       drawMissilePod3D(P, -4, 3.0,  21, ship.missile, stripe, gold, 0.62, hull);
       drawTurret3D(P, 16, 4.75, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
+
+    } else if (f.id === 'cn_titan') {
+      // === CHINA TITAN: KUNLUN-T Colossal Double-Deck T-Core Megastructure ===
+      drawTruss3D(P, -78, 78, -10, 0, 6.2, [0.76, 0.80, 0.86]);
+      drawTruss3D(P, -66, 66, -30, 0, 5.0, [0.74, 0.78, 0.84]);
+      // Cross-spine struts locking twin transverse trusses into one rigid structure
+      for (const sz of [-56, -34, -18, 18, 34, 56]) {
+        drawStrut(P, -30, 0, sz, -10, 0, sz, 1.35, [0.66, 0.70, 0.76]);
+      }
+      // 6 giant deep royal sapphire solar wings
+      drawSolarWing3D(P, -10, 1.8, -58, 56, 15.5, solarTilt, sc, sb, gold, dmg);
+      drawSolarWing3D(P, -10, 1.8,  58, 56, 15.5, solarTilt, sc, sb, gold, dmg);
+      drawSolarWing3D(P, -30, 1.0, -48, 40, 12.2, -solarTilt, sc, sb, gold, dmg);
+      drawSolarWing3D(P, -30, 1.0,  48, 40, 12.2, -solarTilt, sc, sb, gold, dmg);
+      drawSolarWing3D(P,  10, 0.8, -42, 30, 10.0, solarTilt*0.7, sc, sb, gold, dmg);
+      drawSolarWing3D(P,  10, 0.8,  42, 30, 10.0, solarTilt*0.7, sc, sb, gold, dmg);
+      for (const sgn of [-1, 1]) {
+        drawStrut(P, 10, 0.5, sgn * 38, -10, 0.2, sgn * 38, 1.15, [0.68, 0.72, 0.78]);
+      }
+      // Quad ammonia radiator banks on extended manifold
+      drawPBRPart(P, meshCyl, -32, 0, 0, 0, Math.PI * 0.5, 0, 68 * radScale, 1.25, 1.25, 1, [0.76,0.8,0.84], hull, 0.86, 0.30);
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(P, meshBox, -32, 0, sgn * 22, 0, 0, 0, 16, 0.65, 16 * radScale, 4, [0.90,0.93,0.97], hull, 0.28, 0.32, heatR, 0, [0,0,0], 1.8, 1.6);
+        drawPBRPart(P, meshBox, -32, 0, sgn * 38, 0, 0, 0, 12, 0.58, 10 * radScale, 4, [0.90,0.93,0.97], hull, 0.28, 0.32, heatR, 0, [0,0,0], 1.4, 1.2);
+      }
+
+      // Colossal central pressurized core + raised dorsal citadel ring
+      drawPBRPart(P, meshCyl, -2, 0, 0, 0, 0, 0, 66, 16.5, 16.5, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 2.8, 2.4);
+      drawModuleFlanges(P, -2, 0, 0, 66, 16.7, [0.76,0.8,0.86], gold, 6);
+      drawPBRPart(P, meshCyl, 9, 0, 0, 0, 0, 0, 7.6, 17.0, 17.0, 6, stripe, gold, 0.24, 0.32);
+      drawPBRPart(P, meshCyl, 19, 0, 0, 0, 0, 0, 6.4, 17.0, 17.0, 2, gold, gold, 0.96, 0.22);
+      drawPBRPart(P, meshCyl, -18, 0, 0, 0, 0, 0, 6.0, 16.9, 16.9, 6, stripe, gold, 0.24, 0.32);
+
+      // Raised dorsal heavy turret citadel deck linking rear main gun solidly to core
+      drawPBRPart(P, meshCupola, -12, 6.0, 0, 0, 0, 0, 22, 4.2, 13.8, 0, hull, stripe, 0.30, 0.34, 0, 0, [0,0,0], 0.85, 0.85);
+      drawPBRPart(P, meshBox, -12, 5.2, 0, 0, 0, 0, 24, 2.4, 12.2, 1, [0.46, 0.50, 0.56], gold, 0.86, 0.32);
+
+      // Aft 4-nozzle heavy propulsion skirt
+      drawPBRPart(P, meshTaper, -39.5, 0, 0, 0, 0, Math.PI, 13.5, 16.8, 16.8, 5, shade, hull, 0.78, 0.36);
+      drawPBRPart(P, meshCyl, -45.2, 0, 0, 0, 0, 0, 2.2, 14.5, 14.5, 1, [0.34, 0.38, 0.44], gold, 0.86, 0.32);
+      for (const oz of [-9.0, -3.2, 3.2, 9.0]) {
+        drawPBRPart(P, meshCyl, -44.6, 0, oz, 0, 0, 0, 2.6, 3.8, 3.8, 1, [0.46, 0.50, 0.56], gold, 0.88, 0.30);
+        drawPBRPart(P, meshNozzle, -46.8, 0, oz, 0, 0, 0, 8.4, 6.8, 6.8, 5, [0.24,0.26,0.30], gold, 0.88, 0.30);
+      }
+
+      // Twin colossal flanking lab/armory hulls + docking caps + handrails
+      for (const sgn of [-1, 1]) {
+        const mz = sgn * 22.8;
+        drawPBRPart(P, meshCyl, 5, 0, mz, 0, 0, 0, 44, 11.8, 11.8, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 2.2, 1.8);
+        drawModuleFlanges(P, 5, 0, mz, 44, 12.0, [0.76,0.8,0.86], gold, 4);
+        drawPBRPart(P, meshCyl, 13, 0, mz, 0, 0, 0, 4.4, 12.2, 12.2, 6, stripe, gold, 0.24, 0.32);
+        drawPBRPart(P, meshTaper, 29.2, 0, mz, 0, 0, 0, 5.2, 11.4, 11.4, 1, shade, stripe, 0.72, 0.36);
+        drawDockingPort3D(P, 31.8, 0, mz, 7.6, hull, gold);
+        // Solid twin pressurized cross-tunnels bridging core to each flanking hull
+        for (const bx of [-6, 14]) {
+          drawPBRPart(P, meshCyl, bx, -0.6, sgn * 12.8, 0, Math.PI * 0.5, 0, 14.0, 4.6, 4.6, 1, [0.58, 0.62, 0.68], gold, 0.82, 0.32);
+        }
+        drawHandrail(P, 5, 3.6, sgn * 28.4, 28.0, gold, -0.9, -sgn * 1.8, 5);
+        drawRCSQuad(P, -12, 4.2, sgn * 26.8, gold, 1.8, sgn * 22.8);
+      }
+
+      // Forward colossal octagonal command citadel + twin docking nodes
+      drawPBRPart(P, meshOcta, 34.5, 0, 0, 0, 0, 0, 12.6, 15.8, 15.8, 0, hull, stripe, 0.30, 0.34, 0, 0, [0,0,0], 1.4, 1.4);
+      drawPBRPart(P, meshTaper, 42.5, 0, 0, 0, 0, 0, 5.2, 14.4, 14.4, 0, hull, stripe, 0.30, 0.34);
+      drawDockingPort3D(P, 45.4, 0, 0, 10.6, hull, gold);
+      drawDishAntenna(P, -26.5, 7.6, -2.5, 5.2, -0.6, 0.52, hull, gold, 2.8);
+      drawDishAntenna(P, -26.5, 7.6,  2.5, 4.2,  0.5, 0.48, hull, gold, 2.8);
+
+      // Quad missile bays (2× slot1 forward, 2× slot2 aft)
+      drawMissilePod3D(P, 17, 5.75, -22.8, ship.missile, stripe, gold, 0.72, hull);
+      drawMissilePod3D(P, 17, 5.75,  22.8, ship.missile, stripe, gold, 0.72, hull);
+      drawMissilePod3D(P, -5, 5.75, -22.8, ship.missile2 || ship.missile, stripe, gold, 0.68, hull);
+      drawMissilePod3D(P, -5, 5.75,  22.8, ship.missile2 || ship.missile, stripe, gold, 0.68, hull);
+      // 4 flanking secondary stealth-cupola turrets
+      for (const sgn of [-1, 1]) {
+        drawSecondaryTurret3D(P,  6, 5.75, sgn * 22.8, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, 0.44);
+        drawPBRPart(P, meshBox, 25.5, 2.4, sgn * 9.0, 0, 0, 0, 6.2, 3.6, 5.8, 1, [0.36, 0.40, 0.46], hull, 0.86, 0.30);
+        drawStrut(P, 25.5, 1.0, sgn * 10.6, 25.5, -0.8, sgn * 6.4, 2.0, [0.46, 0.50, 0.56]);
+        drawSecondaryTurret3D(P, 25.5, 4.45, sgn * 10.2, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, 0.40);
+      }
+      // Twin heavy Titan main turrets (forward bow + raised dorsal citadel!)
+      drawTurret3D(P,  21.5, 8.20, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.78, hull);
+      drawTurret3D(P, -12.0, 10.25, 0, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, 0.72, hull);
+
+    } else if (f.id === 'us_titan') {
+      // === USA TITAN: ZEUS-T Dual Parallel Mega-Truss + 12 Copper-Gold SAW Wings ===
+      drawTruss3D(P, -92, 92, -8, 0, 6.8, [0.78, 0.82, 0.87]);
+      drawTruss3D(P, -86, 86, 12, 0, 5.8, [0.76, 0.80, 0.86]);
+      for (const sz of [-72, -48, -28, 28, 48, 72]) {
+        drawStrut(P, -8, 0, sz, 12, 0, sz, 1.35, [0.70, 0.74, 0.80]);
+      }
+      // 12 giant copper-gold SAW wings arrayed along dual trusses
+      for (const sgn of [-1, 1]) {
+        drawSolarWing3D(P, -8, 1.8, sgn * 76, 58, 13.5, solarTilt, sc, sb, gold, dmg);
+        drawSolarWing3D(P, -8, 1.8, sgn * 56, 56, 13.0, solarTilt, sc, sb, gold, dmg);
+        drawSolarWing3D(P, 12, 1.5, sgn * 66, 48, 11.8, -solarTilt, sc, sb, gold, dmg);
+        drawSolarWing3D(P, 12, 1.5, sgn * 44, 44, 11.2, -solarTilt, sc, sb, gold, dmg);
+        drawSolarWing3D(P, -26, 0.9, sgn * 42, 34, 10.2, solarTilt*0.7, sc, sb, gold, dmg);
+        drawSolarWing3D(P, -26, 0.9, sgn * 26, 26,  9.2, solarTilt*0.7, sc, sb, gold, dmg);
+        drawStrut(P, -26, 0.6, sgn * 38, -8, 0.4, sgn * 38, 1.15, [0.70, 0.74, 0.80]);
+      }
+      // Oversized ammonia radiator banks
+      drawPBRPart(P, meshCyl, -24, 0, 0, 0, Math.PI * 0.5, 0, 56 * radScale, 1.2, 1.2, 1, [0.76,0.8,0.84], hull, 0.86, 0.30);
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(P, meshBox, -24, 0, sgn * 27, 0, 0, 0, 15, 0.65, 22 * radScale, 4, [0.92,0.94,0.98], hull, 0.24, 0.32, heatR, 0, [0,0,0], 1.8, 2.0);
+      }
+
+      // Colossal central core + raised aft reactor citadel + gold aft bus
+      drawPBRPart(P, meshCyl, 2, 0, 0, 0, 0, 0, 62, 15.8, 15.8, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 2.8, 2.4);
+      drawModuleFlanges(P, 2, 0, 0, 62, 16.0, [0.78,0.82,0.86], gold, 6);
+      drawPBRPart(P, meshCyl, 18, 0, 0, 0, 0, 0, 6.8, 16.4, 16.4, 6, stripe, gold, 0.22, 0.32);
+      drawPBRPart(P, meshCyl, -24, 0, 0, 0, 0, 0, 24, 13.8, 13.8, 2, gold, gold, 0.96, 0.22);
+      drawPBRPart(P, meshCyl, -35.8, 0, 0, 0, 0, 0, 2.2, 13.2, 13.2, 1, [0.34, 0.38, 0.44], gold, 0.86, 0.32);
+      for (const oz of [-9.2, -3.2, 3.2, 9.2]) {
+        drawPBRPart(P, meshCyl, -36.5, 0, oz, 0, 0, 0, 2.6, 3.8, 3.8, 1, [0.46, 0.50, 0.56], gold, 0.88, 0.30);
+        drawPBRPart(P, meshNozzle, -38.8, 0, oz, 0, 0, 0, 8.4, 6.8, 6.8, 5, [0.22,0.25,0.30], gold, 0.88, 0.30);
+      }
+
+      // Flanking heavy cryo/lab hulls linked to dual trusses
+      for (const sgn of [-1, 1]) {
+        const mz = sgn * 21.5;
+        drawPBRPart(P, meshCyl, 4, 0, mz, 0, 0, 0, 42, 11.2, 11.2, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 2.0, 1.8);
+        drawModuleFlanges(P, 4, 0, mz, 42, 11.4, [0.78,0.82,0.86], gold, 4);
+        drawDockingPort3D(P, 26.2, 0, mz, 7.2, hull, gold);
+        drawHandrail(P, 4, 3.4, sgn * 26.8, 28.0, gold, -0.8, -sgn * 1.6, 5);
+        for (const bx of [-8, 12]) {
+          drawPBRPart(P, meshCyl, bx, -0.5, sgn * 12.2, 0, Math.PI * 0.5, 0, 13.5, 4.4, 4.4, 1, [0.58,0.62,0.68], gold, 0.84, 0.30);
+        }
+        drawRCSQuad(P, 12, 3.8, sgn * 37.5, gold, 1.6, sgn * 37.5);
+      }
+
+      // Forward panoramic observation cupola + PMA docking port
+      drawPBRPart(P, meshCyl, 34.5, 2.2, 0, 0, 0, Math.PI * 0.5, 3.6, 9.6, 9.6, 5, [0.32,0.36,0.42], stripe, 0.82, 0.32);
+      drawPBRPart(P, meshSphere, 34.5, 3.8, 0, 0, 0, 0, 4.6, 3.6, 4.6, 8, [0.08,0.16,0.28], stripe, 0.90, 0.06);
+      drawPBRPart(P, meshRing, 34.5, 3.6, 0, 0, 0, Math.PI * 0.5, 1.0, 9.8, 9.8, 1, [0.76,0.80,0.86], gold, 0.88, 0.28);
+      drawPBRPart(P, meshTaper, 35.8, -0.5, 0, 0, 0, 0, 5.2, 9.8, 9.8, 0, hull, stripe, 0.30, 0.34);
+      drawDockingPort3D(P, 38.6, -0.5, 0, 7.6, hull, gold);
+
+      drawDishAntenna(P, -8, 3.6, -46.5, 4.8, 0.3, 0.60, hull, gold, 2.8);
+      drawDishAntenna(P, -8, 3.6,  46.5, 4.2, -0.4, 0.52, hull, gold, 2.8);
+
+      // Raised dorsal aft turret citadel deck
+      drawPBRPart(P, meshCupola, -12, 5.6, 0, 0, 0, 0, 21, 4.0, 13.0, 0, hull, stripe, 0.30, 0.34);
+      // Quad missile bays on trusses & flank hulls
+      drawMissilePod3D(P, 12, 5.4, -21.5, ship.missile, stripe, gold, 0.72, hull);
+      drawMissilePod3D(P, 12, 5.4,  21.5, ship.missile, stripe, gold, 0.72, hull);
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(P, meshBox, -8, 3.1, sgn * 32, 0, 0, 0, 8.2, 1.6, 7.2, 1, [0.38,0.42,0.48], hull, 0.86, 0.32);
+      }
+      drawMissilePod3D(P, -8, 4.4, -32, ship.missile2 || ship.missile, stripe, gold, 0.68, hull);
+      drawMissilePod3D(P, -8, 4.4,  32, ship.missile2 || ship.missile, stripe, gold, 0.68, hull);
+      // 4 flanking secondary turrets
+      for (const sgn of [-1, 1]) {
+        drawSecondaryTurret3D(P, -2, 5.5, sgn * 21.5, secYaw, ship.secondary || 'sec_flak', stripe, gold, hull, 0.44);
+        drawPBRPart(P, meshBox, 20, 2.2, sgn * 9.2, 0, 0, 0, 6.2, 3.6, 5.8, 1, [0.36, 0.40, 0.46], hull, 0.86, 0.30);
+        drawStrut(P, 20, 0.8, sgn * 10.6, 20, -1.0, sgn * 6.0, 2.0, [0.46, 0.50, 0.56]);
+        drawSecondaryTurret3D(P, 20, 4.35, sgn * 10.2, secYaw, ship.secondary || 'sec_flak', stripe, gold, hull, 0.40);
+      }
+      // Twin heavy main turrets
+      drawTurret3D(P,  17.5, 7.95, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.78, hull);
+      drawTurret3D(P, -12.0, 9.65, 0, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, 0.72, hull);
+
+    } else if (f.id === 'ru_titan') {
+      // === RUSSIA TITAN: TSAR-T Brutal Stepped Armored Citadel + 5-Nozzle Stern Cluster ===
+      drawTruss3D(P, -58, 58, -16, 0, 6.2, [0.58, 0.62, 0.56]);
+      drawTruss3D(P, -50, 50,   6, 0, 4.8, [0.56, 0.60, 0.54]);
+      for (const sz of [-44, -28, 28, 44]) {
+        drawStrut(P, -16, 0, sz, 6, 0, sz, 1.35, [0.54, 0.58, 0.52]);
+      }
+      // 6 sapphire solar wings
+      for (const sgn of [-1, 1]) {
+        drawSolarWing3D(P, -16, 1.6, sgn * 48, 48, 13.8, solarTilt, sc, sb, gold, dmg);
+        drawSolarWing3D(P,   6, 1.2, sgn * 44, 34, 11.4, -solarTilt, sc, sb, gold, dmg);
+        drawSolarWing3D(P, -32, 0.8, sgn * 34, 28, 10.0, solarTilt*0.6, sc, sb, gold, dmg);
+        drawStrut(P, -32, 0.5, sgn * 30, -16, 0.4, sgn * 30, 1.15, [0.56, 0.60, 0.54]);
+      }
+      // Heavy radiator banks
+      drawPBRPart(P, meshCyl, -34, 0, 0, 0, Math.PI * 0.5, 0, 48 * radScale, 1.15, 1.15, 1, [0.62,0.66,0.60], hull, 0.86, 0.34);
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(P, meshBox, -34, 0, sgn * 22, 0, 0, 0, 15, 0.72, 16 * radScale, 4, [0.85,0.87,0.83], hull, 0.25, 0.38, heatR, 0, [0,0,0], 1.6, 1.4);
+      }
+
+      // Massive stepped Soviet bastion core + giant aft reactor engine skirt (5 nozzles!)
+      drawPBRPart(P, meshCyl, -30, 0, 0, 0, 0, 0, 28, 22.8, 22.8, 5, shade, stripe, 0.76, 0.42, 0, dmg, [0,0,0], 2.0, 2.8);
+      drawModuleFlanges(P, -30, 0, 0, 28, 23.0, [0.46,0.50,0.44], gold, 3);
+      drawPBRPart(P, meshCyl, -43.5, 0, 0, 0, 0, 0, 2.4, 20.5, 20.5, 1, [0.34, 0.37, 0.34], gold, 0.86, 0.32);
+      for (const oz of [-10.0, -5.0, 0, 5.0, 10.0]) {
+        drawPBRPart(P, meshCyl, -44.2, 0, oz, 0, 0, 0, 2.6, 3.6, 3.6, 1, [0.46, 0.50, 0.44], gold, 0.88, 0.30);
+        drawPBRPart(P, meshNozzle, -46.2, 0, oz, 0, 0, 0, 9.0, 6.6, 6.6, 5, [0.22,0.24,0.22], gold, 0.88, 0.32);
+      }
+      // 4 bolted external gold spherical propellant tanks
+      for (const tx of [-20, -34]) for (const sgn of [-1, 1]) {
+        drawStrut(P, tx, 8.2, sgn * 12.2, tx, 4.4, sgn * 6.5, 2.0, [0.46,0.50,0.44]);
+        drawPBRPart(P, meshSphere, tx, 8.2, sgn * 12.2, 0, 0, 0, 4.2, 4.2, 4.2, 2, gold, gold, 0.92, 0.28);
+      }
+
+      drawPBRPart(P, meshCyl, -4, 0, 0, 0, 0, 0, 48, 17.8, 17.8, 0, hull, stripe, 0.34, 0.40, 0, dmg, [0,0,0], 2.6, 2.4);
+      drawModuleFlanges(P, -4, 0, 0, 48, 18.0, [0.58,0.62,0.56], stripe, 5);
+      drawPBRPart(P, meshCyl, 6, 0, 0, 0, 0, 0, 8, 18.4, 18.4, 6, stripe, gold, 0.36, 0.34);
+
+      // Heavy flanking armored bastion hulls
+      for (const sgn of [-1, 1]) {
+        const mz = sgn * 23.5;
+        drawPBRPart(P, meshCyl, 8, 0, mz, 0, 0, 0, 38, 13.0, 13.0, 0, shade, stripe, 0.44, 0.40, 0, dmg, [0,0,0], 2.0, 1.8);
+        drawModuleFlanges(P, 8, 0, mz, 38, 13.2, [0.48,0.52,0.46], stripe, 4);
+        drawPBRPart(P, meshCyl, 28.2, 0, mz, 0, 0, 0, 3.0, 9.6, 9.6, 5, [0.28,0.30,0.28], stripe, 0.80, 0.38);
+        drawHandrail(P, 8, 3.9, sgn * 29.8, 24.0, gold, -1.0, -sgn * 1.9, 5);
+        for (const bx of [-4, 14]) {
+          drawPBRPart(P, meshCyl, bx, -1.2, sgn * 13.8, 0, Math.PI * 0.5, 0, 14.0, 4.8, 4.8, 1, [0.52,0.56,0.50], gold, 0.84, 0.34);
+        }
+        drawRCSQuad(P, -22, 5.2, sgn * 11.4, stripe, 3.2, sgn * 6.8);
+      }
+
+      // Twin armored spherical docking citadel nodes
+      drawPBRPart(P, meshSphere, 27.5, 0, 0, 0, 0, 0, 10.6, 10.6, 10.6, 0, hull, stripe, 0.36, 0.38, 0, dmg);
+      drawPBRPart(P, meshRing, 28.2, 0, 0, 0, 0, 0, 3.4, 22.8, 22.8, 5, [0.30,0.32,0.30], stripe, 0.82, 0.34);
+      drawPBRPart(P, meshRing, 32.2, 0, 0, 0, 0, 0, 2.4, 20.6, 20.6, 6, stripe, gold, 0.35, 0.30);
+      drawDockingPort3D(P, 37.8, 0, 0, 9.8, hull, gold);
+
+      drawDishAntenna(P, -10, 8.6, -5.2, 4.8, -0.5, 0.52, hull, gold, 2.8);
+      drawDishAntenna(P, -10, 8.6,  5.2, 4.8,  0.5, 0.52, hull, gold, 2.8);
+
+      // Quad missile bays
+      drawMissilePod3D(P, 16, 6.75, -23.5, ship.missile, stripe, gold, 0.74, hull);
+      drawMissilePod3D(P, 16, 6.75,  23.5, ship.missile, stripe, gold, 0.74, hull);
+      drawMissilePod3D(P, -4, 6.75, -23.5, ship.missile2 || ship.missile, stripe, gold, 0.70, hull);
+      drawMissilePod3D(P, -4, 6.75,  23.5, ship.missile2 || ship.missile, stripe, gold, 0.70, hull);
+      // 4 flanking secondary turrets
+      for (const sgn of [-1, 1]) {
+        drawSecondaryTurret3D(P,  6, 6.75, sgn * 23.5, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, 0.44);
+        drawPBRPart(P, meshBox, 20, 3.2, sgn * 10.6, 0, 0, 0, 6.8, 4.4, 6.8, 1, [0.36, 0.40, 0.36], hull, 0.86, 0.32);
+        drawStrut(P, 20, 1.4, sgn * 12.2, 20, -1.2, sgn * 6.8, 2.4, [0.46, 0.50, 0.44]);
+        drawSecondaryTurret3D(P, 20, 5.65, sgn * 11.8, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, 0.40);
+      }
+      // Elevated barbette risers for twin heavy main turrets
+      drawPBRPart(P, meshCyl,  18.0, 8.6, 0, 0, 0, Math.PI * 0.5, 4.2, 10.6, 10.6, 1, [0.42,0.46,0.42], hull, 0.86, 0.32);
+      drawTurret3D(P,  18.0, 10.65, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.78, hull);
+      drawPBRPart(P, meshCyl, -20.5, 11.2, 0, 0, 0, Math.PI * 0.5, 4.2, 10.0, 10.0, 1, [0.42,0.46,0.42], hull, 0.86, 0.32);
+      drawTurret3D(P, -20.5, 13.25, 0, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, 0.72, hull);
+
+    } else if (f.id === 'eu_titan') {
+      // === EUROPE TITAN: ATHENA-T Sleek Tri-Hull Brushed Aluminum Research Dreadnought ===
+      drawTruss3D(P, -56, 56, -8, 0, 5.8, [0.78, 0.82, 0.88]);
+      drawTruss3D(P, -44, 44, -26, 0, 4.8, [0.76, 0.80, 0.86]);
+      for (const sz of [-38, -22, 22, 38]) {
+        drawStrut(P, -26, 0, sz, -8, 0, sz, 1.25, [0.70, 0.74, 0.80]);
+      }
+      // 6 swept sapphire solar wings
+      for (const sgn of [-1, 1]) {
+        drawSolarWing3D(P, -14, 1.6, sgn * 48, 48, 12.2, sgn * 0.20 + solarTilt*0.5, sc, sb, gold, dmg);
+        drawSolarWing3D(P, -28, 1.1, sgn * 38, 34, 10.6, sgn * 0.14 - solarTilt*0.4, sc, sb, gold, dmg);
+        drawSolarWing3D(P,   6, 0.9, sgn * 42, 28,  9.2, sgn * 0.16 + solarTilt*0.4, sc, sb, gold, dmg);
+        drawStrut(P,  6, 0.5, sgn * 32, -8, 0.4, sgn * 32, 1.05, [0.70, 0.74, 0.80]);
+      }
+      // Oversized angled ammonia radiator arrays
+      drawPBRPart(P, meshCyl, -32, 0, 0, 0, Math.PI * 0.5, 0, 56 * radScale, 1.15, 1.15, 1, [0.76,0.80,0.86], hull, 0.86, 0.30);
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(P, meshBox, -32, 0, sgn * 25, 0, -sgn * 0.22, 0, 18, 0.60, 17 * radScale, 4, [0.91,0.94,0.98], hull, 0.26, 0.32, heatR, 0, [0,0,0], 1.8, 1.6);
+      }
+
+      // Triple parallel brushed-aluminum hulls (z = 0, ±19.0)
+      drawPBRPart(P, meshCyl, 0, 0, 0, 0, 0, 0, 62, 12.6, 12.6, 1, hull, stripe, 0.76, 0.24, 0, dmg, [0,0,0], 2.6, 2.0);
+      drawModuleFlanges(P, 0, 0, 0, 62, 12.8, [0.80,0.84,0.90], stripe, 5);
+      drawPBRPart(P, meshCyl, 14, 0, 0, 0, 0, 0, 7.2, 13.2, 13.2, 6, stripe, gold, 0.32, 0.30);
+      drawPBRPart(P, meshTaper, 33.2, 0, 0, 0, 0, 0, 5.2, 12.4, 12.4, 0, hull, stripe, 0.34, 0.30);
+      drawDockingPort3D(P, 35.8, 0, 0, 8.2, hull, gold);
+
+      for (const sgn of [-1, 1]) {
+        const mz = sgn * 19.0;
+        drawPBRPart(P, meshCyl, 2, 0, mz, 0, 0, 0, 64, 11.4, 11.4, 1, hull, stripe, 0.76, 0.24, 0, dmg, [0,0,0], 2.8, 2.0);
+        drawModuleFlanges(P, 2, 0, mz, 64, 11.6, [0.80,0.84,0.90], stripe, 5);
+        drawPBRPart(P, meshCyl, 12, 0, mz, 0, 0, 0, 6.8, 12.0, 12.0, 6, stripe, gold, 0.32, 0.30);
+        drawPBRPart(P, meshTaper, 36.2, 0, mz, 0, 0, 0, 5.2, 11.2, 11.2, 0, hull, stripe, 0.34, 0.30);
+        drawDockingPort3D(P, 38.8, 0, mz, 7.2, hull, gold);
+        drawPBRPart(P, meshCyl, -31.2, 0, mz, 0, 0, 0, 2.0, 9.8, 9.8, 1, [0.34, 0.38, 0.44], gold, 0.86, 0.32);
+        drawPBRPart(P, meshCyl, -32.2, 0, mz, 0, 0, 0, 2.4, 3.6, 3.6, 1, [0.46, 0.50, 0.56], gold, 0.88, 0.30);
+        drawPBRPart(P, meshNozzle, -34.2, 0, mz, 0, 0, 0, 7.8, 6.2, 6.2, 5, [0.24,0.28,0.34], gold, 0.88, 0.28);
+        drawHandrail(P, 2, 3.5, sgn * 24.8, 34.0, gold, -0.85, -sgn * 1.6, 6);
+        drawRCSQuad(P, -14, 4.0, sgn * 23.2, stripe, 1.8, sgn * 19.0);
+      }
+      // Twin inner aft nozzles on central hull
+      drawPBRPart(P, meshCyl, -31.2, 0, 0, 0, 0, 0, 2.0, 11.4, 11.4, 1, [0.34, 0.38, 0.44], gold, 0.86, 0.32);
+      for (const oz of [-4.8, 4.8]) {
+        drawPBRPart(P, meshCyl, -32.2, 0, oz, 0, 0, 0, 2.4, 3.4, 3.4, 1, [0.46, 0.50, 0.56], gold, 0.88, 0.30);
+        drawPBRPart(P, meshNozzle, -34.2, 0, oz, 0, 0, 0, 7.8, 6.2, 6.2, 5, [0.24,0.28,0.34], gold, 0.88, 0.28);
+      }
+      // Twin cross-hull armored dorsal bridges linking all 3 hulls solidly!
+      for (const bx of [-10, 19]) {
+        drawPBRPart(P, meshBox, bx, 2.8, 0, 0, 0, 0, 12.6, 5.2, 38.0, 1, [0.28,0.33,0.40], stripe, 0.86, 0.28);
+        drawPBRPart(P, meshBox, bx, 5.6, 0, 0, 0, 0, 11.2, 0.7, 30.0, 1, [0.42,0.48,0.56], gold, 0.90, 0.24);
+      }
+
+      // Dual articulated ERA robotic arms mounted symmetrically on forward hulls
+      for (const sgn of [-1, 1]) {
+        const armYaw = turretYaw * 0.30 + sgn * -0.52;
+        const A1 = m4.create(), A1L = m4.create(), A2 = m4.create(), A2L = m4.create();
+        m4.fromTRS(A1L, 14, 5.4, sgn * 19.0, 0, -armYaw, 0.14, 1, 1, 1);
+        m4.mul(A1, P, A1L);
+        drawPBRPart(A1, meshSphere, 0, 0, 0, 0, 0, 0, 2.1, 2.1, 2.1, 6, stripe, gold, 0.4, 0.28);
+        drawPBRPart(A1, meshBox, 6.8, 0, 0, 0, 0, 0, 13.6, 1.35, 1.35, 0, [0.92,0.95,0.98], stripe, 0.4, 0.28);
+        m4.fromTRS(A2L, 13.6, 0, 0, 0, sgn * 0.82, -0.22, 1, 1, 1);
+        m4.mul(A2, A1, A2L);
+        drawPBRPart(A2, meshSphere, 0, 0, 0, 0, 0, 0, 1.5, 1.5, 1.5, 2, gold, gold, 0.94, 0.24);
+        drawPBRPart(A2, meshBox, 5.6, 0, 0, 0, 0, 0, 11.2, 1.15, 1.15, 0, [0.92,0.95,0.98], stripe, 0.4, 0.28);
+        drawPBRPart(A2, meshCyl, 11.2, 0, 0, 0, 0, 0, 1.3, 1.6, 1.6, 1, [0.76,0.8,0.86], gold, 0.9, 0.24);
+      }
+
+      drawDishAntenna(P, -22, 6.4, 0, 5.0, 0.25, 0.48, hull, gold, 2.8);
+
+      // Quad missile bays seated flush on twin armored bridges & outer hulls
+      drawMissilePod3D(P,  6, 5.75, -19.0, ship.missile, stripe, gold, 0.72, hull);
+      drawMissilePod3D(P,  6, 5.75,  19.0, ship.missile, stripe, gold, 0.72, hull);
+      drawMissilePod3D(P, -20, 5.75, -19.0, ship.missile2 || ship.missile, stripe, gold, 0.68, hull);
+      drawMissilePod3D(P, -20, 5.75,  19.0, ship.missile2 || ship.missile, stripe, gold, 0.68, hull);
+      // 4 flanking secondary turrets
+      for (const sgn of [-1, 1]) {
+        drawSecondaryTurret3D(P,  19, 6.05, sgn * 14.2, secYaw, ship.secondary || 'sec_emp', stripe, gold, hull, 0.42);
+        drawSecondaryTurret3D(P, -10, 6.05, sgn * 14.2, secYaw, ship.secondary || 'sec_emp', stripe, gold, hull, 0.42);
+      }
+      // Twin heavy main turrets on forward & aft dorsal cross-bridges!
+      drawTurret3D(P,  19.0, 6.35, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.76, hull);
+      drawTurret3D(P, -10.0, 6.35, 0, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, 0.72, hull);
     }
 
     // === PROPORTIONAL HIGH-DETAIL UTILITY HARDPOINT HARDWARE ===
+    const isT = !!f.isTitan;
+    const nat = f.nation || f.id;
     if (hasArmor) {
       // Cohesive satin light aerospace gray spaced Whipple bumper shields bolted deeply to bow shoulders
-      const ax = f.id === 'us' ? 21.5 : f.id === 'ru' ? 24.4 : f.id === 'eu' ? 23.0 : 25.5;
-      const azOff = f.id === 'ru' ? 8.8 : f.id === 'eu' ? 11.4 : 9.6;
+      const ax = isT ? (nat === 'us' ? 30.5 : nat === 'ru' ? 31.4 : nat === 'eu' ? 31.8 : 35.5) : (nat === 'us' ? 21.5 : nat === 'ru' ? 24.4 : nat === 'eu' ? 23.0 : 25.5);
+      const azOff = isT ? (nat === 'eu' ? 14.5 : nat === 'ru' ? 12.0 : 13.8) : (nat === 'ru' ? 8.8 : nat === 'eu' ? 11.4 : 9.6);
+      const aSc = isT ? 1.32 : 1.0;
       for (const sgn of [-1, 1]) {
         const az = sgn * azOff;
-        drawPBRPart(P, meshBox, ax, 0, az * 0.94, 0, -sgn * 0.34, 0, 0.85, 5.8, 6.8, 1, [0.46,0.50,0.56], hull, 0.86, 0.32);
-        drawPBRPart(P, meshBox, ax + 1.5, 0, az, 0, -sgn * 0.34, 0, 1.25, 6.6, 7.8, 0, hull, stripe, 0.32, 0.32, 0, 0, [0,0,0], 0.9, 0.9);
-        drawPBRPart(P, meshBox, ax + 2.02, 0, az, 0, -sgn * 0.34, 0, 0.24, 5.6, 0.65, 6, stripe, gold, 0.22, 0.34);
-        for (const oy of [-2.1, 2.1]) {
-          drawPBRPart(P, meshCyl, ax - 0.6, oy, az * 0.82, 0, -sgn * 0.34, 0, 4.4, 0.58, 0.58, 1, [0.68,0.72,0.78], gold, 0.90, 0.26);
+        drawPBRPart(P, meshBox, ax, 0, az * 0.94, 0, -sgn * 0.34, 0, 0.85*aSc, 5.8*aSc, 6.8*aSc, 1, [0.46,0.50,0.56], hull, 0.86, 0.32);
+        drawPBRPart(P, meshBox, ax + 1.5*aSc, 0, az, 0, -sgn * 0.34, 0, 1.25*aSc, 6.6*aSc, 7.8*aSc, 0, hull, stripe, 0.32, 0.32, 0, 0, [0,0,0], 0.9, 0.9);
+        drawPBRPart(P, meshBox, ax + 2.02*aSc, 0, az, 0, -sgn * 0.34, 0, 0.24*aSc, 5.6*aSc, 0.65*aSc, 6, stripe, gold, 0.22, 0.34);
+        for (const oy of [-2.1*aSc, 2.1*aSc]) {
+          drawPBRPart(P, meshCyl, ax - 0.6, oy, az * 0.82, 0, -sgn * 0.34, 0, 4.4*aSc, 0.58*aSc, 0.58*aSc, 1, [0.68,0.72,0.78], gold, 0.90, 0.26);
+          drawStrut(P, ax, oy, az * 0.92, ax - 4.5, oy * 0.85, sgn * (azOff * 0.42), 1.05 * aSc, [0.46, 0.50, 0.56]);
         }
       }
     }
     if (hasCap) {
       // Compact 4-drum Supercapacitor Bank seated flush on core/lab flanks
-      const capX = f.id === 'us' ? -6 : f.id === 'ru' ? -2 : f.id === 'eu' ? -10 : -5;
-      const capY = f.id === 'ru' ? 6.4 : f.id === 'eu' ? 4.9 : 5.6;
-      const capZ = f.id === 'eu' ? 10.0 : 4.2;
+      const capX = isT ? (nat === 'eu' ? 4 : -2) : (nat === 'us' ? -6 : nat === 'ru' ? -2 : nat === 'eu' ? -10 : -5);
+      const capY = isT ? (nat === 'ru' ? 8.8 : nat === 'eu' ? 6.2 : 7.8) : (nat === 'ru' ? 6.4 : nat === 'eu' ? 4.9 : 5.6);
+      const capZ = isT ? (nat === 'eu' ? 19.0 : 6.4) : (nat === 'eu' ? 10.0 : 4.2);
+      const cSc = isT ? 0.86 : 0.68;
       for (const sgn of [-1, 1]) {
         const cz = sgn * capZ;
         const CM = m4.create(), T1 = m4.create(), T2 = m4.create();
-        m4.fromTRS(T1, capX, capY, cz, 0, 0, 0, 0.68, 0.68, 0.68);
+        m4.fromTRS(T1, capX, capY, cz, 0, 0, 0, cSc, cSc, cSc);
         m4.fromTRS(T2, -capX, -capY, -cz, 0, 0, 0, 1, 1, 1);
         m4.mul(CM, T1, T2); m4.mul(CM, P, CM);
         drawPBRPart(CM, meshBox, capX, capY - 0.9, cz, 0, 0, 0, 10.4, 1.9, 4.4, 1, [0.34,0.38,0.44], hull, 0.86, 0.32);
@@ -2125,12 +2624,13 @@
     if (hasCiws) {
       // Compact cohesive hull-gray stealth CIWS turrets + white radar dome + thin dark twin barrels
       const ciwsYaw = -turretYaw * 0.45 + Math.sin(timeNow * 1.4) * 0.55;
-      const cx0 = f.id === 'ru' ? -20 : f.id === 'eu' ? -14 : -13;
-      const cy0 = f.id === 'ru' ? 7.6 : f.id === 'eu' ? 4.8 : 5.4;
-      const cz0 = f.id === 'ru' ? 5.6 : f.id === 'eu' ? 10.0 : 4.2;
+      const cx0 = isT ? (nat === 'ru' ? -30 : nat === 'eu' ? -18 : -24) : (nat === 'ru' ? -20 : nat === 'eu' ? -14 : -13);
+      const cy0 = isT ? (nat === 'ru' ? 10.8 : nat === 'eu' ? 6.2 : 7.8) : (nat === 'ru' ? 7.6 : nat === 'eu' ? 4.8 : 5.4);
+      const cz0 = isT ? (nat === 'eu' ? 19.0 : 8.2) : (nat === 'ru' ? 5.6 : nat === 'eu' ? 10.0 : 4.2);
+      const ciwsSc = isT ? 0.78 : 0.62;
       for (const sgn of [-1, 1]) {
         const C = m4.create(), CL = m4.create();
-        m4.fromTRS(CL, cx0, cy0, sgn * cz0, 0, ciwsYaw, 0, 0.62, 0.62, 0.62);
+        m4.fromTRS(CL, cx0, cy0, sgn * cz0, 0, ciwsYaw, 0, ciwsSc, ciwsSc, ciwsSc);
         m4.mul(C, P, CL);
         drawPBRPart(C, meshCyl, 0, -0.55, 0, 0, 0, Math.PI * 0.5, 2.2, 4.3, 4.3, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
         drawPBRPart(C, meshCupola, -0.2, 0.45, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.28, 0.34, 0, 0, [0,0,0], 0.42, 0.42);
@@ -2142,16 +2642,37 @@
         drawPBRPart(C, meshBox, 4.7, 1.45, 0, 0, 0, 0, 0.48, 0.70, 1.7, 1, [0.58,0.62,0.68], gold, 0.90, 0.26);
       }
     }
+    if (hasReactor) {
+      // Armored Fusion Torus / Magnetic Containment Core seated flush on aft dorsal deck
+      const rx0 = isT ? (nat === 'ru' ? -30 : nat === 'eu' ? -18 : -22) : (nat === 'ru' ? -18 : nat === 'eu' ? -11 : -12);
+      const ry0 = isT ? (nat === 'ru' ? 11.4 : nat === 'eu' ? 6.2 : 8.2) : (nat === 'ru' ? 8.6 : nat === 'eu' ? 4.8 : 6.0);
+      const rSc = isT ? 1.12 : 0.76;
+      drawPBRPart(P, meshCyl, rx0, ry0 - 0.8, 0, 0, 0, Math.PI * 0.5, 2.2*rSc, 6.2*rSc, 6.2*rSc, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
+      drawPBRPart(P, meshRing, rx0, ry0 + 0.6, 0, 0, 0, Math.PI * 0.5, 1.4*rSc, 6.6*rSc, 6.6*rSc, 2, gold, gold, 0.95, 0.22);
+      drawPBRPart(P, meshCyl, rx0, ry0 + 0.6, 0, 0, 0, Math.PI * 0.5, 1.1*rSc, 4.4*rSc, 4.4*rSc, 7, [0,0,0],[0,0,0],0,0,0,0, [0.22, 0.92, 1.55]);
+      drawPBRPart(P, meshSphere, rx0, ry0 + 1.2, 0, 0, 0, 0, 1.8*rSc, 1.0*rSc, 1.8*rSc, 1, [0.58,0.62,0.68], gold, 0.90, 0.26);
+    }
+    if (hasFcs) {
+      // Phased-Array AESA Fire-Control Radar panels bolted on forward superstructure cheeks
+      const fx0 = isT ? (nat === 'ru' ? 23.0 : nat === 'eu' ? 26.0 : 28.0) : (nat === 'ru' ? 16.5 : nat === 'eu' ? 18.0 : 19.5);
+      const fy0 = isT ? (nat === 'ru' ? 6.6 : 5.8) : 4.2;
+      const fz0 = isT ? 10.6 : 6.4;
+      const fSc = isT ? 1.18 : 0.82;
+      for (const sgn of [-1, 1]) {
+        drawPBRPart(P, meshBox, fx0, fy0, sgn * fz0, 0, -sgn * 0.52, 0.25, 1.1*fSc, 2.8*fSc, 3.8*fSc, 1, [0.46,0.50,0.56], hull, 0.86, 0.30);
+        drawPBRPart(P, meshBox, fx0 + 0.55*fSc, fy0, sgn * (fz0 + 0.25*fSc), 0, -sgn * 0.52, 0.25, 0.24*fSc, 2.2*fSc, 3.1*fSc, 8, [0.10, 0.28, 0.42], gold, 0.92, 0.08);
+      }
+    }
 
     // Aviation Navigation Strobe Beacons anchored deeply onto truss tips (Red port / Green starboard)
     const strobe = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
-    const beaconX = f.id === 'us' ? 0 : f.id === 'ru' ? -12 : f.id === 'eu' ? -4 : -6;
-    const beaconZ = f.id === 'us' ? 47 : f.id === 'ru' ? 35 : f.id === 'eu' ? 29 : 46;
+    const beaconX = isT ? (nat === 'us' ? -8 : nat === 'ru' ? -16 : nat === 'eu' ? -8 : -10) : (nat === 'us' ? 0 : nat === 'ru' ? -12 : nat === 'eu' ? -4 : -6);
+    const beaconZ = isT ? (nat === 'us' ? 86 : nat === 'ru' ? 54 : nat === 'eu' ? 52 : 74) : (nat === 'us' ? 47 : nat === 'ru' ? 35 : nat === 'eu' ? 29 : 46);
     for (const sgn of [-1, 1]) {
-      drawPBRPart(P, meshCyl, beaconX, 2.55, sgn * beaconZ, 0, 0, Math.PI * 0.5, 3.2, 0.68, 0.68, 5, [0.3,0.34,0.4], hull, 0.85, 0.32);
+      drawPBRPart(P, meshCyl, beaconX, 2.85, sgn * beaconZ, 0, 0, Math.PI * 0.5, 3.6, 0.78, 0.78, 5, [0.3,0.34,0.4], hull, 0.85, 0.32);
     }
-    drawPBRPart(P, meshSphere, beaconX, 4.3, -beaconZ, 0, 0, 0, 0.95, 0.95, 0.95, 7, [0,0,0],[0,0,0],0,0,0,0, [strobe, 0.14, 0.10]);
-    drawPBRPart(P, meshSphere, beaconX, 4.3,  beaconZ, 0, 0, 0, 0.95, 0.95, 0.95, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, strobe, 0.32]);
+    drawPBRPart(P, meshSphere, beaconX, 4.75, -beaconZ, 0, 0, 0, 1.05, 1.05, 1.05, 7, [0,0,0],[0,0,0],0,0,0,0, [strobe, 0.14, 0.10]);
+    drawPBRPart(P, meshSphere, beaconX, 4.75,  beaconZ, 0, 0, 0, 1.05, 1.05, 1.05, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, strobe, 0.32]);
   }
 
   /* ================================================================
@@ -2180,8 +2701,9 @@
    * 8. GAME STATE, PHYSICS & AI (PRESERVING FULL DEPTH)
    * ================================================================ */
   const config = {
-    faction: 'cn', primary: 'railgun', missile: 'hj_twin', util: 'radiator',
-    mode: '2v2', orbit: 'leo', enemyFaction: 'auto'
+    faction: 'cn', primary: 'railgun', secondary: 'sec_pulse', missile: 'hj_twin', missile2: 'hj_twin',
+    util: 'radiator', util2: 'reactor',
+    mode: '2v2', orbit: 'leo', enemyFaction: 'auto', enemyTier: 'auto', classFilter: 'all'
   };
 
   const ARENA_RADIUS = 3200;
@@ -2210,26 +2732,46 @@
     return d;
   }
 
-  function createShip({ faction, team, isPlayer, x, z, angle, primary, missile, util, callsign }) {
-    const f = FACTIONS[faction], u = UTILITIES[util];
-    const maxHp = Math.round(f.hp * u.hpMult);
-    const maxHeat = Math.round(f.heatCap * u.heatCapMult);
+  function createShip({ faction, team, isPlayer, x, z, angle, primary, secondary, missile, missile2, util, util2, callsign }) {
+    const f = FACTIONS[faction];
+    const u1 = UTILITIES[util] || UTILITIES.radiator;
+    const u2 = f.isTitan ? (UTILITIES[util2 || f.defaultUtil2] || UTILITIES.reactor) : null;
+    const hpMult = u1.hpMult * (u2 ? u2.hpMult : 1);
+    const armorAdd = u1.armorAdd + (u2 ? u2.armorAdd : 0);
+    const coolMult = u1.coolMult * (u2 ? u2.coolMult : 1);
+    const heatCapMult = u1.heatCapMult * (u2 ? u2.heatCapMult : 1);
+    const speedMult = u1.speedMult * (u2 ? u2.speedMult : 1);
+    const ciwsMult = u1.ciwsMult * (u2 ? u2.ciwsMult : 1);
+    const turretMult = (u1.turretMult || 1) * (u2 ? (u2.turretMult || 1) : 1);
+    const fcsMult = (u1.fcsMult || 1) * (u2 ? (u2.fcsMult || 1) : 1);
+    const maxHp = Math.round(f.hp * hpMult);
+    const maxHeat = Math.round(f.heatCap * heatCapMult);
     return {
-      id: nextId++, faction, team, isPlayer,
+      id: nextId++, faction, nation: f.nation || f.id, isTitan: !!f.isTitan, team, isPlayer,
       callsign: callsign || `${f.callsign}-${nextId % 9 + 1}`,
-      x, z, y3d: 0, vx: 0, vz: 0, angle, aimAngle: angle, angVel: 0, pitch: 0, roll: 0,
-      radius: f.id === 'ru' ? 44 : f.id === 'us' ? 46 : 42,
-      hp: maxHp, maxHp, armor: clamp(f.armor + u.armorAdd, 0, 0.55),
-      thrust: f.thrust * u.speedMult, strafe: f.strafe * u.speedMult,
-      turnRate: f.turnRate, turretRate: f.turretRate || 1.65, maxSpeed: f.maxSpeed * u.speedMult,
-      heat: 0, heatCap: maxHeat, coolRate: f.coolRate * u.coolMult, overheated: false, venting: false,
-      fuel: 100, boosting: false, thrusting: 0, primary, missile, util, ciwsRate: f.ciwsRate * u.ciwsMult,
-      fireCd: 0, missileCd: 0, flareCharges: 3, flareCd: 0, flareRegen: 0,
-      specialCd: 0, specialMaxCd: faction === 'ru' ? 20 : faction === 'eu' ? 12 : faction === 'us' ? 16 : 11,
-      shieldTimer: 0, ciwsCd: 0, recoil: 0, alive: true, driftMode: false,
+      x, z, y3d: 0, vx: 0, vz: 0, angle, aimAngle: angle, secAimAngle: angle, angVel: 0, pitch: 0, roll: 0,
+      radius: f.radius || (f.id === 'ru' ? 44 : f.id === 'us' ? 46 : 42),
+      hp: maxHp, maxHp, armor: clamp(f.armor + armorAdd, 0, 0.55),
+      thrust: f.thrust * speedMult, strafe: f.strafe * speedMult,
+      turnRate: f.turnRate, turretRate: (f.turretRate || 1.65) * turretMult, maxSpeed: f.maxSpeed * speedMult,
+      heat: 0, heatCap: maxHeat, coolRate: f.coolRate * coolMult, overheated: false, venting: false,
+      fuel: 100, boosting: false, thrusting: 0,
+      primary, secondary: f.isTitan ? (secondary || f.defaultSecondary || 'sec_pulse') : null,
+      missile, missile2: f.isTitan ? (missile2 || f.defaultMissile2 || f.defaultMissile) : null,
+      util, util2: f.isTitan ? (util2 || f.defaultUtil2 || 'reactor') : null,
+      ciwsRate: f.ciwsRate * ciwsMult, fcsMult,
+      fireCd: 0, secCd: 0, missileCd: 0, missile2Cd: 0, flareCharges: f.isTitan ? 4 : 3, flareCd: 0, flareRegen: 0,
+      specialCd: 0, specialMaxCd: f.specialMaxCd || (f.nation === 'ru' ? 20 : f.nation === 'eu' ? 12 : f.nation === 'us' ? 16 : 11),
+      shieldTimer: 0, empTimer: 0, ciwsCd: 0, recoil: 0, alive: true, driftMode: false,
       aiStrafeDir: Math.random() < 0.5 ? 1 : -1, aiSwitchTimer: 1.5 + Math.random() * 2.5,
       shed60: false, shed30: false, laserActive: false, laserEndX: 0, laserEndZ: 0
     };
+  }
+
+  function resolveEnemyFactionId(nation, playerIsTitan) {
+    const useTitan = config.enemyTier === 'titan' || (config.enemyTier === 'auto' && playerIsTitan);
+    const id = useTitan ? `${nation}_titan` : nation;
+    return FACTIONS[id] ? id : nation;
   }
 
   function startBattle() {
@@ -2239,47 +2781,61 @@
     matchTime = 0; hitstop = 0; shake = 0;
     stats = { kills: 0, damage: 0, intercepts: 0 };
 
-    const all = ['cn', 'us', 'ru', 'eu'];
+    const nations = ['cn', 'us', 'ru', 'eu'];
     const pF = config.faction;
-    const rivals = all.filter(i => i !== pF);
+    const pFact = FACTIONS[pF];
+    const pNation = pFact.nation || pF;
+    const rivalNations = nations.filter(i => i !== pNation);
 
     if (config.mode === 'ffa') {
       // Wide orbital separation (~1700–2400m between combatants!)
       const spawns = [
-        { x: -1200, z: 0, ang: 0 },
-        { x:  1200, z: 0, ang: Math.PI },
-        { x: 0, z: -1200, ang: Math.PI * 0.5 },
-        { x: 0, z:  1200, ang: -Math.PI * 0.5 }
+        { x: -1280, z: 0, ang: 0 },
+        { x:  1280, z: 0, ang: Math.PI },
+        { x: 0, z: -1280, ang: Math.PI * 0.5 },
+        { x: 0, z:  1280, ang: -Math.PI * 0.5 }
       ];
-      all.forEach((fid, idx) => {
-        const sp = spawns[idx], isP = fid === pF, f = FACTIONS[fid];
+      nations.forEach((nat, idx) => {
+        const sp = spawns[idx], isP = nat === pNation;
+        const fid = isP ? pF : resolveEnemyFactionId(nat, !!pFact.isTitan);
+        const f = FACTIONS[fid];
         ships.push(createShip({
           faction: fid, team: idx, isPlayer: isP, x: sp.x, z: sp.z, angle: sp.ang,
           primary: isP ? config.primary : f.defaultPrimary,
+          secondary: isP ? config.secondary : f.defaultSecondary,
           missile: isP ? config.missile : f.defaultMissile,
+          missile2: isP ? config.missile2 : f.defaultMissile2,
           util: isP ? config.util : f.defaultUtil,
+          util2: isP ? config.util2 : f.defaultUtil2,
           callsign: `${f.callsign}-${idx + 1}`
         }));
       });
     } else {
       const count = config.mode === '1v1' ? 1 : config.mode === '2v2' ? 2 : 3;
-      const eF = config.enemyFaction === 'auto' ? rivals[Math.floor(Math.random() * rivals.length)] : config.enemyFaction;
+      const eNat = config.enemyFaction === 'auto' ? rivalNations[Math.floor(Math.random() * rivalNations.length)] : config.enemyFaction;
+      const eF = resolveEnemyFactionId(eNat, !!pFact.isTitan);
+      const spacing = (pFact.isTitan || FACTIONS[eF].isTitan) ? 380 : 310;
       // Team fleets face off across a stately 2500m orbital corridor!
       for (let i = 0; i < count; i++) {
-        const zOff = (i - (count - 1) / 2) * 310, f = FACTIONS[pF], isP = i === 0;
+        const zOff = (i - (count - 1) / 2) * spacing, f = FACTIONS[pF], isP = i === 0;
         ships.push(createShip({
-          faction: pF, team: 0, isPlayer: isP, x: -1250, z: zOff, angle: 0,
+          faction: pF, team: 0, isPlayer: isP, x: -1280, z: zOff, angle: 0,
           primary: isP ? config.primary : f.defaultPrimary,
+          secondary: isP ? config.secondary : f.defaultSecondary,
           missile: isP ? config.missile : f.defaultMissile,
+          missile2: isP ? config.missile2 : f.defaultMissile2,
           util: isP ? config.util : f.defaultUtil,
+          util2: isP ? config.util2 : f.defaultUtil2,
           callsign: `${f.callsign}-${i + 1}`
         }));
       }
       for (let i = 0; i < count; i++) {
-        const zOff = (i - (count - 1) / 2) * 310, f = FACTIONS[eF];
+        const zOff = (i - (count - 1) / 2) * spacing, f = FACTIONS[eF];
         ships.push(createShip({
-          faction: eF, team: 1, isPlayer: false, x: 1250, z: zOff, angle: Math.PI,
-          primary: f.defaultPrimary, missile: f.defaultMissile, util: f.defaultUtil,
+          faction: eF, team: 1, isPlayer: false, x: 1280, z: zOff, angle: Math.PI,
+          primary: f.defaultPrimary, secondary: f.defaultSecondary,
+          missile: f.defaultMissile, missile2: f.defaultMissile2,
+          util: f.defaultUtil, util2: f.defaultUtil2,
           callsign: `${f.callsign}-R${i + 1}`
         }));
       }
@@ -2288,9 +2844,10 @@
     // Snap camera directly behind player at match start (zero dizzying whip-pan!)
     const p = ships.find(s => s.isPlayer);
     if (p) {
+      const back = p.isTitan ? 360 : 265, up = p.isTitan ? 198 : 145;
       smoothCam.angle = p.angle;
-      smoothCam.eye = [p.x - Math.cos(p.angle) * 265, 145, p.z - Math.sin(p.angle) * 265];
-      smoothCam.target = [p.x + Math.cos(p.angle) * 160, -10, p.z + Math.sin(p.angle) * 160];
+      smoothCam.eye = [p.x - Math.cos(p.angle) * back, up, p.z - Math.sin(p.angle) * back];
+      smoothCam.target = [p.x + Math.cos(p.angle) * 175, -10, p.z + Math.sin(p.angle) * 175];
     }
 
     state = 'playing';
@@ -2446,7 +3003,9 @@
   // Screen-space Fire-Control System selector: prefers enemy whose hull OR lead pip is closest to cursor
   function findFireControlTarget(ship, cursorX, cursorY) {
     const w = PRIMARY_WEAPONS[ship.primary];
-    const spd = ship.primary === 'laser' ? 0 : (w.speed || 2000);
+    const isBeam = ship.primary === 'laser' || ship.primary === 'plasma_beam';
+    const spd = isBeam ? 0 : (w.speed || 2000);
+    const maxPx = 195 * (ship.fcsMult || 1);
     let best = null, bestScore = Infinity, bestLead = null, bestDistPx = Infinity;
     for (const s of ships) {
       if (!s.alive || s.team === ship.team) continue;
@@ -2456,7 +3015,7 @@
       let dPx = Infinity;
       if (scHull) dPx = Math.min(dPx, Math.hypot(scHull[0] - cursorX, scHull[1] - cursorY));
       if (scLead) dPx = Math.min(dPx, Math.hypot(scLead[0] - cursorX, scLead[1] - cursorY));
-      if (dPx < 195 && dPx < bestScore) {
+      if (dPx < maxPx && dPx < bestScore) {
         bestScore = dPx; bestDistPx = dPx; best = s; bestLead = lead;
       }
     }
@@ -2478,11 +3037,12 @@
   function firePrimary(ship, dt) {
     const w = PRIMARY_WEAPONS[ship.primary];
     if (ship.overheated || ship.venting) return;
-    const mx = ship.x + Math.cos(ship.aimAngle) * 32;
-    const mz = ship.z + Math.sin(ship.aimAngle) * 32;
-    const my = 7.5;
+    const muzzleDist = ship.isTitan ? 44 : 32;
+    const mx = ship.x + Math.cos(ship.aimAngle) * muzzleDist;
+    const mz = ship.z + Math.sin(ship.aimAngle) * muzzleDist;
+    const my = ship.isTitan ? 9.2 : 7.5;
 
-    if (ship.primary === 'laser') {
+    if (ship.primary === 'laser' || ship.primary === 'plasma_beam') {
       ship.laserActive = true;
       ship.heat = Math.min(ship.heatCap, ship.heat + w.heat * dt * 13);
       if (ship.heat >= ship.heatCap) { ship.overheated = true; ship.laserActive = false; Sound.playFlareVent(); return; }
@@ -2493,7 +3053,7 @@
         const dx = s.x - mx, dz = s.z - mz;
         const pr = dx*dxL + dz*dzL;
         if (pr < 0 || pr > hd) continue;
-        if (Math.abs(-dx*dzL + dz*dxL) <= s.radius) { hd = pr; hs = s; }
+        if (Math.abs(-dx*dzL + dz*dxL) <= s.radius + (ship.primary === 'plasma_beam' ? 6 : 0)) { hd = pr; hs = s; }
       }
       ship.laserEndX = mx + dxL * hd;
       ship.laserEndZ = mz + dzL * hd;
@@ -2510,52 +3070,118 @@
     // Zero-velocity-drift shells that converge cleanly onto the FCS target distance
     const convDist = (ship.isPlayer && fcsState.locked)
       ? Math.max(180, Math.hypot(fcsState.leadX - ship.x, fcsState.leadZ - ship.z))
-      : 900;
+      : 950;
     const shots = w.salvo || 1;
+    const spreadOff = ship.primary === 'gauss_twin' ? 4.2 : 2.8;
+    const pRad = ship.primary === 'gauss_twin' ? 9.0 : ship.primary === 'heavy_cannon' ? 8.5 : ship.primary === 'railgun' ? 6.5 : 5.5;
+    const pCol = ship.primary === 'gauss_twin' ? [0.68, 1.50, 2.0] : ship.primary === 'heavy_cannon' ? [1.7, 0.9, 0.35] : ship.primary === 'railgun' ? [0.95, 1.35, 1.8] : [1.45, 0.95, 0.42];
     for (let i = 0; i < shots; i++) {
-      const off = shots === 2 ? (i === 0 ? -2.8 : 2.8) : 0;
+      const off = shots === 2 ? (i === 0 ? -spreadOff : spreadOff) : 0;
       const sx = mx - Math.sin(ship.aimAngle) * off;
       const sz = mz + Math.cos(ship.aimAngle) * off;
       const convAng = shots === 2 ? -Math.atan2(off, convDist) : 0;
       const ang = ship.aimAngle + convAng + (Math.random() - 0.5) * w.spread;
-      const pRad = ship.primary === 'heavy_cannon' ? 8.5 : ship.primary === 'railgun' ? 6.5 : 5.5;
       projectiles.push({
         ownerId: ship.id, team: ship.team, type: ship.primary,
         x: sx, px: sx, y: my, z: sz, pz: sz,
         vx: Math.cos(ang)*w.speed, vz: Math.sin(ang)*w.speed,
         damage: shots === 2 ? w.damage*0.55 : w.damage, armorPen: w.armorPen,
-        knock: ship.primary === 'heavy_cannon' ? 140 : 35, life: 2.5,
-        radius: pRad,
-        color: ship.primary === 'heavy_cannon' ? [1.7, 0.9, 0.35] : ship.primary === 'railgun' ? [0.95, 1.35, 1.8] : [1.45, 0.95, 0.42]
+        knock: ship.primary === 'heavy_cannon' ? 140 : ship.primary === 'gauss_twin' ? 75 : 35, life: 2.5,
+        radius: pRad, color: pCol
       });
     }
-    ship.vx -= Math.cos(ship.aimAngle) * w.recoil * 0.32;
-    ship.vz -= Math.sin(ship.aimAngle) * w.recoil * 0.32;
-    spawnParticles(mx, my, mz, ship.primary === 'heavy_cannon' ? 7 : 3, { speedMin: 40, speedMax: 150, color: [1.5, 1.1, 0.55], size: 10, life: 0.16 });
+    ship.vx -= Math.cos(ship.aimAngle) * w.recoil * 0.28;
+    ship.vz -= Math.sin(ship.aimAngle) * w.recoil * 0.28;
+    spawnParticles(mx, my, mz, (ship.primary === 'heavy_cannon' || ship.primary === 'gauss_twin') ? 7 : 3, { speedMin: 40, speedMax: 150, color: pCol, size: 10, life: 0.16 });
     if (ship.isPlayer) {
-      shake = Math.max(shake, ship.primary === 'heavy_cannon' ? 5.2 : 1.5);
-      if (ship.primary === 'heavy_cannon') Sound.playHeavyCannon();
+      shake = Math.max(shake, ship.primary === 'heavy_cannon' ? 5.2 : ship.primary === 'gauss_twin' ? 3.8 : 1.5);
+      if (ship.primary === 'heavy_cannon' || ship.primary === 'gauss_twin') Sound.playHeavyCannon();
       else if (ship.primary === 'railgun') Sound.playRailgun();
       else Sound.playAutocannon();
     }
   }
 
-  function fireMissiles(ship) {
-    if (ship.missileCd > 0) return;
-    const m = MISSILES[ship.missile];
-    ship.missileCd = m.cooldown;
+  // Titan flanking secondary battery auto-targeting nearest enemy in range (manual trigger [F] or linked fire)
+  function fireSecondary(ship, manual = false) {
+    if (!ship.isTitan || !ship.secondary || ship.secCd > 0 || ship.overheated || ship.venting) return;
+    const sw = SECONDARY_WEAPONS[ship.secondary];
+    if (!sw) return;
+    let tgt = null, bd = sw.range;
+    for (const s of ships) {
+      if (!s.alive || s.team === ship.team) continue;
+      const d = Math.hypot(s.x - ship.x, s.z - ship.z);
+      if (d <= bd) { bd = d; tgt = s; }
+    }
+    if (!tgt && !manual) return;
+    const aimAng = tgt
+      ? Math.atan2(tgt.z + (sw.speed ? tgt.vz * (bd / sw.speed) * 0.65 : 0) - ship.z, tgt.x + (sw.speed ? tgt.vx * (bd / sw.speed) * 0.65 : 0) - ship.x)
+      : ship.aimAngle;
+    ship.secAimAngle = aimAng;
+    ship.secCd = sw.cooldown;
+    ship.heat = Math.min(ship.heatCap, ship.heat + sw.heat);
+
+    const sxBase = ship.x + Math.cos(ship.angle) * 6;
+    const szBase = ship.z + Math.sin(ship.angle) * 6;
+    const sideOffs = [-22, 22];
+    for (const so of sideOffs) {
+      const mx = sxBase - Math.sin(ship.angle) * so;
+      const mz = szBase + Math.cos(ship.angle) * so;
+      const my = 8.0;
+      if (sw.id === 'sec_pulse') {
+        const endX = tgt ? tgt.x : mx + Math.cos(aimAng) * sw.range;
+        const endZ = tgt ? tgt.z : mz + Math.sin(aimAng) * sw.range;
+        beams.push({ x1: mx, y1: my, z1: mz, x2: endX, y2: 5, z2: endZ, color: [0.32, 1.38, 1.05], width: 2.8, life: 0.14, maxLife: 0.14 });
+        if (tgt) applyDamage(tgt, sw.damage * 0.55, sw.armorPen, ship, endX, 5, endZ);
+      } else {
+        const a = aimAng + (Math.random() - 0.5) * (sw.spread || 0.012);
+        const col = sw.id === 'sec_emp' ? [0.45, 1.25, 1.95] : sw.id === 'sec_rail' ? [1.1, 1.45, 1.9] : [1.55, 1.15, 0.52];
+        projectiles.push({
+          ownerId: ship.id, team: ship.team, type: sw.id,
+          x: mx, px: mx, y: my, z: mz, pz: mz,
+          vx: Math.cos(a) * sw.speed, vz: Math.sin(a) * sw.speed,
+          damage: sw.damage * 0.55, armorPen: sw.armorPen, emp: sw.emp || 0,
+          knock: 10, life: 1.4, radius: sw.id === 'sec_flak' ? 7.5 : 4.5, color: col
+        });
+      }
+    }
+    if (sw.id === 'sec_flak') {
+      // Flak burst also chips nearby incoming missiles
+      for (let i = missiles.length - 1; i >= 0; i--) {
+        const m = missiles[i];
+        if (m.team !== ship.team && Math.hypot(m.x - ship.x, m.z - ship.z) < 280) {
+          m.hp -= 14;
+          if (m.hp <= 0) {
+            spawnParticles(m.x, m.y, m.z, 7, { color: [1.6, 0.95, 0.45], size: 10, life: 0.25 });
+            missiles.splice(i, 1); if (ship.isPlayer) stats.intercepts++;
+          }
+        }
+      }
+    }
+  }
+
+  function fireMissiles(ship, slot = 1) {
+    const isSlot2 = slot === 2;
+    if (isSlot2) {
+      if (!ship.isTitan || !ship.missile2 || ship.missile2Cd > 0) return;
+    } else if (ship.missileCd > 0) return;
+    const mId = isSlot2 ? ship.missile2 : ship.missile;
+    const m = MISSILES[mId];
+    if (!m) return;
+    if (isSlot2) ship.missile2Cd = m.cooldown; else ship.missileCd = m.cooldown;
     ship.heat = Math.min(ship.heatCap, ship.heat + m.heat);
     const tgt = findBestMissileTarget(ship);
     for (let i = 0; i < m.count; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const eject = ship.angle + side * Math.PI * 0.48;
-      const px = ship.x + Math.cos(eject) * 24, pz = ship.z + Math.sin(eject) * 24;
+      const px = ship.x + Math.cos(eject) * (ship.isTitan ? 32 : 24) + (isSlot2 ? -Math.cos(ship.angle) * 14 : 0);
+      const pz = ship.z + Math.sin(eject) * (ship.isTitan ? 32 : 24) + (isSlot2 ? -Math.sin(ship.angle) * 14 : 0);
       missiles.push({
-        ownerId: ship.id, team: ship.team, faction: ship.faction, type: ship.missile,
+        ownerId: ship.id, team: ship.team, faction: ship.faction, type: mId,
         x: px, y: 6, z: pz,
         vx: ship.vx + Math.cos(eject) * 95, vz: ship.vz + Math.sin(eject) * 95,
         angle: ship.aimAngle + side * 0.22, speed: m.speed, turn: m.turn,
         damage: m.damage, blast: m.blast, hp: m.hp, life: m.life, fuse: 0.22,
+        cluster: !!m.cluster,
         targetId: tgt ? tgt.id : null, decoyed: false
       });
     }
@@ -2573,7 +3199,7 @@
     }
     spawnParticles(ship.x, 2, ship.z, 18, { speedMin: 55, speedMax: 155, color: [0.95, 0.98, 1.1], size: 16, life: 0.5 });
     for (const ms of missiles) {
-      if (ms.team !== ship.team && Math.hypot(ms.x - ship.x, ms.z - ship.z) < 360) {
+      if (ms.team !== ship.team && Math.hypot(ms.x - ship.x, ms.z - ship.z) < (ship.isTitan ? 420 : 360)) {
         ms.decoyed = true; ms.targetId = null; if (ship.isPlayer) stats.intercepts++;
       }
     }
@@ -2584,44 +3210,55 @@
     if (ship.specialCd > 0) return;
     ship.specialCd = ship.specialMaxCd;
     if (ship.isPlayer) Sound.playSpecial();
-    if (ship.faction === 'cn') {
-      for (let i = 0; i < 4; i++) {
-        const a = ship.aimAngle + (i - 1.5) * 0.024;
-        const sx = ship.x + Math.cos(a)*34, sz = ship.z + Math.sin(a)*34;
+    const nat = ship.nation || ship.faction;
+    if (nat === 'cn') {
+      const count = ship.isTitan ? 6 : 4;
+      for (let i = 0; i < count; i++) {
+        const a = ship.aimAngle + (i - (count - 1) * 0.5) * 0.022;
+        const sx = ship.x + Math.cos(a)*(ship.isTitan ? 46 : 34), sz = ship.z + Math.sin(a)*(ship.isTitan ? 46 : 34);
         projectiles.push({
           ownerId: ship.id, team: ship.team, type: 'ap_salvo',
-          x: sx, px: sx, y: 7.5, z: sz, pz: sz,
-          vx: Math.cos(a)*2250, vz: Math.sin(a)*2250,
-          damage: 66, armorPen: 0.65, knock: 50, life: 2.0, radius: 6.5, color: [1.8, 1.25, 0.4]
+          x: sx, px: sx, y: 8.5, z: sz, pz: sz,
+          vx: Math.cos(a)*2450, vz: Math.sin(a)*2450,
+          damage: ship.isTitan ? 82 : 66, armorPen: 0.65, knock: 55, life: 2.2, radius: ship.isTitan ? 8.0 : 6.5, color: [1.8, 1.25, 0.4]
         });
       }
-      if (ship.isPlayer) shake = Math.max(shake, 6);
-    } else if (ship.faction === 'us') {
-      for (let i = 0; i < 2; i++) {
-        drones.push({ ownerId: ship.id, team: ship.team, x: ship.x, y: 12, z: ship.z, orbitAng: i * Math.PI, orbitRad: 72, fireCd: 0.25, life: 12.5 });
+      if (ship.isPlayer) shake = Math.max(shake, ship.isTitan ? 8.5 : 6);
+    } else if (nat === 'us') {
+      const dCount = ship.isTitan ? 4 : 2;
+      for (let i = 0; i < dCount; i++) {
+        drones.push({ ownerId: ship.id, team: ship.team, x: ship.x, y: 12, z: ship.z, orbitAng: (i / dCount) * Math.PI * 2, orbitRad: ship.isTitan ? 92 : 72, fireCd: 0.25, life: ship.isTitan ? 14.0 : 12.5 });
       }
-    } else if (ship.faction === 'ru') {
-      ship.shieldTimer = 3.0;
-      shockwaves.push({ x: ship.x, y: 0, z: ship.z, r: 10, maxR: 180, color: [1.5, 0.92, 0.3], life: 0.44, maxLife: 0.44 });
+    } else if (nat === 'ru') {
+      ship.shieldTimer = ship.isTitan ? 3.5 : 3.0;
+      const rad = ship.isTitan ? 240 : 180;
+      shockwaves.push({ x: ship.x, y: 0, z: ship.z, r: 10, maxR: rad, color: [1.5, 0.92, 0.3], life: 0.48, maxLife: 0.48 });
       for (let i = missiles.length - 1; i >= 0; i--) {
-        if (missiles[i].team !== ship.team && Math.hypot(missiles[i].x - ship.x, missiles[i].z - ship.z) < 180) {
+        if (missiles[i].team !== ship.team && Math.hypot(missiles[i].x - ship.x, missiles[i].z - ship.z) < rad) {
           missiles.splice(i, 1); if (ship.isPlayer) stats.intercepts++;
         }
       }
-      if (ship.isPlayer) shake = Math.max(shake, 7);
+      if (ship.isPlayer) shake = Math.max(shake, ship.isTitan ? 9 : 7);
     } else {
-      const sx = ship.x + Math.cos(ship.aimAngle)*32, sz = ship.z + Math.sin(ship.aimAngle)*32;
-      const ex = sx + Math.cos(ship.aimAngle)*680, ez = sz + Math.sin(ship.aimAngle)*680;
-      beams.push({ x1: sx, y1: 7, z1: sz, x2: ex, y2: 7, z2: ez, color: [0.4, 1.4, 2.0], width: 16, life: 0.38, maxLife: 0.38 });
+      const beamCount = ship.isTitan ? 2 : 1;
+      const len = ship.isTitan ? 840 : 680;
       const dxL = Math.cos(ship.aimAngle), dzL = Math.sin(ship.aimAngle);
+      for (let b = 0; b < beamCount; b++) {
+        const off = beamCount === 2 ? (b === 0 ? -12 : 12) : 0;
+        const sx = ship.x + dxL*(ship.isTitan ? 44 : 32) - dzL*off;
+        const sz = ship.z + dzL*(ship.isTitan ? 44 : 32) + dxL*off;
+        const ex = sx + dxL*len, ez = sz + dzL*len;
+        beams.push({ x1: sx, y1: 8, z1: sz, x2: ex, y2: 8, z2: ez, color: [0.4, 1.4, 2.0], width: ship.isTitan ? 18 : 16, life: 0.42, maxLife: 0.42 });
+      }
+      const sx0 = ship.x + dxL*(ship.isTitan ? 44 : 32), sz0 = ship.z + dzL*(ship.isTitan ? 44 : 32);
       for (const s of ships) {
         if (!s.alive || s.team === ship.team) continue;
-        const pr = (s.x-sx)*dxL + (s.z-sz)*dzL;
-        if (pr > 0 && pr < 680 && Math.abs(-(s.x-sx)*dzL + (s.z-sz)*dxL) <= s.radius + 32) {
-          applyDamage(s, 160, 0.45, ship, s.x, 4, s.z);
+        const pr = (s.x-sx0)*dxL + (s.z-sz0)*dzL;
+        if (pr > 0 && pr < len && Math.abs(-(s.x-sx0)*dzL + (s.z-sz0)*dxL) <= s.radius + (ship.isTitan ? 46 : 32)) {
+          applyDamage(s, ship.isTitan ? 255 : 160, 0.48, ship, s.x, 4, s.z);
         }
       }
-      if (ship.isPlayer) shake = Math.max(shake, 6.5);
+      if (ship.isPlayer) shake = Math.max(shake, ship.isTitan ? 8.5 : 6.5);
     }
   }
 
@@ -2659,13 +3296,17 @@
     for (const s of ships) {
       if (!s.alive) continue;
       s.fireCd = Math.max(0, s.fireCd - dt);
+      s.secCd = Math.max(0, s.secCd - dt);
       s.missileCd = Math.max(0, s.missileCd - dt);
+      s.missile2Cd = Math.max(0, s.missile2Cd - dt);
       s.flareCd = Math.max(0, s.flareCd - dt);
       s.specialCd = Math.max(0, s.specialCd - dt);
       s.shieldTimer = Math.max(0, s.shieldTimer - dt);
+      s.empTimer = Math.max(0, s.empTimer - dt);
       s.ciwsCd = Math.max(0, s.ciwsCd - dt);
       s.recoil = Math.max(0, s.recoil - dt * 5.2);
-      if (s.flareCharges < 3) { s.flareRegen += dt; if (s.flareRegen >= 14) { s.flareRegen = 0; s.flareCharges++; } }
+      const maxFlares = s.isTitan ? 4 : 3;
+      if (s.flareCharges < maxFlares) { s.flareRegen += dt; if (s.flareRegen >= 14) { s.flareRegen = 0; s.flareCharges++; } }
 
       let targetRoll = 0, targetPitch = 0;
       if (s.isPlayer) {
@@ -2675,8 +3316,9 @@
 
         // Fire-Control System soft ballistic lead convergence when hovering near enemy or lead pip
         const fcs = findFireControlTarget(s, mouse.x, mouse.y);
+        const lockThresh = 105 * (s.fcsMult || 1);
         if (fcs) {
-          fcsState = { targetId: fcs.ship.id, leadX: fcs.lead.x, leadZ: fcs.lead.z, locked: fcs.distPx < 105 };
+          fcsState = { targetId: fcs.ship.id, leadX: fcs.lead.x, leadZ: fcs.lead.z, locked: fcs.distPx < lockThresh };
           if (fcsState.locked) {
             aimTo = Math.atan2(fcs.lead.z - s.z, fcs.lead.x - s.x);
           }
@@ -2712,7 +3354,9 @@
         s.venting = keys.has('KeyR') && s.heat > 4;
         s.laserActive = false;
         if (mouse.down) firePrimary(s, dt);
-        if (mouse.rdown || keys.has('KeyE')) fireMissiles(s);
+        if (s.isTitan && (mouse.down || keys.has('KeyF'))) fireSecondary(s, keys.has('KeyF'));
+        if (mouse.rdown || keys.has('KeyE')) fireMissiles(s, 1);
+        if (s.isTitan && keys.has('KeyG')) fireMissiles(s, 2);
       } else {
         s.aiSwitchTimer -= dt;
         if (s.aiSwitchTimer <= 0) { s.aiSwitchTimer = 2.0 + Math.random()*2.8; s.aiStrafeDir *= -1; }
@@ -2724,7 +3368,8 @@
         }
         if (tgt) {
           const w = PRIMARY_WEAPONS[s.primary];
-          const lt = s.primary === 'laser' ? 0 : Math.min(1.2, bd / (w.speed || 1200));
+          const isBeam = s.primary === 'laser' || s.primary === 'plasma_beam';
+          const lt = isBeam ? 0 : Math.min(1.2, bd / (w.speed || 1200));
           const aimTo = Math.atan2(tgt.z + tgt.vz*lt*0.72 - s.z, tgt.x + tgt.vx*lt*0.72 - s.x);
           const diff = angleDiff(s.aimAngle, aimTo);
           s.aimAngle += clamp(diff, -s.turretRate * dt, s.turretRate * dt);
@@ -2733,7 +3378,7 @@
           s.angle += s.angVel * dt;
 
           // Maintain dignified orbital gunnery standoff range (never point-blank face-hugging!)
-          const pref = s.primary === 'laser' ? 680 : s.primary === 'heavy_cannon' ? 840 : 780;
+          const pref = isBeam ? 720 : s.primary === 'heavy_cannon' ? 860 : s.isTitan ? 840 : 780;
           const rDir = bd - pref > 95 ? 1 : bd - pref < -120 ? -1 : 0;
           const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
           s.vx += (sx*s.aiStrafeDir*s.strafe*0.8 + fx*rDir*s.thrust*0.85)*dt;
@@ -2742,10 +3387,12 @@
           targetRoll = s.aiStrafeDir * 0.11;
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
-          if (Math.abs(diff) < 0.22 && bd < (s.primary === 'laser' ? 960 : 1280) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
-          if (s.missileCd <= 0 && bd < 1680 && Math.abs(diff) < 0.55) fireMissiles(s);
-          if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 230)) popFlareAndVent(s);
-          if (s.specialCd <= 0 && bd < 950 && Math.abs(diff) < 0.28) triggerSpecial(s);
+          if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
+          if (s.isTitan && bd < 980 && !s.overheated && s.heat < s.heatCap*0.85) fireSecondary(s, false);
+          if (s.missileCd <= 0 && bd < 1760 && Math.abs(diff) < 0.55) fireMissiles(s, 1);
+          if (s.isTitan && s.missile2Cd <= 0 && bd < 1720 && Math.abs(diff) < 0.65) fireMissiles(s, 2);
+          if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 250)) popFlareAndVent(s);
+          if (s.specialCd <= 0 && bd < 980 && Math.abs(diff) < 0.28) triggerSpecial(s);
         }
       }
 
@@ -2759,7 +3406,8 @@
       const dO = Math.hypot(s.x, s.z);
       if (dO > ARENA_RADIUS) { const pull = (dO - ARENA_RADIUS)*2.2; s.vx -= s.x/dO*pull*dt; s.vz -= s.z/dO*pull*dt; }
 
-      s.heat = Math.max(0, s.heat - s.coolRate * (s.venting ? 2.6 : 1.0) * dt);
+      const empSlow = s.empTimer > 0 ? 0.55 : 1.0;
+      s.heat = Math.max(0, s.heat - s.coolRate * empSlow * (s.venting ? 2.6 : 1.0) * dt);
       if (s.overheated && s.heat <= s.heatCap * 0.35) s.overheated = false;
 
       // Passive CIWS interception
@@ -2767,7 +3415,7 @@
         for (let i = missiles.length - 1; i >= 0; i--) {
           const m = missiles[i];
           if (m.team === s.team || m.fuse > 0) continue;
-          if (Math.hypot(m.x - s.x, m.z - s.z) < 175) {
+          if (Math.hypot(m.x - s.x, m.z - s.z) < (s.isTitan ? 215 : 175)) {
             s.ciwsCd = 0.32 / s.ciwsRate;
             m.hp -= 12 * s.ciwsRate;
             beams.push({ x1: s.x, y1: 6, z1: s.z, x2: m.x, y2: m.y, z2: m.z, color: [1.5, 1.3, 0.7], width: 1.5, life: 0.08, maxLife: 0.08 });
@@ -2806,6 +3454,11 @@
         const cx = x0 + sx * tProj, cz = z0 + sz * tProj;
         if (Math.hypot(cx - s.x, cz - s.z) <= s.radius + p.radius) {
           applyDamage(s, p.damage, p.armorPen, ships.find(o => o.id === p.ownerId), cx, p.y, cz);
+          if (p.emp) {
+            s.empTimer = Math.max(s.empTimer, p.emp);
+            s.heat = Math.min(s.heatCap, s.heat + 6);
+            if (s.shieldTimer > 0) s.shieldTimer = Math.max(0, s.shieldTimer - 0.6);
+          }
           projectiles.splice(i, 1); break;
         }
       }
@@ -2830,7 +3483,7 @@
       }
       m.x += m.vx * dt; m.z += m.vz * dt;
       if (Math.random() < 0.7) {
-        particles.push({ x: m.x, y: m.y, z: m.z, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*8, vz: (Math.random()-0.5)*10, color: m.type === 'torpedo' ? [1.5, 0.85, 0.35] : [0.85, 0.92, 1.0], size: m.type === 'torpedo' ? 10 : 6.5, life: 0.35, maxLife: 0.35 });
+        particles.push({ x: m.x, y: m.y, z: m.z, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*8, vz: (Math.random()-0.5)*10, color: m.type === 'torpedo' ? [1.5, 0.85, 0.35] : m.type === 'cluster_pod' ? [1.45, 1.05, 0.4] : [0.85, 0.92, 1.0], size: m.type === 'torpedo' ? 10 : 6.5, life: 0.35, maxLife: 0.35 });
       }
       if (m.fuse <= 0) {
         for (const s of ships) {
@@ -2839,12 +3492,25 @@
             const owner = ships.find(o => o.id === m.ownerId);
             shockwaves.push({ x: m.x, y: m.y, z: m.z, r: 6, maxR: m.blast, color: [1.5, 0.95, 0.42], life: 0.36, maxLife: 0.36 });
             spawnParticles(m.x, m.y, m.z, 18, { speedMin: 35, speedMax: 185, color: [1.6, 0.85, 0.3], size: 15, life: 0.48 });
-            Sound.playExplosion(m.type === 'torpedo');
-            if (s.isPlayer || (owner && owner.isPlayer)) shake = Math.max(shake, m.type === 'torpedo' ? 12 : 4.5);
+            Sound.playExplosion(m.type === 'torpedo' || m.type === 'cluster_pod');
+            if (s.isPlayer || (owner && owner.isPlayer)) shake = Math.max(shake, m.type === 'torpedo' ? 12 : m.cluster ? 8 : 4.5);
             for (const v of ships) {
               if (!v.alive || v.team === m.team) continue;
               const d = Math.hypot(v.x-m.x, v.z-m.z);
               if (d <= m.blast + v.radius) applyDamage(v, m.damage * Math.max(0.4, 1 - Math.max(0, d-v.radius)/(m.blast+20)), 0.3, owner, m.x, m.y, m.z);
+            }
+            if (m.cluster) {
+              // Secondary submunition burst rings fanning around impact!
+              for (let k = 0; k < 3; k++) {
+                const ka = (k / 3) * Math.PI * 2 + Math.random() * 0.5;
+                const bx = m.x + Math.cos(ka) * 52, bz = m.z + Math.sin(ka) * 52;
+                shockwaves.push({ x: bx, y: m.y, z: bz, r: 4, maxR: 48, color: [1.6, 0.72, 0.25], life: 0.32, maxLife: 0.32 });
+                spawnParticles(bx, m.y, bz, 8, { speedMin: 25, speedMax: 110, color: [1.65, 0.78, 0.28], size: 11, life: 0.36 });
+                for (const v of ships) {
+                  if (!v.alive || v.team === m.team) continue;
+                  if (Math.hypot(v.x - bx, v.z - bz) <= 48 + v.radius) applyDamage(v, 24, 0.28, owner, bx, m.y, bz);
+                }
+              }
             }
             missiles.splice(i, 1); break;
           }
@@ -2946,9 +3612,10 @@
           // Heavily damped camera angle prevents horizon whip & motion sickness!
           const angStep = angleDiff(smoothCam.angle, focus.angle);
           smoothCam.angle += clamp(angStep * Math.min(1, dt * 1.9), -0.82 * dt, 0.82 * dt);
-          const back = 268, up = 148;
+          const back = focus.isTitan ? 360 : 268, up = focus.isTitan ? 198 : 148;
+          const ahead = focus.isTitan ? 185 : 165;
           wantEye = [focus.x - Math.cos(smoothCam.angle)*back, up, focus.z - Math.sin(smoothCam.angle)*back];
-          wantTarget = [focus.x + Math.cos(smoothCam.angle)*165, -12, focus.z + Math.sin(smoothCam.angle)*165];
+          wantTarget = [focus.x + Math.cos(smoothCam.angle)*ahead, -12, focus.z + Math.sin(smoothCam.angle)*ahead];
           fov = focus.boosting ? 0.82 : 0.77;
         } else {
           wantEye = [focus.x, 780, focus.z + 410];
@@ -3038,9 +3705,13 @@
     if (state === 'hangar') {
       const preview = {
         id: 99, faction: config.faction, x: 0, z: 0, y3d: Math.sin(time * 0.9) * 2.2,
-        angle: 0.25, aimAngle: 0.25 + Math.sin(time * 0.5) * 0.32, pitch: 0.03, roll: Math.sin(time * 0.4) * 0.04,
+        angle: 0.25, aimAngle: 0.25 + Math.sin(time * 0.5) * 0.32, secAimAngle: 0.25 + Math.sin(time * 0.65) * 0.35,
+        pitch: 0.03, roll: Math.sin(time * 0.4) * 0.04,
         hp: 100, maxHp: 100, heat: (Math.sin(time * 0.65) * 0.5 + 0.5) * 44, heatCap: 100,
-        primary: config.primary, missile: config.missile, util: config.util, recoil: 0, venting: false
+        primary: config.primary, secondary: config.secondary,
+        missile: config.missile, missile2: config.missile2,
+        util: config.util, util2: config.util2,
+        recoil: 0, venting: false
       };
       renderStation3D(preview, 1.38, time);
     } else {
@@ -3076,6 +3747,14 @@
           drawPBRPart(M, meshNozzle, -3.9, 0, 0, 0, 0, 0, 1.4, 1.45, 1.45, 5, [0.2,0.22,0.26], fc.goldRGB, 0.86, 0.34);
           drawPBRPart(M, meshBox, -2.6, 0, 0, 0, 0, 0, 2.0, 0.32, 4.6, 5, [0.30,0.34,0.40], fc.stripeRGB, 0.82, 0.36);
           drawPBRPart(M, meshBox, -2.6, 0, 0, 0, 0, 0, 2.0, 4.6, 0.32, 5, [0.30,0.34,0.40], fc.stripeRGB, 0.82, 0.36);
+        } else if (m.type === 'cruise_salvo' || m.type === 'cluster_pod') {
+          const isCl = m.type === 'cluster_pod';
+          drawPBRPart(M, meshCyl, -0.4, 0, 0, 0, 0, 0, 9.6, isCl ? 3.2 : 2.6, isCl ? 3.2 : 2.6, 0, [0.88,0.91,0.95], fc.stripeRGB, 0.42, 0.30);
+          drawPBRPart(M, meshCyl,  0.8, 0, 0, 0, 0, 0, 2.0, isCl ? 3.4 : 2.8, isCl ? 3.4 : 2.8, isCl ? 2 : 6, isCl ? fc.goldRGB : fc.stripeRGB, fc.goldRGB, 0.85, 0.24);
+          drawPBRPart(M, meshCone, 6.2, 0, 0, 0, 0, 0, 4.2, isCl ? 3.1 : 2.5, isCl ? 3.1 : 2.5, 5, [0.24,0.28,0.34], fc.goldRGB, 0.88, 0.26);
+          drawPBRPart(M, meshNozzle, -6.2, 0, 0, 0, 0, 0, 2.4, 2.4, 2.4, 5, [0.22,0.24,0.28], fc.goldRGB, 0.88, 0.30);
+          drawPBRPart(M, meshBox, -1.6, 0, 0, 0, 0, 0, 2.6, 0.35, isCl ? 7.2 : 9.4, 5, [0.32,0.36,0.42], fc.stripeRGB, 0.84, 0.34);
+          drawPBRPart(M, meshBox, -3.6, 0, 0, 0, 0, 0, 2.2, 6.4, 0.35, 5, [0.32,0.36,0.42], fc.stripeRGB, 0.84, 0.34);
         } else {
           // hj_twin hypersonic anti-ship missile
           drawPBRPart(M, meshCyl, -0.3, 0, 0, 0, 0, 0, 8.2, 2.5, 2.5, 0, [0.91,0.93,0.96], fc.stripeRGB, 0.44, 0.30);
@@ -3122,11 +3801,20 @@
     // Thruster plumes seated strictly inside each bell nozzle exit rim (zero hull/nozzle clipping!)
     const drawPlumes = (s, scale = 1) => {
       const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
-      const len = (20 + s.thrusting * 26 + (s.boosting ? 24 : 0)) * scale * (0.9 + Math.random()*0.2);
+      const len = (20 + s.thrusting * 26 + (s.boosting ? 24 : 0)) * (FACTIONS[s.faction]?.isTitan ? 1.28 : 1.0) * scale * (0.9 + Math.random()*0.2);
       const col = s.boosting ? [1.65, 0.94, 0.38] : [0.42, 0.80, 1.55];
-      const backD = s.faction === 'us' ? 30.45 : s.faction === 'eu' ? 25.8 : s.faction === 'ru' ? 37.0 : 38.1;
-      const offs = s.faction === 'ru' ? [-5.2, 0, 5.2] : s.faction === 'eu' ? [-10.0, 10.0] : s.faction === 'us' ? [-4.4, 4.4] : [-4.0, 4.0];
-      const pDiam = (s.faction === 'us' ? 4.4 : s.faction === 'eu' ? 4.1 : s.faction === 'ru' ? 3.9 : 4.2) * scale;
+      const PLUME_CFG = {
+        cn: [38.1, [-4.0, 4.0], 4.2],
+        us: [30.45, [-4.4, 4.4], 4.4],
+        ru: [37.0, [-5.2, 0, 5.2], 3.9],
+        eu: [25.8, [-10.0, 10.0], 4.1],
+        cn_titan: [50.75, [-9.0, -3.2, 3.2, 9.0], 5.3],
+        us_titan: [42.75, [-9.2, -3.2, 3.2, 9.2], 5.3],
+        ru_titan: [50.45, [-10.0, -5.0, 0, 5.0, 10.0], 5.0],
+        eu_titan: [37.85, [-19.0, -4.8, 4.8, 19.0], 4.8]
+      };
+      const [backD, offs, baseD] = PLUME_CFG[s.faction] || PLUME_CFG.cn;
+      const pDiam = baseD * scale;
       for (const off of offs) {
         const bx = s.x - fx*backD*scale + sx*off*scale;
         const bz = s.z - fz*backD*scale + sz*off*scale;
@@ -3143,26 +3831,30 @@
         if (s.thrusting > 0.05) drawPlumes(s, 1);
         if (s.shieldTimer > 0) {
           const sm = m4.create();
-          m4.fromTRS(sm, s.x, 0, s.z, 0, 0, 0, 48, 28, 48);
+          const sr = s.isTitan ? 74 : 48, sy = s.isTitan ? 42 : 28;
+          m4.fromTRS(sm, s.x, 0, s.z, 0, 0, 0, sr, sy, sr);
           drawFxMesh(meshSphere, sm, [1.5, 0.92, 0.28], 0.85, 2);
         }
         if (s.laserActive) {
-          const mx = s.x + Math.cos(s.aimAngle)*32, mz = s.z + Math.sin(s.aimAngle)*32;
+          const md = s.isTitan ? 44 : 32;
+          const isPlasma = s.primary === 'plasma_beam';
+          const mx = s.x + Math.cos(s.aimAngle)*md, mz = s.z + Math.sin(s.aimAngle)*md;
           const dist = Math.hypot(s.laserEndX - mx, s.laserEndZ - mz);
           const ang = Math.atan2(s.laserEndZ - mz, s.laserEndX - mx);
+          const my = s.isTitan ? 9.2 : 7.5;
           const bm = m4.create();
-          m4.fromTRS(bm, (mx + s.laserEndX)*0.5, 7.5, (mz + s.laserEndZ)*0.5, 0, -ang, 0, dist, 1.4, 1.4);
-          drawFxMesh(meshCyl, bm, [0.85, 1.65, 2.4], 0.95, 1);
+          m4.fromTRS(bm, (mx + s.laserEndX)*0.5, my, (mz + s.laserEndZ)*0.5, 0, -ang, 0, dist, isPlasma ? 2.4 : 1.4, isPlasma ? 2.4 : 1.4);
+          drawFxMesh(meshCyl, bm, isPlasma ? [1.15, 1.45, 2.5] : [0.85, 1.65, 2.4], 0.95, 1);
           const gm = m4.create();
-          m4.fromTRS(gm, (mx + s.laserEndX)*0.5, 7.5, (mz + s.laserEndZ)*0.5, 0, -ang, 0, dist, 3.6, 3.6);
-          drawFxMesh(meshCyl, gm, [0.22, 0.78, 1.5], 0.35, 1);
+          m4.fromTRS(gm, (mx + s.laserEndX)*0.5, my, (mz + s.laserEndZ)*0.5, 0, -ang, 0, dist, isPlasma ? 6.0 : 3.6, isPlasma ? 6.0 : 3.6);
+          drawFxMesh(meshCyl, gm, isPlasma ? [0.52, 0.45, 1.65] : [0.22, 0.78, 1.5], 0.38, 1);
         }
       }
       // Sleek tapered glowing railgun/cannon tracer darts (no blocky rectangles!)
       for (const p of projectiles) {
         const ang = Math.atan2(p.vz, p.vx);
-        const len = p.type === 'ap_salvo' ? 38 : p.type === 'heavy_cannon' ? 28 : 22;
-        const rad = p.type === 'heavy_cannon' ? 2.6 : p.type === 'railgun' ? 1.8 : 1.3;
+        const len = p.type === 'ap_salvo' ? 38 : p.type === 'gauss_twin' ? 34 : p.type === 'heavy_cannon' ? 28 : 22;
+        const rad = p.type === 'gauss_twin' ? 2.9 : p.type === 'heavy_cannon' ? 2.6 : p.type === 'railgun' ? 1.8 : 1.3;
         const pm = m4.create();
         m4.fromTRS(pm, p.x, p.y, p.z, 0, -ang, 0, len, rad, rad);
         drawFxMesh(meshCone, pm, p.color, 0.95, 3);
@@ -3264,7 +3956,7 @@
     }
 
     // Exact quadratic ballistic lead pip + dashed vector line + FCS lock indicator
-    if (player.alive && player.primary !== 'laser') {
+    if (player.alive && player.primary !== 'laser' && player.primary !== 'plasma_beam') {
       const w = PRIMARY_WEAPONS[player.primary];
       let targetShip = fcsState.targetId ? ships.find(s => s.id === fcsState.targetId && s.alive) : null;
       let lead = null;
@@ -3410,10 +4102,18 @@
     if (clock) clock.textContent = `${String(Math.floor(matchTime/60)).padStart(2,'0')}:${String(Math.floor(matchTime%60)).padStart(2,'0')}`;
     const p = ships.find(s => s.isPlayer);
     if (!p) return;
-    document.getElementById('hud-callsign').textContent = `${p.callsign} · ${FACTIONS[p.faction].short}`;
+    const isT = !!p.isTitan;
+    document.getElementById('hud-ship-panel').classList.toggle('titan-hud', isT);
+    document.getElementById('hud-abilities').classList.toggle('titan-ab', isT);
+    document.getElementById('ab-secondary').classList.toggle('hidden', !isT);
+    document.getElementById('ab-missile2').classList.toggle('hidden', !isT);
+    document.getElementById('kh-titan').style.display = isT ? 'inline' : 'none';
+    document.getElementById('hud-keyhint').classList.toggle('titan-kh', isT);
+
+    document.getElementById('hud-callsign').textContent = `${p.callsign} · ${FACTIONS[p.faction].short}${isT ? ' [T]' : ''}`;
     const sas = document.getElementById('hud-sas');
-    sas.textContent = p.driftMode ? '惯性漂移' : 'SAS 稳定';
-    sas.className = 'sas-tag' + (p.driftMode ? ' drift' : '');
+    sas.textContent = p.empTimer > 0 ? 'EMP 受扰' : p.driftMode ? '惯性漂移' : 'SAS 稳定';
+    sas.className = 'sas-tag' + ((p.driftMode || p.empTimer > 0) ? ' drift' : '');
     const hpPct = clamp(p.hp/p.maxHp, 0, 1)*100;
     document.getElementById('hud-hp-txt').textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
     const hb = document.getElementById('hud-hp-bar');
@@ -3430,8 +4130,24 @@
     document.getElementById('ab-missile-cd').style.width = `${(p.missileCd/MISSILES[p.missile].cooldown)*100}%`;
     document.getElementById('ab-missile').className = 'ab-box' + (p.missileCd <= 0 ? ' ready' : '');
 
-    document.getElementById('ab-flare-val').textContent = `${p.flareCharges}/3`;
-    document.getElementById('ab-flare-cd').style.width = p.flareCharges < 3 ? `${(p.flareRegen/14)*100}%` : '0%';
+    if (isT && p.secondary && SECONDARY_WEAPONS[p.secondary]) {
+      const sw = SECONDARY_WEAPONS[p.secondary];
+      document.getElementById('ab-secondary-name').textContent = SHORT_LABELS[p.secondary] || sw.name;
+      document.getElementById('ab-secondary-val').textContent = p.secCd > 0 ? `${p.secCd.toFixed(1)}s` : '协同';
+      document.getElementById('ab-secondary-cd').style.width = `${(p.secCd/sw.cooldown)*100}%`;
+      document.getElementById('ab-secondary').className = 'ab-box titan-slot' + (p.secCd <= 0 ? ' ready' : '');
+    }
+    if (isT && p.missile2 && MISSILES[p.missile2]) {
+      const m2 = MISSILES[p.missile2];
+      document.getElementById('ab-missile2-name').textContent = m2.short;
+      document.getElementById('ab-missile2-val').textContent = p.missile2Cd > 0 ? `${p.missile2Cd.toFixed(1)}s` : '就绪';
+      document.getElementById('ab-missile2-cd').style.width = `${(p.missile2Cd/m2.cooldown)*100}%`;
+      document.getElementById('ab-missile2').className = 'ab-box titan-slot' + (p.missile2Cd <= 0 ? ' ready' : '');
+    }
+
+    const maxFlares = isT ? 4 : 3;
+    document.getElementById('ab-flare-val').textContent = `${p.flareCharges}/${maxFlares}`;
+    document.getElementById('ab-flare-cd').style.width = p.flareCharges < maxFlares ? `${(p.flareRegen/14)*100}%` : '0%';
     document.getElementById('ab-flare').className = 'ab-box' + (p.flareCharges > 0 ? ' ready' : '');
 
     document.getElementById('ab-special-name').textContent = FACTIONS[p.faction].specialName;
@@ -3442,6 +4158,7 @@
     const warn = document.getElementById('hud-warning');
     const incoming = missiles.some(ms => ms.team !== p.team && !ms.decoyed && Math.hypot(ms.x-p.x, ms.z-p.z) < 420);
     if (incoming) { warn.textContent = '⚠ 导弹逼近 · 按 SPACE 释放热诱弹'; warn.classList.add('show'); }
+    else if (p.empTimer > 0) { warn.textContent = '⚠ 受到 EMP 干扰 · 散热效率下降'; warn.classList.add('show'); }
     else if (Math.hypot(p.x, p.z) > ARENA_RADIUS - 140) { warn.textContent = '⚠ 接近轨道禁飞边界 · 请向中心机动'; warn.classList.add('show'); }
     else warn.classList.remove('show');
   }
@@ -3451,24 +4168,41 @@
     autocannon: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="6" height="8"/><circle cx="5" cy="10" r="2"/><line x1="8" y1="7" x2="26" y2="7"/><line x1="8" y1="10" x2="26" y2="10"/><line x1="8" y1="13" x2="26" y2="13"/><line x1="16" y1="5.8" x2="16" y2="14.2"/><line x1="22" y1="5.8" x2="22" y2="14.2"/></svg>',
     heavy_cannon: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h7v6H2z"/><rect x="9" y="8" width="12" height="4"/><rect x="21" y="6" width="5" height="8" stroke="#ffb84d"/><line x1="23.5" y1="6" x2="23.5" y2="14" stroke="#ffb84d"/></svg>',
     laser: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="10" height="8" rx="1"/><path d="M13 6l4-1v10l-4-1"/><line x1="18" y1="10" x2="27" y2="10" stroke="#4cc8ff" stroke-width="2"/><circle cx="17" cy="10" r="2" fill="#4cc8ff" stroke="none"/></svg>',
+    gauss_twin: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="7" height="10"/><line x1="9" y1="7.5" x2="26" y2="7.5" stroke-width="2"/><line x1="9" y1="12.5" x2="26" y2="12.5" stroke-width="2"/><path d="M13 5.5v9M18 5.5v9M23 5.5v9" stroke="#ffbe4f"/></svg>',
+    plasma_beam: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="8" height="10" rx="1"/><line x1="10" y1="7" x2="21" y2="7"/><line x1="10" y1="13" x2="21" y2="13"/><line x1="12" y1="10" x2="27" y2="10" stroke="#7dd4ff" stroke-width="2.6"/><circle cx="20" cy="10" r="2.2" fill="#c09bff" stroke="none"/></svg>',
+    sec_flak: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="8" width="9" height="4"/><line x1="13" y1="8.5" x2="20" y2="7"/><line x1="13" y1="11.5" x2="20" y2="13"/><circle cx="23" cy="10" r="2.5" stroke="#ffb84d" stroke-dasharray="2 2"/></svg>',
+    sec_pulse: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6.5" width="9" height="7" rx="1"/><line x1="12" y1="10" x2="17" y2="10" stroke="#4fe3b5" stroke-width="2"/><line x1="19" y1="10" x2="26" y2="10" stroke="#4fe3b5" stroke-width="2"/></svg>',
+    sec_rail: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="7" height="6"/><line x1="10" y1="8.5" x2="25" y2="8.5"/><line x1="10" y1="11.5" x2="25" y2="11.5"/><line x1="18" y1="6.5" x2="18" y2="13.5" stroke="#7de3ff"/></svg>',
+    sec_emp: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="10" r="3" fill="#4cc8ff" stroke="none"/><circle cx="14" cy="10" r="6" stroke="#4cc8ff" stroke-dasharray="3 2"/><path d="M4 10h3M21 10h3"/></svg>',
     hj_twin: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h14l6 1.5-6 1.5H4z"/><path d="M4 11h14l6 1.5-6 1.5H4z"/><path d="M4 5v10"/></svg>',
     swarm4: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="14" height="12" rx="1"/><circle cx="8.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="8.5" cy="12.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="12.5" r="1.5" fill="currentColor"/><path d="M18 5l6-2M18 10h6"/></svg>',
     torpedo: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 7h14c3 0 6 1.3 6 3s-3 3-6 3H5l-2-3 2-3Z"/><line x1="15" y1="7" x2="15" y2="13" stroke="#ff9436" stroke-width="2"/><line x1="5" y1="5" x2="5" y2="15"/></svg>',
     darts2: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h16l7 .5-7 .5H3z"/><path d="M3 12h16l7 .5-7 .5H3z"/><path d="M6 5v4M6 11v4" stroke="#7de3ff"/></svg>',
+    cruise_salvo: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h15l6 1-6 1H3z"/><path d="M3 9.5h15l6 1-6 1H3z"/><path d="M3 14h15l6 1-6 1H3z"/><line x1="9" y1="3.5" x2="9" y2="16.5" stroke="#ffb84d"/></svg>',
+    cluster_pod: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="12" height="10" rx="2"/><circle cx="19" cy="6" r="2" fill="#ffb84d" stroke="none"/><circle cx="22.5" cy="10" r="2" fill="#ff9436" stroke="none"/><circle cx="19" cy="14" r="2" fill="#ffb84d" stroke="none"/></svg>',
     armor: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2 5 5.5v5c0 4.2 3.8 7 9 8 5.2-1 9-3.8 9-8v-5L14 2Z"/><path d="M14 6v9"/></svg>',
     radiator: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="20" height="10" rx="1"/><line x1="8" y1="5" x2="8" y2="15"/><line x1="12" y1="5" x2="12" y2="15"/><line x1="16" y1="5" x2="16" y2="15"/><line x1="20" y1="5" x2="20" y2="15"/><line x1="2" y1="10" x2="26" y2="10" stroke="#ff9848"/></svg>',
     capacitor: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="10" rx="1"/><rect x="16" y="5" width="4" height="10" rx="1"/><path d="M22 4l-2 6h3l-2 6" stroke="#4cc8ff"/></svg>',
-    ciws: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12a5 5 0 0 1 10 0v3H9v-3Z"/><rect x="11" y="4" width="6" height="4" rx="2"/><line x1="19" y1="10" x2="26" y2="8"/><line x1="19" y1="12" x2="26" y2="10"/></svg>'
+    ciws: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12a5 5 0 0 1 10 0v3H9v-3Z"/><rect x="11" y="4" width="6" height="4" rx="2"/><line x1="19" y1="10" x2="26" y2="8"/><line x1="19" y1="12" x2="26" y2="10"/></svg>',
+    reactor: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="10" r="6.5" stroke="#ffb84d"/><circle cx="14" cy="10" r="3" fill="#4cc8ff" stroke="none"/><path d="M14 2v2M14 16v2M5 10h2M21 10h2"/></svg>',
+    fcs_array: '<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="4" width="18" height="12" rx="1"/><circle cx="14" cy="10" r="3.5" stroke="#4cc8ff"/><line x1="14" y1="4" x2="14" y2="16"/><line x1="5" y1="10" x2="23" y2="10"/></svg>'
   };
 
   const SHORT_LABELS = {
-    railgun: '轨道炮', autocannon: '速射炮', heavy_cannon: '加农炮', laser: '激光炮',
-    hj_twin: '反舰弹', swarm4: '蜂群', torpedo: '鱼雷', darts2: '飞镖',
-    armor: '惠普尔', radiator: '散热翼', capacitor: '电容组', ciws: '近防阵'
+    railgun: '轨道炮', autocannon: '速射炮', heavy_cannon: '加农炮', laser: '激光炮', gauss_twin: '高斯炮', plasma_beam: '粒子矛',
+    sec_flak: '破片炮', sec_pulse: '脉冲炮', sec_rail: '副导轨', sec_emp: 'EMP炮',
+    hj_twin: '反舰弹', swarm4: '蜂群', torpedo: '鱼雷', darts2: '飞镖', cruise_salvo: '巡航弹', cluster_pod: '集束弹',
+    armor: '惠普尔', radiator: '散热翼', capacitor: '电容组', ciws: '近防阵', reactor: '反应堆', fcs_array: '火控阵'
   };
 
-  const ROLE_TAGS = { cn: '均衡', us: '火力', ru: '堡垒', eu: '游击' };
-  const TIER_TAGS = { cn: 'V', us: 'IX', ru: 'M', eu: 'X' };
+  const ROLE_TAGS = {
+    cn: '均衡', us: '火力', ru: '堡垒', eu: '游击',
+    cn_titan: '泰坦', us_titan: '泰坦', ru_titan: '泰坦', eu_titan: '泰坦'
+  };
+  const TIER_TAGS = {
+    cn: 'V', us: 'IX', ru: 'M', eu: 'X',
+    cn_titan: 'T-I', us_titan: 'T-I', ru_titan: 'T-I', eu_titan: 'T-I'
+  };
   const FLAG_DECOS = {
     cn: '<svg class="f-flag-deco" viewBox="0 0 240 90" preserveAspectRatio="none"><polygon points="0,0 135,0 75,90 0,90" fill="#b8241e"/><polygon points="28,22 33,35 46,35 35,43 39,55 28,47 17,55 21,43 10,35 23,35" fill="#f5c94c"/></svg>',
     us: '<svg class="f-flag-deco" viewBox="0 0 240 90" preserveAspectRatio="none"><polygon points="0,0 110,0 60,90 0,90" fill="#184a99"/><path d="M95,12 L240,12 M85,28 L240,28 M75,44 L240,44 M65,60 L240,60 M55,76 L240,76" stroke="#b8293d" stroke-width="5"/></svg>',
@@ -3522,11 +4256,13 @@
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const mock = {
         id: 200, faction: f.id, x: 0, z: 0, y3d: 0,
-        angle: 0.35, aimAngle: 0.35, pitch: 0.04, roll: -0.05,
+        angle: 0.35, aimAngle: 0.35, secAimAngle: 0.35, pitch: 0.04, roll: -0.05,
         hp: 100, maxHp: 100, heat: 0, heatCap: 100,
-        primary: f.defaultPrimary, missile: f.defaultMissile, util: f.defaultUtil, recoil: 0, venting: false
+        primary: f.defaultPrimary, secondary: f.defaultSecondary,
+        missile: f.defaultMissile, missile2: f.defaultMissile2,
+        util: f.defaultUtil, util2: f.defaultUtil2, recoil: 0, venting: false
       };
-      renderStation3D(mock, 1.0, 0.2);
+      renderStation3D(mock, f.isTitan ? 0.64 : 1.0, 0.2);
       gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       // Flip vertically from GL bottom-left to Canvas top-left
       for (let y = 0; y < th; y++) {
@@ -3547,9 +4283,12 @@
 
   function renderHangarUI() {
     const fGrid = document.getElementById('faction-grid');
-    fGrid.innerHTML = Object.values(FACTIONS).map(f => `
-      <button class="faction-btn ${config.faction===f.id?'active':''}" data-faction="${f.id}" style="--f-color:${f.color}" type="button">
-        ${FLAG_DECOS[f.id] || ''}
+    const visibleFactions = Object.values(FACTIONS).filter(f =>
+      config.classFilter === 'all' ? true : config.classFilter === 'titan' ? !!f.isTitan : !f.isTitan
+    );
+    fGrid.innerHTML = visibleFactions.map(f => `
+      <button class="faction-btn ${f.isTitan ? 'is-titan' : ''} ${config.faction===f.id?'active':''}" data-faction="${f.id}" data-nation="${f.nation || f.id}" style="--f-color:${f.color}" type="button">
+        ${FLAG_DECOS[f.nation || f.id] || ''}
         ${STATION_THUMBS[f.id] ? `<img class="f-thumb" src="${STATION_THUMBS[f.id]}" alt="${f.shipTitle}" />` : ''}
         <div class="f-card-top">
           <span class="f-tier"><i></i>${f.code}·${TIER_TAGS[f.id]}</span>
@@ -3562,27 +4301,50 @@
       </button>`).join('');
     fGrid.querySelectorAll('.faction-btn').forEach(btn => btn.addEventListener('click', () => {
       Sound.unlock();
+      const prevTitan = !!FACTIONS[config.faction]?.isTitan;
       config.faction = btn.dataset.faction;
       const f = FACTIONS[config.faction];
-      config.primary = f.defaultPrimary; config.missile = f.defaultMissile; config.util = f.defaultUtil;
+      config.primary = f.defaultPrimary;
+      config.missile = f.defaultMissile;
+      config.util = f.defaultUtil;
+      if (f.isTitan) {
+        config.secondary = f.defaultSecondary || 'sec_pulse';
+        config.missile2 = f.defaultMissile2 || f.defaultMissile;
+        config.util2 = f.defaultUtil2 || 'reactor';
+      }
+      if (prevTitan !== !!f.isTitan) setHangarView(hangarView);
       renderHangarUI();
     }));
 
-    const f = FACTIONS[config.faction], u = UTILITIES[config.util];
+    const f = FACTIONS[config.faction];
+    const isT = !!f.isTitan;
+    const u1 = UTILITIES[config.util] || UTILITIES.radiator;
+    const u2 = isT ? (UTILITIES[config.util2 || f.defaultUtil2] || UTILITIES.reactor) : null;
+    const hpM = u1.hpMult * (u2 ? u2.hpMult : 1);
+    const spM = u1.speedMult * (u2 ? u2.speedMult : 1);
+    const coM = u1.coolMult * (u2 ? u2.coolMult : 1);
+    const hcM = u1.heatCapMult * (u2 ? u2.heatCapMult : 1);
+
     document.getElementById('hull-code').textContent = f.hullCode;
     document.getElementById('showcase-agency').textContent = f.agency;
     document.getElementById('showcase-name').textContent = f.shipTitle;
     document.getElementById('special-desc').innerHTML = f.specialDesc;
 
+    document.getElementById('equip-strip').classList.toggle('titan-mode', isT);
+    document.getElementById('eq-row-2').classList.toggle('hidden', !isT);
+    document.getElementById('missile-slot-lbl').textContent = isT ? '外挂1 [右键/E]' : '外挂 [右键/E]';
+    document.getElementById('util-slot-lbl').textContent = isT ? '模块1 [被动]' : '模块 [被动]';
+
     document.getElementById('stats-container').innerHTML = [
-      { label: '结构', val: clamp(Math.round(f.stats.hull*u.hpMult),40,100), col: f.color },
+      { label: '结构', val: clamp(Math.round(f.stats.hull*hpM),30,100), col: f.color },
       { label: '火力', val: f.stats.fire, col: '#e8b35a' },
-      { label: '机动', val: clamp(Math.round(f.stats.mob*u.speedMult),40,100), col: '#69c2e8' },
-      { label: '散热', val: clamp(Math.round(f.stats.therm*(u.coolMult*0.7+u.heatCapMult*0.3)),40,100), col: '#5ad19a' }
+      { label: '机动', val: clamp(Math.round(f.stats.mob*spM),24,100), col: '#69c2e8' },
+      { label: '散热', val: clamp(Math.round(f.stats.therm*(coM*0.65+hcM*0.35)),30,100), col: '#5ad19a' }
     ].map(st => `<div class="stat-row"><span class="stat-name">${st.label}</span><div class="stat-track"><div class="stat-fill" style="width:${st.val}%;background:${st.col}"></div></div><span class="stat-val">${st.val}</span></div>`).join('');
 
     const bindOpt = (elId, list, key, attr) => {
       const el = document.getElementById(elId);
+      if (!el) return;
       el.innerHTML = Object.values(list).map(item => `
         <button class="wot-eq-btn ${config[key]===item.id?'active':''}" ${attr}="${item.id}" type="button" title="${item.name} · ${item.desc}">
           ${item.count ? `<span class="eq-cnt">×${item.count}</span>` : ''}
@@ -3596,6 +4358,9 @@
     bindOpt('primary-grid', PRIMARY_WEAPONS, 'primary', 'data-primary');
     bindOpt('missile-grid', MISSILES, 'missile', 'data-missile');
     bindOpt('util-grid', UTILITIES, 'util', 'data-util');
+    bindOpt('secondary-grid', SECONDARY_WEAPONS, 'secondary', 'data-secondary');
+    bindOpt('missile2-grid', MISSILES, 'missile2', 'data-missile2');
+    bindOpt('util2-grid', UTILITIES, 'util2', 'data-util2');
 
     document.getElementById('hangar-orbit-tag').textContent = ORBITS[config.orbit].label;
     document.getElementById('top-mode-txt').textContent = MODE_LABELS[config.mode] || config.mode;
@@ -3608,6 +4373,12 @@
     document.getElementById('res-int').textContent = stats.intercepts;
   }
 
+  document.querySelectorAll('#class-tabs .wot-cls-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#class-tabs .wot-cls-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    config.classFilter = b.dataset.cls;
+    renderHangarUI();
+  }));
   document.querySelectorAll('#mode-row .seg-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#mode-row .seg-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active'); config.mode = b.dataset.mode; renderHangarUI();
@@ -3619,6 +4390,10 @@
   document.querySelectorAll('#enemy-row .seg-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#enemy-row .seg-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active'); config.enemyFaction = b.dataset.enemy;
+  }));
+  document.querySelectorAll('#enemy-tier-row .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#enemy-tier-row .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); config.enemyTier = b.dataset.etier;
   }));
 
   // Top bar quick-cycle pills matching WoT Blitz flank buttons
@@ -3684,13 +4459,14 @@
 
   function setHangarView(view) {
     hangarView = view;
+    const isT = !!FACTIONS[config.faction]?.isTitan;
     document.getElementById('view-ship-btn').classList.toggle('active', view === 'ship');
     document.getElementById('view-weapon-btn').classList.toggle('active', view === 'weapon');
     document.getElementById('rail-view-btn').classList.toggle('active', view === 'weapon');
     if (view === 'weapon') {
-      hangarCamGoal = { target: [10, 1.8, 1.8], yaw: 0.90, pitch: 0.30, dist: 92 };
+      hangarCamGoal = { target: [isT ? 14 : 10, isT ? 4.5 : 1.8, 1.8], yaw: 0.90, pitch: 0.30, dist: isT ? 128 : 92 };
     } else {
-      hangarCamGoal = { target: [0, -14, 0], yaw: 0.72, pitch: 0.35, dist: 178 };
+      hangarCamGoal = { target: [0, isT ? -22 : -14, 0], yaw: 0.72, pitch: 0.36, dist: isT ? 276 : 178 };
     }
   }
   document.getElementById('view-ship-btn').addEventListener('click', () => setHangarView('ship'));
@@ -3726,7 +4502,7 @@
     if (state === 'hangar') {
       e.preventDefault();
       hangarCamGoal.dist = null; hangarCamGoal.yaw = null; hangarCamGoal.pitch = null;
-      hangarDist = clamp(hangarDist + e.deltaY * 0.14, 48, 310);
+      hangarDist = clamp(hangarDist + e.deltaY * 0.16, 48, 440);
     }
   }, { passive: false });
   glCanvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -3738,6 +4514,8 @@
       const p = ships.find(s => s.isPlayer && s.alive);
       if (e.code === 'Space' && p) popFlareAndVent(p);
       if (e.code === 'KeyQ' && p) triggerSpecial(p);
+      if (e.code === 'KeyF' && p && p.isTitan) fireSecondary(p, true);
+      if (e.code === 'KeyG' && p && p.isTitan) fireMissiles(p, 2);
       if (e.code === 'KeyZ' && p) p.driftMode = !p.driftMode;
       if (e.code === 'KeyV') toggleCamMode();
     }
