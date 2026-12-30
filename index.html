@@ -3729,18 +3729,6 @@
       drawHandrail(P, 8, 17.6, -4.4, 26, gold, -1.2, 0.8, 5);
       drawHandrail(P, 8, 17.6,  4.4, 26, gold, -1.2, -0.8, 5);
 
-      // Paired stepped observation towers rise from the shoulder silos.
-      for (const side of [-1, 1]) {
-        const z = side * 36;
-        drawStrut(P, 42, 4, side * 23, 49, 13, z, 2.2, hull);
-        drawStrut(P, 55, 3, side * 23, 49, 13, z, 1.8, hull);
-        drawPBRPart(P, meshBox, 49, 12.4, z, 0, 0, 0, 15, 3.6, 11, 0, hull, stripe, 0.42, 0.32);
-        drawPBRPart(P, meshBox, 49, 15.0, z, 0, 0, 0, 17, 1.3, 12, 6, stripe, gold, 0.40, 0.30);
-        drawPBRPart(P, meshBox, 49, 16.3, z, 0, 0, 0, 12, 2.4, 8.6, 8, [0.07, 0.19, 0.31], gold, 0.86, 0.14);
-        drawPBRPart(P, meshBox, 49, 17.9, z, 0, 0, 0, 14, 1.0, 10, 2, gold, gold, 0.82, 0.27);
-      }
-      drawStrut(P, 49, 13.5, -36, 49, 13.5, 36, 1.8, [0.76, 0.80, 0.86]);
-
       // Weapons: 4 Secondary Turrets + 4 Missile Pods on lower silos + Twin Super-Firing Main Turrets on upper spine!
       for (const sgn of [-1, 1]) {
         {
@@ -3892,11 +3880,8 @@
         drawStrut(P, x, -10, -12, x, -10, 12, 1.5, gantrySteel);
       }
 
-      // Signature Forward NASA Cupola Control Node + PMA Docking Adapter
+      // Forward docking adapter and its structural housing.
       drawPBRPart(P, meshBox, 52, 4.4, 0, 0, 0, 0, 14, 7.6, 22, 0, hull, stripe, 0.30, 0.34);
-      drawPBRPart(P, meshCyl, 54, 9.2, 0, 0, 0, Math.PI * 0.5, 3.2, 9.6, 9.6, 5, [0.32,0.36,0.42], stripe, 0.80, 0.34);
-      drawPBRPart(P, meshSphere, 54, 10.8, 0, 0, 0, 0, 4.6, 3.4, 4.6, 8, [0.08,0.18,0.32], gold, 0.90, 0.06);
-      drawPBRPart(P, meshRing, 54, 10.6, 0, 0, 0, Math.PI * 0.5, 0.9, 9.8, 9.8, 1, [0.76,0.80,0.86], gold, 0.88, 0.30);
       drawPBRPart(P, meshTaper, 61.5, 2.2, 0, 0, 0, 0, 5.8, 10.8, 10.8, 0, hull, stripe, 0.30, 0.34);
       drawDockingPort3D(P, 64.6, 2.2, 0, 7.8, hull, gold);
 
