@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R4.2</title>
+<title>轨道防线 3D · 舰体版 R4.3</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1060,7 +1060,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R4.2]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R4.3]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3010,6 +3010,14 @@
     drawPBRPart(G, meshSphere, 0, radius * 1.08, 0, 0, 0, 0, 0.88, 0.88, 0.88, 2, goldCol, goldCol, 0.96, 0.20);
   }
 
+  function drawSupportedSolarWing(P, x, y, z, span, width, tilt, anchorX, anchorY, anchorZ, cell, bus, gold, damage) {
+    const brace = [0.74, 0.78, 0.84];
+    for (const side of [-1, 1]) {
+      drawStrut(P, anchorX + side * 1.6, anchorY, anchorZ, x, y, z, 0.65, brace);
+    }
+    drawSolarWing3D(P, x, y, z, span, width, tilt, cell, bus, gold, damage);
+  }
+
   function drawSolarWing3D(P, x, y, z, spanX, widthZ, tiltX, cellCol, busCol, goldCol, dmg) {
     // Center deployment mast & gleaming gold SARJ rotary collar
     drawPBRPart(P, meshCyl, x, y, z, 0, Math.PI * 0.5, 0, widthZ * 1.16, 0.85, 0.85, 1, [0.78, 0.82, 0.86], busCol, 0.88, 0.28);
@@ -3410,10 +3418,10 @@
     if (f.id === 'cn') {
       // === CHINA: TIANGONG-V Authentic T-Shaped Modular Combat Core ===
       drawTruss3D(P, -50, 50, -6, 0, 4.6, [0.76, 0.80, 0.86]);
-      drawSolarWing3D(P, -6, 1.4, -35, 44, 13.5, solarTilt, sc, sb, gold, dmg);
-      drawSolarWing3D(P, -6, 1.4,  35, 44, 13.5, solarTilt, sc, sb, gold, dmg);
-      drawSolarWing3D(P, -22, 0.6, -21, 24, 8.2, -solarTilt, sc, sb, gold, dmg);
-      drawSolarWing3D(P, -22, 0.6,  21, 24, 8.2, -solarTilt, sc, sb, gold, dmg);
+      for (const side of [-1, 1]) {
+        drawSupportedSolarWing(P, -6, 5, side * 35, 44, 13.5, solarTilt, -6, 2.2, side * 35, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, -22, 3.5, side * 21, 24, 8.2, -solarTilt, -22, 0.4, side * 20.5, sc, sb, gold, dmg);
+      }
 
       // Corrugated ammonia radiators with extended manifold pipe & cross-boom braces linking rear solar wings to main truss
       drawPBRPart(P, meshBox, -24, 0, -14.5, 0, 0, 0, 12.5, 0.55, 11.5 * radScale, 4, [0.90,0.93,0.97], hull, 0.28, 0.32, heatR, 0, [0,0,0], 1.5, 1.2);
@@ -3539,15 +3547,14 @@
     } else if (f.id === 'ru') {
       // === RUSSIA: ZVEZDA-M Rugged Stepped Bastion + External Propellant Tanks + Spherical Node ===
       drawTruss3D(P, -38, 38, -12, 0, 4.8, [0.60, 0.64, 0.58]);
-      drawSolarWing3D(P, -16, 1.0, -31, 36, 11.5, solarTilt, sc, sb, gold, dmg);
-      drawSolarWing3D(P, -16, 1.0,  31, 36, 11.5, solarTilt, sc, sb, gold, dmg);
-      drawSolarWing3D(P,  6, 0.6, -34, 24, 9.2, -solarTilt, sc, sb, gold, dmg);
-      drawSolarWing3D(P,  6, 0.6,  34, 24, 9.2, -solarTilt, sc, sb, gold, dmg);
+      for (const side of [-1, 1]) {
+        drawSupportedSolarWing(P, -16, 5, side * 31, 29, 11.5, solarTilt, -12, 2.3, side * 31, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, 15, 4.8, side * 34, 20, 9.2, -solarTilt, -12, 2.3, side * 34, sc, sb, gold, dmg);
+      }
 
       // Cross-boom braces linking offset solar wings & radiator manifold solidly onto the x=-12 truss
       for (const sgn of [-1, 1]) {
         drawStrut(P, -16, 0.8, sgn * 31, -12, 0.4, sgn * 31, 0.95, [0.56, 0.60, 0.54]);
-        drawStrut(P,   6, 0.5, sgn * 34, -12, 0.2, sgn * 34, 0.95, [0.56, 0.60, 0.54]);
         drawStrut(P, -25, 0.0, sgn * 16.5, -12, 0.0, sgn * 16.5, 0.88, [0.56, 0.60, 0.54]);
       }
 
@@ -3601,12 +3608,12 @@
     } else if (f.id === 'eu') {
       // === EUROPE: COLUMBUS-X Twin Brushed Aluminum Labs + Bartolomeo Rack + ERA Arm ===
       drawTruss3D(P, -30, 30, -4, 0, 4.6, [0.78, 0.82, 0.88]);
-      drawSolarWing3D(P, -12, 1.2, -33, 36, 10.8, 0.24 + solarTilt*0.5, sc, sb, gold, dmg);
-      drawSolarWing3D(P, -12, 1.2,  33, 36, 10.8, -0.24 + solarTilt*0.5, sc, sb, gold, dmg);
+      for (const side of [-1, 1]) {
+        drawSupportedSolarWing(P, -12, 5.3, side * 35, 36, 10.8, -side * 0.24 + solarTilt * 0.5, -4, 2.2, side * 29, sc, sb, gold, dmg);
+      }
 
       // Cross-boom braces linking offset solar wings & radiator manifold solidly onto the x=-4 truss
       for (const sgn of [-1, 1]) {
-        drawStrut(P, -12, 0.8, sgn * 28, -4, 0.4, sgn * 28, 0.95, [0.70, 0.74, 0.80]);
         drawStrut(P, -24, 0.0, sgn * 17.5, -4, 0.0, sgn * 17.5, 0.88, [0.70, 0.74, 0.80]);
       }
 
@@ -3667,9 +3674,9 @@
       }
       // 6 Giant Royal-Blue/Gold Solar Wings along both cross-trusses
       for (const sgn of [-1, 1]) {
-        drawSolarWing3D(P, -24, 1.8, sgn * 56, 48, 14.5, solarTilt, sc, sb, gold, dmg);
-        drawSolarWing3D(P, -24, 1.8, sgn * 76, 42, 13.0, solarTilt, sc, sb, gold, dmg);
-        drawSolarWing3D(P,  20, 1.6, sgn * 52, 38, 12.2, -solarTilt, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, -24, 5.6, sgn * 56, 48, 14.5, solarTilt, -24, 2.59, sgn * 56, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, -24, 5.6, sgn * 76, 42, 13, solarTilt, -24, 2.59, sgn * 76, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, 20, 5.2, sgn * 52, 30, 12.2, -solarTilt, 20, 2.4, sgn * 52, sc, sb, gold, dmg);
         // Rear corrugated ammonia radiator sheets + manifold pipe
         drawPBRPart(P, meshBox, -42, 0, sgn * 38, 0, 0, 0, 16, 0.65, 22 * radScale, 4, [0.90,0.93,0.97], hull, 0.28, 0.32, heatR, 0, [0,0,0], 1.8, 1.6);
         drawStrut(P, -42, 0, sgn * 26, -24, 0, sgn * 26, 1.2, [0.68,0.72,0.78]);
@@ -4132,10 +4139,9 @@
         drawStrut(P,   2, 0, sgn * 8,  32, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
         drawStrut(P,  32, 0, sgn * 8,   2, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
         // Swept cobalt-blue ESA solar wings mounted along outer rear truss booms!
-        drawStrut(P, -32, 0, sgn * 48, -48, 0, sgn * 79, 1.55, [0.76, 0.80, 0.86]);
-        drawStrut(P, -32, 0, sgn * 66, -48, 0, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
-        drawSolarWing3D(P, -35, 1.6, sgn * 58, 46, 12.6, sgn * 0.22 + solarTilt * 0.5, sc, sb, gold, dmg);
-        drawSolarWing3D(P, -48, 1.6, sgn * 79, 36, 11.4, sgn * 0.30 + solarTilt * 0.5, sc, sb, gold, dmg);
+        drawStrut(P, -32, 0, sgn * 66, -48, 6.2, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
+        drawSupportedSolarWing(P, -35, 6, sgn * 58, 46, 12.6, sgn * 0.22 + solarTilt * 0.5, -32, 2.49, sgn * 58, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, -48, 6.2, sgn * 79, 36, 11.4, sgn * 0.30 + solarTilt * 0.5, -32, 2.49, sgn * 79, sc, sb, gold, dmg);
         // Swept aft white ammonia radiator sheets angled gracefully
         drawPBRPart(P, meshBox, -52, 0, sgn * 18.5, 0, -sgn * 0.24, 0, 20, 0.60, 16 * radScale, 4, [0.91,0.94,0.98], hull, 0.26, 0.32, heatR, 0, [0,0,0], 1.8, 1.4);
         drawStrut(P, -50, 0, sgn * 10, -32, 0, sgn * 20, 1.0, [0.70,0.74,0.80]);
