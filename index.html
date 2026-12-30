@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R4.6</title>
+<title>轨道防线 3D · 舰体版 R4.7</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1060,7 +1060,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R4.6]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R4.7]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1788,6 +1788,11 @@
     );
   }
 
+  // Sample local 3D rock detail without UV seams or texture downloads.
+  float rockNoise(vec3 p) {
+    return (noise(p.xy) + noise(p.yz + vec2(19.3, 7.1)) + noise(p.zx + vec2(5.7, 31.2))) / 3.0;
+  }
+
   // Screen-space derivative cotangent frame normal mapping (works smoothly on every curved mesh!)
   vec3 perturbNormal(vec3 N, vec3 p, vec2 uv, vec3 mapN, float strength) {
     vec3 dp1 = dFdx(p);
@@ -1916,6 +1921,26 @@
       albedo = vec3(0.02, 0.055, 0.13);
       metal = 0.90;
       rough = 0.05;
+    } else if (uMatType == 9) {
+      vec3 p = vLocalPos;
+      float stone = rockNoise(p * 5.5);
+      float chips = rockNoise(p * 19.0 + vec3(13.0));
+      float grain = rockNoise(p * 62.0);
+      float veins = 1.0 - smoothstep(0.018, 0.070,
+        abs(rockNoise(p * 10.0 + vec3(stone * 1.9)) - 0.50));
+      float pits = 1.0 - smoothstep(0.29, 0.44, chips);
+      float relief = stone * 0.52 + chips * 0.22 + grain * 0.06 - veins * 0.14 - pits * 0.16;
+      vec3 dpdx = dFdx(vWorldPos), dpdy = dFdy(vWorldPos);
+      vec3 tangentX = cross(dpdy, N), tangentY = cross(N, dpdx);
+      float det = dot(dpdx, tangentX);
+      if (abs(det) > 1e-5) {
+        vec3 gradient = (tangentX * dFdx(relief) + tangentY * dFdy(relief)) / det;
+        N = normalize(N - 5.0 * gradient);
+      }
+      albedo = mix(uAlbedo * 0.64, uAccent, smoothstep(0.25, 0.78, stone));
+      albedo *= (0.84 + 0.27 * chips + 0.12 * grain) * (1.0 - 0.36 * veins - 0.26 * pits);
+      metal = 0.02;
+      rough = mix(0.79, 0.99, grain);
     }
 
     vec3 H = normalize(V + L);
@@ -2622,7 +2647,7 @@
     return createVAO(P, N, U, I);
   }
 
-  function makeSphere(lat = 20, lon = 28, rocky = false) {
+  function makeSphere(lat = 20, lon = 28, rockSeed = 0) {
     const P = [], N = [], U = [], I = [];
     for (let y = 0; y <= lat; y++) {
       const v = y / lat, th = v * Math.PI;
@@ -2630,8 +2655,10 @@
       for (let x = 0; x <= lon; x++) {
         const u = x / lon, ph = u * Math.PI * 2;
         const nx = Math.cos(ph) * st, ny = ct, nz = Math.sin(ph) * st;
-        const roughness = rocky ? 1 + 0.17 * Math.abs(ny) *
-          (Math.sin(nx * 13 + nz * 9) + 0.5 * Math.cos(ny * 19 - nz * 11)) : 1;
+        const roughness = rockSeed ? 1 + Math.abs(ny) *
+          (0.20 * Math.sin(5 * nx + 6 * nz + rockSeed) +
+           0.12 * Math.cos(9 * nz - 4 * ny - rockSeed) +
+           0.05 * Math.sin(18 * nx + 12 * ny + rockSeed)) : 1;
         P.push(nx * roughness, ny * roughness, nz * roughness);
         N.push(nx, ny, nz); U.push(u, v);
       }
@@ -2781,7 +2808,7 @@
   const meshDish = makeDish(24, 6);
   const meshCupola = makeStealthCupola(1.0, 0.66, 1.0);
   const meshSphere = makeSphere(26, 40);
-  const meshAsteroid = makeSphere(11, 17, true);
+  const asteroidMeshes = [1, 3, 6].map(seed => makeSphere(24, 36, seed));
   const meshHiSphere = makeSphere(48, 72);
   const meshQuad = makeQuad();
 
@@ -4396,11 +4423,13 @@
   const ARENA_RADIUS = 3200;
   // Keep all team and free-for-all spawn lanes outside the cover field.
   const ASTEROIDS = [
-    { x: -290, z: 120, radius: 146 }, { x: 320, z: -140, radius: 154 },
-    { x: -590, z: -480, radius: 122 }, { x: 590, z: 480, radius: 122 },
-    { x: -510, z: 570, radius: 102 }, { x: 515, z: -575, radius: 106 },
-    { x: -160, z: -775, radius: 126 }, { x: 160, z: 780, radius: 130 }
-  ];
+    { x: -400, z: 85, radius: 172, width: 114, height: 108, yaw: 0.46, shape: 0, tint: [0.34, 0.26, 0.20] },
+    { x: 430, z: -100, radius: 188, width: 145, height: 121, yaw: -0.57, shape: 1, tint: [0.27, 0.28, 0.30] },
+    { x: -670, z: -680, radius: 120, width: 78, height: 71, yaw: 1.08, shape: 2, tint: [0.36, 0.26, 0.19] },
+    { x: 690, z: 675, radius: 138, width: 91, height: 61, yaw: 0.75, shape: 0, tint: [0.31, 0.29, 0.25] },
+    { x: -345, z: 750, radius: 82, width: 64, height: 52, yaw: -0.88, shape: 1, tint: [0.37, 0.29, 0.22] },
+    { x: 345, z: -760, radius: 101, width: 62, height: 55, yaw: 0.20, shape: 2, tint: [0.28, 0.29, 0.32] }
+  ].map(rock => ({ ...rock, cos: Math.cos(rock.yaw), sin: Math.sin(rock.yaw) }));
 
   // Fraction of the segment at first contact, or Infinity on a miss.
   function circleEntry(x, z, dx, dz, cx, cz, radius) {
@@ -4417,7 +4446,13 @@
   function asteroidEntry(x, z, dx, dz, padding = 0) {
     let hit = Infinity;
     for (const rock of ASTEROIDS) {
-      hit = Math.min(hit, circleEntry(x, z, dx, dz, rock.x, rock.z, rock.radius + padding));
+      const ox = x - rock.x, oz = z - rock.z;
+      const a = rock.radius + padding, b = rock.width + padding;
+      const lx = (rock.cos * ox - rock.sin * oz) / a;
+      const lz = (rock.sin * ox + rock.cos * oz) / b;
+      const vx = (rock.cos * dx - rock.sin * dz) / a;
+      const vz = (rock.sin * dx + rock.cos * dz) / b;
+      hit = Math.min(hit, circleEntry(lx, lz, vx, vz, 0, 0, 1));
     }
     return hit;
   }
@@ -4429,12 +4464,19 @@
   function separateFromAsteroids(ship) {
     for (const rock of ASTEROIDS) {
       const dx = ship.x - rock.x, dz = ship.z - rock.z;
-      const distance = Math.hypot(dx, dz), limit = rock.radius + ship.radius;
-      if (distance >= limit) continue;
-      const nx = distance > 0 ? dx / distance : Math.cos(ship.angle);
-      const nz = distance > 0 ? dz / distance : Math.sin(ship.angle);
-      ship.x = rock.x + nx * (limit + 0.05);
-      ship.z = rock.z + nz * (limit + 0.05);
+      const a = rock.radius + ship.radius, b = rock.width + ship.radius;
+      const lx = rock.cos * dx - rock.sin * dz;
+      const lz = rock.sin * dx + rock.cos * dz;
+      const distance = Math.hypot(lx / a, lz / b);
+      if (distance >= 1) continue;
+      const x = distance > 0 ? lx / distance : a;
+      const z = distance > 0 ? lz / distance : 0;
+      const gx = x / (a * a), gz = z / (b * b);
+      const length = Math.hypot(gx, gz);
+      const nx = (rock.cos * gx + rock.sin * gz) / length;
+      const nz = (-rock.sin * gx + rock.cos * gz) / length;
+      ship.x = rock.x + rock.cos * x + rock.sin * z + nx * 0.05;
+      ship.z = rock.z - rock.sin * x + rock.cos * z + nz * 0.05;
       const inward = Math.min(0, ship.vx * nx + ship.vz * nz);
       ship.vx -= inward * nx;
       ship.vz -= inward * nz;
@@ -5523,9 +5565,9 @@
       renderStation3D(preview, 1.38, time);
     } else {
       for (const rock of ASTEROIDS) {
-        drawPBRPart(identity, meshAsteroid, rock.x, 0, rock.z, 0, rock.x * 0.01, 0,
-          rock.radius, rock.radius * 0.76, rock.radius, 5,
-          [0.31, 0.25, 0.20], [0.48, 0.40, 0.31], 0.08, 0.94, 0, 0, [0,0,0], 3, 2);
+        drawPBRPart(identity, asteroidMeshes[rock.shape], rock.x, 0, rock.z, 0, rock.yaw, 0,
+          rock.radius, rock.height, rock.width, 9,
+          rock.tint, rock.tint.map(channel => channel * 1.55), 0.02, 0.94);
       }
       for (const s of ships) if (s.alive) renderStation3D(s, 1, time);
 
@@ -5886,7 +5928,8 @@
     rctx.fillStyle = '#947860';
     for (const rock of ASTEROIDS) {
       rctx.beginPath();
-      rctx.arc(c + rock.x * sc, c + rock.z * sc, Math.max(2, rock.radius * sc), 0, Math.PI * 2);
+      rctx.ellipse(c + rock.x * sc, c + rock.z * sc, Math.max(2, rock.radius * sc),
+        Math.max(2, rock.width * sc), -rock.yaw, 0, Math.PI * 2);
       rctx.fill();
     }
     for (const ms of missiles) { rctx.fillStyle = '#ffd166'; rctx.fillRect(c+ms.x*sc-2, c+ms.z*sc-2, 4, 4); }
