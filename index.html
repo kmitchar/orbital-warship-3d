@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R4.9</title>
+<title>轨道防线 3D · 舰体版 R5.0</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R4.9]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R5.0]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1414,6 +1414,23 @@
       defaultMissile: 'cruise_salvo', defaultMissile2: 'hj_twin',
       defaultUtil: 'reactor', defaultUtil2: 'radiator',
       stats: { hull: 94, fire: 95, mob: 48, therm: 90 }
+    },
+    cn_changzheng: {
+      id: 'cn_changzheng', battleRating: 63, nation: 'cn', isTitan: true, short: '中', code: 'CN',
+      agency: 'CNSA · DEEP-SPACE EXPEDITION', hullCode: 'CN-CZ1',
+      name: '中国 · 长征级', shipTitle: '长征级 远征战列舰', callsign: 'CHANGZHENG',
+      color: '#e86152', stripeRGB: [0.73, 0.13, 0.09], goldRGB: [0.96, 0.61, 0.23],
+      hullRGB: [0.73, 0.76, 0.81], shadeRGB: [0.39, 0.43, 0.49],
+      solarRGB: [0.034, 0.17, 0.44], solarBusRGB: [0.78, 0.52, 0.22],
+      role: '长主脊与宽肩装甲舱由开放式桁架连接。双主炮与两舷副炮分层布置，三组推进器沿舰尾错列。',
+      specialName: '穿甲齐鸣',
+      specialDesc: '<strong>[Q] 穿甲齐鸣：</strong>双主炮同步齐射 6 发高初速穿甲弹。',
+      hp: 3320, armor: 0.21, thrust: 262, strafe: 193, turnRate: 0.48, turretRate: 2.16, maxSpeed: 216,
+      heatCap: 150, coolRate: 29, ciwsRate: 1.33, radius: 88, specialMaxCd: 13,
+      defaultPrimary: 'gauss_twin', defaultSecondary: 'sec_rail',
+      defaultMissile: 'cruise_salvo', defaultMissile2: 'hj_twin',
+      defaultUtil: 'reactor', defaultUtil2: 'radiator',
+      stats: { hull: 91, fire: 96, mob: 54, therm: 91 }
     },
     us_titan: {
       id: 'us_titan', battleRating: 60, nation: 'us', isTitan: true, short: '美', code: 'US',
@@ -3426,6 +3443,11 @@
       secondary: [[32, 10.4, 22, 0.48, 4.9], [-36, 8.4, 20, 0.48, 4.9]],
       pods: [[7, 7.7, 24, 0.74], [-16, 7.6, 16, 0.72]],
     },
+    cn_changzheng: {
+      main: [[32, 12.8, 0, 0.87, 9], [-19, 17.5, 0, 0.90, 9]],
+      secondary: [[22, 10, 34, 0.51, 6], [-27, 10.5, 34, 0.49, 6]],
+      pods: [[5, 8.2, 38, 0.72], [-11, 8.0, 30, 0.69]],
+    },
     us_titan: {
       main: [[30, 14.7, 0, 0.86, 8], [-16, 18.8, 0, 0.88, 8]],
       secondary: [[40, 9.6, 30, 0.48, 4.5], [-27, 8.5, 26, 0.48, 4.5]],
@@ -3879,6 +3901,61 @@
       drawPBRPart(P, meshSphere, -24, 3.8, -90, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stCN, 0.14, 0.10]);
       drawPBRPart(P, meshSphere, -24, 3.8,  90, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stCN, 0.32]);
 
+    } else if (f.id === 'cn_changzheng') {
+      // Long pressure spine and a stepped nose built from round pressure sections.
+      drawPBRPart(P, meshCyl, -4, 0, 0, 0, 0, 0, 105, 20, 20, 0, hull, stripe, 0.37, 0.32, 0, dmg, [0,0,0], 4.2, 2.3);
+      drawModuleFlanges(P, -4, 0, 0, 98, 20.2, [0.64, 0.69, 0.75], gold, 8);
+      drawPBRPart(P, meshCyl, 13, 0, 0, 0, 0, 0, 9, 20.7, 20.7, 6, stripe, gold, 0.34, 0.31);
+      drawPBRPart(P, meshTaper, 57, 0, 0, 0, 0, 0, 20, 19.4, 19.4, 0, hull, stripe, 0.38, 0.30);
+      drawPBRPart(P, meshCyl, 68, 0, 0, 0, 0, 0, 5, 13.5, 13.5, 8, shade, gold, 0.34, 0.23);
+      drawDockingPort3D(P, 71.5, 0, 0, 11, hull, gold);
+
+      // Open structural bays separate the armor shoulders from the centerline.
+      const steel = [0.64, 0.69, 0.76];
+      drawTruss3D(P, -49, 49, 15, 0, 4.6, steel);
+      drawTruss3D(P, -68, 68, -21, 0, 5.4, steel);
+      for (const side of [-1, 1]) {
+        const z = side * 34;
+        drawPBRPart(P, meshOcta, -8, 0, z, 0, 0, 0, 69, 17.2, 18.4, 0, hull, stripe, 0.53, 0.35, 0, dmg, [0,0,0], 2.9, 2);
+        drawPBRPart(P, meshTaper, 35, 0, z, 0, 0, 0, 18, 17.2, 18.4, 0, hull, stripe, 0.44, 0.32);
+        drawPBRPart(P, meshOcta, 23, 0, z, 0, 0, 0, 5, 17.8, 19, 6, stripe, gold, 0.34, 0.30);
+        drawPBRPart(P, meshOcta, -33, 0, z, 0, 0, 0, 5, 17.8, 19, 2, gold, stripe, 0.89, 0.30);
+        drawStrut(P, -25, -4, side * 11, 15, -4, side * 29, 1.9, steel);
+        drawStrut(P, 15, -4, side * 11, -25, -4, side * 29, 1.9, steel);
+        drawSupportedSolarWing(P, -21, 6.2, side * 58, 34, 11, side * solarTilt,
+          -21, 2.6, side * 58, sc, sb, gold, dmg);
+        // Radiators hang below the shoulders and remain inside the wing span.
+        drawPBRPart(P, meshBox, -41, -8, side * 46, 0, side * 0.18, 0,
+          20, 0.68, 11 * radScale, 4, [0.89, 0.92, 0.95], hull, 0.26, 0.36, heatR);
+        drawStrut(P, -32, -4, side * 36, -43, -8, side * 45, 1.1, steel);
+
+        for (const [x, y, offset, size, deck] of TITAN_TURRET_MOUNTS.cn_changzheng.secondary) {
+          drawTitanTurretFoundation(P, x, y, side * offset, size, deck, hull, stripe);
+          drawSecondaryTurret3D(P, x, y, side * offset, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, size);
+        }
+        drawTitanLaunchPods(P, ship, side, hull, stripe, gold);
+
+        const beacon = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.2 : 0.45;
+        drawPBRPart(P, meshSphere, -21, 3.1, side * 66, 0, 0, 0, 0.55, 0.55, 0.55,
+          7, hull, stripe, 0, 0, 0, 0, side < 0 ? [beacon, 0.16, 0.12] : [0.13, beacon, 0.36]);
+      }
+
+      for (const [row, [x, y, z, size, deck]] of TITAN_TURRET_MOUNTS.cn_changzheng.main.entries()) {
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
+        drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * (row === 0 ? 1 : 0.85),
+          stripe, gold, heatR, size, hull);
+      }
+
+      // Center engines extend behind the two shoulder clusters.
+      for (const [end, center, diameter] of [[72, 0, 9], [62, -34, 8], [62, 34, 8]]) {
+        drawPBRPart(P, meshOcta, -end + 16, 0, center, 0, 0, 0, 13, 14, 18, 5, shade, stripe, 0.75, 0.34);
+        for (const offset of [-4.6, 4.6]) {
+          drawPBRPart(P, meshCyl, -end + 11, 0, center + offset, 0, 0, 0,
+            6, 5.5, 5.5, 1, steel, gold, 0.84, 0.30);
+          drawPBRPart(P, meshNozzle, -end + 5, 0, center + offset, 0, 0, 0,
+            10, diameter, diameter, 5, shade, gold, 0.83, 0.32);
+        }
+      }
     } else if (f.id === 'us_titan') {
       // === USA TITAN: ZEUS-T Open-Frame Box-Truss Spine & Quad-Silo ISS-2050 Construction Dock (204m solar span!) ===
       // Colossal dual ISS cross-trusses (main solar truss at x=-10, forward weapons truss at x=+30)
@@ -5664,6 +5741,7 @@
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
         cn_titan: [[67.2, -26, 6.2], [67.2, -20, 6.2], [67.2, -14, 6.2], [67.2, 14, 6.2], [67.2, 20, 6.2], [67.2, 26, 6.2]],
+        cn_changzheng: [[72, -4.6, 7], [72, 4.6, 7], [62, -38.6, 6.2], [62, -29.4, 6.2], [62, 29.4, 6.2], [62, 38.6, 6.2]],
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
         ru_titan: [[67.05, -26.5, 6.6], [67.05, -17.5, 6.6], [67.05, -4.5, 6.6], [67.05, 4.5, 6.6], [67.05, 17.5, 6.6], [67.05, 26.5, 6.6]],
         eu_titan: [[56.4, -4.5, 5.9], [56.4, 4.5, 5.9], [63.8, -37.8, 5.5], [63.8, -30.2, 5.5], [63.8, 30.2, 5.5], [63.8, 37.8, 5.5]]
@@ -6050,11 +6128,11 @@
 
   const ROLE_TAGS = {
     cn: '均衡', us: '火力', ru: '堡垒', eu: '游击',
-    cn_titan: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', eu_titan: '战列舰'
+    cn_titan: '战列舰', cn_changzheng: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', eu_titan: '战列舰'
   };
   const TIER_TAGS = {
     cn: 'V', us: 'IX', ru: 'M', eu: 'X',
-    cn_titan: 'T-I', us_titan: 'T-I', ru_titan: 'T-I', eu_titan: 'T-I'
+    cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
     return `<polygon points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"
