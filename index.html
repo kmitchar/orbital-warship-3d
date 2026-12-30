@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R5.3</title>
+<title>轨道防线 3D · 舰体版 R5.4</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R5.3]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R5.4]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3913,11 +3913,12 @@
       const steel = [0.64, 0.69, 0.76];
       // Twin hoops brace the aft pressure spine ahead of the engine clusters.
       const ringX = -49, ringRadius = 48, ringSegments = 24;
+      const ringRotation = timeNow * Math.PI * 2 / 48;
       drawPBRPart(P, meshCyl, ringX, 0, 0, 0, 0, 0, 8.6, 21.4, 21.4, 1,
         steel, stripe, 0.74, 0.36);
       for (let i = 0; i < ringSegments; i++) {
-        const a = i * Math.PI * 2 / ringSegments;
-        const b = (i + 1) * Math.PI * 2 / ringSegments;
+        const a = ringRotation + i * Math.PI * 2 / ringSegments;
+        const b = ringRotation + (i + 1) * Math.PI * 2 / ringSegments;
         const y = ringRadius * Math.cos(a), z = ringRadius * Math.sin(a);
         const nextY = ringRadius * Math.cos(b), nextZ = ringRadius * Math.sin(b);
         for (const x of [ringX - 3, ringX + 3]) {
@@ -3926,12 +3927,20 @@
         drawStrut(P, ringX - 3, y, z, ringX + 3, y, z, 0.82, steel);
         drawStrut(P, ringX - 3, y, z, ringX + 3, nextY, nextZ, 0.64, steel);
       }
-      const wingRadius = 69;
-      for (let i = 0; i < 6; i++) {
-        const angle = Math.PI / 12 + i * Math.PI / 3;
+      // Stationary spokes support the rotating tracks from the pressure spine.
+      for (let i = 0; i < 4; i++) {
+        const angle = Math.PI / 4 + i * Math.PI / 2;
         const y = Math.cos(angle), z = Math.sin(angle);
         for (const x of [ringX - 3, ringX + 3]) {
-          drawStrut(P, x, y * 9, z * 9, x, y * ringRadius, z * ringRadius, 1.36, steel);
+          drawStrut(P, x, y * 9, z * 9, x, y * (ringRadius - 0.5), z * (ringRadius - 0.5), 1.36, steel);
+        }
+      }
+
+      const wingRadius = 69;
+      for (let i = 0; i < 6; i++) {
+        const angle = ringRotation + Math.PI / 12 + i * Math.PI / 3;
+        const y = Math.cos(angle), z = Math.sin(angle);
+        for (const x of [ringX - 3, ringX + 3]) {
           drawStrut(P, x, y * ringRadius, z * ringRadius, ringX, y * wingRadius, z * wingRadius, 0.94, steel);
         }
         // Solar blankets rotate about their local radial-boom hinges.
