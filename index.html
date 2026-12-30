@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.18</title>
+<title>轨道防线 3D · 舰体版 R6.19</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.18]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.19]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1318,7 +1318,7 @@
    * ================================================================ */
   const FACTIONS = {
     cn: {
-      id: 'cn', battleRating: 37, nation: 'cn', isTitan: false, short: '中', code: 'CN',
+      id: 'cn', battleRating: 38, nation: 'cn', isTitan: false, short: '中', code: 'CN',
       agency: 'CNSA · ORBITAL COMBAT CORE', hullCode: 'CN-TG5',
       name: '中国 · 天宫-V', shipTitle: '天宫-V 武装核心站', callsign: 'TIANGONG',
       color: '#e05248', stripeRGB: [0.76, 0.10, 0.08], goldRGB: [1.0, 0.62, 0.14],
@@ -1348,7 +1348,7 @@
       stats: { hull: 72, fire: 80, mob: 74, therm: 74 }
     },
     ru: {
-      id: 'ru', battleRating: 30, nation: 'ru', isTitan: false, short: '俄', code: 'RU',
+      id: 'ru', battleRating: 34, nation: 'ru', isTitan: false, short: '俄', code: 'RU',
       agency: 'ROSCOSMOS · BASTION MODULE', hullCode: 'RU-ZV8',
       name: '俄罗斯 · 星辰-M', shipTitle: '星辰-M 轨道堡垒', callsign: 'ZVEZDA',
       color: '#d9943d', stripeRGB: [0.76, 0.32, 0.08], goldRGB: [0.92, 0.54, 0.18],
@@ -1363,7 +1363,7 @@
       stats: { hull: 84, fire: 74, mob: 52, therm: 66 }
     },
     eu: {
-      id: 'eu', battleRating: 40, nation: 'eu', isTitan: false, short: '欧', code: 'EU',
+      id: 'eu', battleRating: 38, nation: 'eu', isTitan: false, short: '欧', code: 'EU',
       agency: 'ESA · COLUMBUS PRECISION RIG', hullCode: 'EU-CLX',
       name: '欧洲 · 哥伦布-X', shipTitle: '哥伦布-X 精密实验舰', callsign: 'COLUMBUS',
       color: '#3aa9c9', stripeRGB: [0.08, 0.34, 0.68], goldRGB: [0.88, 0.78, 0.54],
@@ -1378,7 +1378,7 @@
       stats: { hull: 68, fire: 74, mob: 94, therm: 95 }
     },
     cn_titan: {
-      id: 'cn_titan', battleRating: 63, nation: 'cn', isTitan: true, short: '中', code: 'CN',
+      id: 'cn_titan', battleRating: 66, nation: 'cn', isTitan: true, short: '中', code: 'CN',
       agency: 'CNSA · DUAL-SPINE PALACE CITADEL', hullCode: 'CN-KL1',
       name: '中国 · 昆仑-T', shipTitle: '昆仑-T 双脊宫群舰', callsign: 'KUNLUN',
       color: '#e86152', stripeRGB: [0.78, 0.11, 0.09], goldRGB: [1.0, 0.68, 0.18],
@@ -1395,7 +1395,7 @@
       stats: { hull: 94, fire: 95, mob: 48, therm: 90 }
     },
     cn_changzheng: {
-      id: 'cn_changzheng', battleRating: 63, nation: 'cn', isTitan: true, short: '中', code: 'CN',
+      id: 'cn_changzheng', battleRating: 64, nation: 'cn', isTitan: true, short: '中', code: 'CN',
       agency: 'CNSA · DEEP-SPACE EXPEDITION', hullCode: 'CN-CZ1',
       name: '中国 · 长征级', shipTitle: '长征级 远征战列舰', callsign: 'CHANGZHENG',
       color: '#e86152', stripeRGB: [0.73, 0.13, 0.09], goldRGB: [0.96, 0.61, 0.23],
@@ -1412,7 +1412,7 @@
       stats: { hull: 91, fire: 96, mob: 54, therm: 91 }
     },
     us_titan: {
-      id: 'us_titan', battleRating: 60, nation: 'us', isTitan: true, short: '美', code: 'US',
+      id: 'us_titan', battleRating: 63, nation: 'us', isTitan: true, short: '美', code: 'US',
       agency: 'USSF / NASA · OPEN-TRUSS QUAD-SILO DOCK', hullCode: 'US-ZS1',
       name: '美国 · 宙斯-T', shipTitle: '宙斯-T 巨桁船坞站', callsign: 'ZEUS',
       color: '#5aa0f8', stripeRGB: [0.10, 0.30, 0.72], goldRGB: [1.0, 0.64, 0.16],
@@ -1429,7 +1429,7 @@
       stats: { hull: 90, fire: 98, mob: 44, therm: 86 }
     },
     ru_titan: {
-      id: 'ru_titan', battleRating: 57, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
+      id: 'ru_titan', battleRating: 58, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
       agency: 'ROSCOSMOS · BUNDLED NUCLEAR SILO BASTION', hullCode: 'RU-TS1',
       name: '俄罗斯 · 沙皇-T', shipTitle: '沙皇-T 核动力柱群站', callsign: 'TSAR',
       color: '#e09b42', stripeRGB: [0.76, 0.32, 0.08], goldRGB: [0.94, 0.58, 0.20],
@@ -1446,7 +1446,7 @@
       stats: { hull: 98, fire: 91, mob: 34, therm: 78 }
     },
     ru_mir: {
-      id: 'ru_mir', battleRating: 57, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
+      id: 'ru_mir', battleRating: 58, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
       agency: 'ROSCOSMOS · MIR ORBITAL STATION', hullCode: 'RU-MIR1',
       name: '俄罗斯 · 和平号', shipTitle: '和平号 模块化轨道站', callsign: 'MIR',
       color: '#d99b4e', stripeRGB: [0.63, 0.39, 0.18], goldRGB: [0.76, 0.53, 0.25],
@@ -1463,7 +1463,7 @@
       stats: { hull: 95, fire: 89, mob: 39, therm: 80 }
     },
     eu_titan: {
-      id: 'eu_titan', battleRating: 67, nation: 'eu', isTitan: true, short: '欧', code: 'EU',
+      id: 'eu_titan', battleRating: 64, nation: 'eu', isTitan: true, short: '欧', code: 'EU',
       agency: 'ESA · TRIMARAN LATTICE OBSERVATORY', hullCode: 'EU-AT1',
       name: '欧洲 · 雅典娜-T', shipTitle: '雅典娜-T 三体桁架方舟', callsign: 'ATHENA',
       color: '#46bddb', stripeRGB: [0.08, 0.35, 0.70], goldRGB: [0.90, 0.80, 0.56],
