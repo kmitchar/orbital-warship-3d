@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R4.8</title>
+<title>轨道防线 3D · 舰体版 R4.9</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R4.8]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R4.9]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4487,7 +4487,7 @@
     return d;
   }
 
-  function createShip({ faction, team, isPlayer, x, z, angle, primary, secondary, missile, missile2, util, util2, callsign }) {
+  function createShip({ faction, team, isPlayer, x, z, angle, primary, secondary, missile, missile2, util, util2, callsign, opening = null }) {
     const f = FACTIONS[faction];
     const u1 = UTILITIES[util] || UTILITIES.radiator;
     const u2 = f.isTitan ? (UTILITIES[util2 || f.defaultUtil2] || UTILITIES.reactor) : null;
@@ -4502,7 +4502,7 @@
     const maxHp = Math.round(f.hp * hpMult);
     const maxHeat = Math.round(f.heatCap * heatCapMult);
     return {
-      id: nextId++, faction, nation: f.nation || f.id, isTitan: !!f.isTitan, team, isPlayer,
+      id: nextId++, faction, nation: f.nation || f.id, isTitan: !!f.isTitan, team, isPlayer, opening,
       callsign: callsign || `${f.callsign}-${nextId % 9 + 1}`,
       x, z, y3d: 0, vx: 0, vz: 0, angle, aimAngle: angle, secAimAngle: angle, angVel: 0, pitch: 0, roll: 0,
       radius: f.radius || (f.id === 'ru' ? 44 : f.id === 'us' ? 46 : 42),
@@ -4538,6 +4538,44 @@
     const window = Math.max(closest, Math.min(7, closest + 3));
     const pool = candidates.filter(ship => distance(ship) <= window);
     return pool[Math.floor(random() * pool.length)].id;
+  }
+
+  function standardDeployments(random = Math.random) {
+    const rotation = (random() - 0.5) * 0.48;
+    const cos = Math.cos(rotation), sin = Math.sin(rotation);
+    const rotate = (x, z) => [x * cos - z * sin, x * sin + z * cos];
+    // Depth, lateral spread, optional rally point, release time, and preferred range bonus.
+    const slots = [
+      [1510,    0, null,  0,   0],
+      [1340, -550, null,  0,   0],
+      [1440,  570, null,  0,  55],
+      [1730,-1480, [650,-1820], 23, 95],
+      [1820, 1500, [680, 1810], 24, 95],
+      [2210, -590, [2070,-760],  6, 220],
+      [2260,  660, [2080, 800],  8, 220]
+    ];
+    const varied = slots.map(([depth, lateral, rally, releaseAt, rangeBonus]) => ({
+      depth: depth + (random() - 0.5) * 160,
+      lateral: lateral + (random() - 0.5) * 130,
+      rally, releaseAt, rangeBonus
+    }));
+    return [0, 1].map(team => varied.map(slot => {
+      const direction = team === 0 ? -1 : 1;
+      const [x, z] = rotate(direction * slot.depth, slot.lateral);
+      const angle = Math.atan2(-z * 0.36, -x);
+      const rally = slot.rally ? rotate(direction * slot.rally[0], slot.rally[1]) : null;
+      return { x, z, angle, opening: { rally, releaseAt: slot.releaseAt, rangeBonus: slot.rangeBonus } };
+    }));
+  }
+
+  function openingApproach(ship, targetDistance, elapsed) {
+    const route = ship.opening;
+    if (!route?.rally || elapsed >= route.releaseAt || targetDistance < 1150) return null;
+    const dx = route.rally[0] - ship.x, dz = route.rally[1] - ship.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance < 95 && route.rangeBonus < 200) return null;
+    if (distance < 95) return { angle: ship.angle, throttle: 0 };
+    return { angle: Math.atan2(dz, dx), throttle: Math.min(0.80, distance / 350) };
   }
 
   function startBattle() {
@@ -4581,12 +4619,12 @@
       const enemyNations = config.enemyFaction === 'auto' ? rivalNations : [config.enemyFaction];
       const eF = pickOpponent(pFact, enemyNations, config.enemyTier);
       const spacing = (pFact.isTitan || FACTIONS[eF].isTitan) ? 380 : 310;
-      // Team fleets face off across a stately 2500m orbital corridor!
+      const deployments = config.mode === '7v7' ? standardDeployments() : null;
       for (let i = 0; i < count; i++) {
-        const slot = count === 7 ? (i + 3) % count : i;
-        const zOff = (slot - (count - 1) / 2) * spacing, f = FACTIONS[pF], isP = i === 0;
+        const zOff = (i - (count - 1) / 2) * spacing, f = FACTIONS[pF], isP = i === 0;
+        const position = deployments?.[0][i] || { x: -1280, z: zOff, angle: 0 };
         ships.push(createShip({
-          faction: pF, team: 0, isPlayer: isP, x: -1280, z: zOff, angle: 0,
+          ...position, faction: pF, team: 0, isPlayer: isP,
           primary: isP ? config.primary : f.defaultPrimary,
           secondary: isP ? config.secondary : f.defaultSecondary,
           missile: isP ? config.missile : f.defaultMissile,
@@ -4598,8 +4636,9 @@
       }
       for (let i = 0; i < count; i++) {
         const zOff = (i - (count - 1) / 2) * spacing, f = FACTIONS[eF];
+        const position = deployments?.[1][i] || { x: 1280, z: zOff, angle: Math.PI };
         ships.push(createShip({
-          faction: eF, team: 1, isPlayer: false, x: 1280, z: zOff, angle: Math.PI,
+          ...position, faction: eF, team: 1, isPlayer: false,
           primary: f.defaultPrimary, secondary: f.defaultSecondary,
           missile: f.defaultMissile, missile2: f.defaultMissile2,
           util: f.defaultUtil, util2: f.defaultUtil2,
@@ -5170,18 +5209,23 @@
           const aimTo = Math.atan2(tgt.z + tgt.vz*lt*0.72 - s.z, tgt.x + tgt.vx*lt*0.72 - s.x);
           const diff = angleDiff(s.aimAngle, aimTo);
           s.aimAngle += clamp(diff, -s.turretRate * dt, s.turretRate * dt);
-          const wantAngVel = clamp(angleDiff(s.angle, aimTo) * 1.4, -s.turnRate, s.turnRate);
+          const approach = openingApproach(s, bd, matchTime);
+          const steeringAngle = approach ? approach.angle : aimTo;
+          const wantAngVel = clamp(angleDiff(s.angle, steeringAngle) * 1.4, -s.turnRate, s.turnRate);
           s.angVel = lerp(s.angVel || 0, wantAngVel, Math.min(1, dt * 3.5));
           s.angle += s.angVel * dt;
 
           // Maintain dignified orbital gunnery standoff range (never point-blank face-hugging!)
-          const pref = isBeam ? 720 : s.primary === 'heavy_cannon' ? 860 : s.isTitan ? 840 : 780;
+          const baseRange = isBeam ? 720 : s.primary === 'heavy_cannon' ? 860 : s.isTitan ? 840 : 780;
+          const pref = Math.min(isBeam ? w.range - 100 : 1140, baseRange + (s.opening?.rangeBonus || 0));
           const rDir = bd - pref > 95 ? 1 : bd - pref < -120 ? -1 : 0;
           const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
-          s.vx += (sx*s.aiStrafeDir*s.strafe*0.8 + fx*rDir*s.thrust*0.85)*dt;
-          s.vz += (sz*s.aiStrafeDir*s.strafe*0.8 + fz*rDir*s.thrust*0.85)*dt;
-          s.thrusting = rDir > 0 ? 0.85 : 0.3;
-          targetRoll = s.aiStrafeDir * 0.11;
+          const forward = approach ? approach.throttle * Math.max(0, Math.cos(angleDiff(s.angle, steeringAngle))) : rDir * 0.85;
+          const strafe = approach ? 0 : s.aiStrafeDir * s.strafe * 0.8;
+          s.vx += (sx * strafe + fx * forward * s.thrust) * dt;
+          s.vz += (sz * strafe + fz * forward * s.thrust) * dt;
+          s.thrusting = forward > 0 ? forward : 0.3;
+          targetRoll = approach ? 0 : s.aiStrafeDir * 0.11;
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
           if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
