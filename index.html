@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.0</title>
+<title>轨道防线 3D · 舰体版 R6.1</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.0]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.1]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4391,7 +4391,18 @@
       drawPBRPart(solarRotor, meshRing, x, 0, 0, 0, 0, 0, 1.2, 19.5, 19.5,
         2, gold, steel, 0.80, 0.31);
       for (const [side, span] of [[1, 29], [-1, 26]]) {
-        drawStrut(solarRotor, x, side * 9.6, 0, x, side * root, 0, 1.3, steel);
+        // Tapered open boom between the rotating collar and the solar blanket root.
+        const inner = side * 10.5, mid = side * 16.5, outer = side * 21.6;
+        drawPBRPart(solarRotor, meshCyl, x, side * 10.3, 0, 0, 0, Math.PI / 2,
+          1.6, 4.6, 4.6, 1, steel, shade, 0.79, 0.34);
+        drawPBRPart(solarRotor, meshCyl, x, side * 22.1, 0, 0, 0, Math.PI / 2,
+          2.3, 3.0, 3.0, 1, steel, gold, 0.79, 0.33);
+        for (const edge of [-1, 1]) {
+          drawStrut(solarRotor, x + edge * 2.2, inner, 0, x + edge * 1.05, outer, 0, 0.55, steel);
+          drawStrut(solarRotor, x + edge * 2.2, inner, 0, x - edge * 1.58, mid, 0, 0.38, steel);
+          drawStrut(solarRotor, x + edge * 1.58, mid, 0, x - edge * 1.05, outer, 0, 0.38, steel);
+        }
+        drawStrut(solarRotor, x - 1.58, mid, 0, x + 1.58, mid, 0, 0.42, steel);
         drawPBRPart(solarRotor, meshBox, x, side * (root + span * 0.5), 0, 0, 0, 0,
           width, span, 0.32, 3, sc, sb, 0.31, 0.22, 0, dmg, [0,0,0], 1.8, span / 5.0);
         for (const edge of [-1, 1]) {
