@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.8</title>
+<title>轨道防线 3D · 舰体版 R6.9</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -486,6 +486,9 @@
     pointer-events: auto;
     max-width: calc(100vw - 90px);
   }
+  #secondary-grid { flex-wrap: wrap; gap: 5px; max-width: 290px; }
+  .secondary-group-picker { display: flex; align-items: center; gap: 4px; color: #b7ccdb; font-size: 11px; white-space: nowrap; }
+  .secondary-group-picker select { max-width: 94px; background: #102539; color: #e3eff6; border: 1px solid #526a7d; border-radius: 3px; padding: 3px; font: inherit; }
   .wot-equip-strip.titan-mode {
     border-top-color: rgba(255, 196, 88, 0.45);
     box-shadow: 0 -4px 18px rgba(255, 178, 60, 0.12);
@@ -1062,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.8]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.9]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1171,7 +1174,7 @@
         </div>
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
-          <div class="wot-eq-label">副炮 [右键]</div>
+          <div class="wot-eq-label">副武器 [右键 · 每组两座]</div>
           <div class="wot-eq-slots" id="secondary-grid"></div>
         </div>
         <div class="wot-eq-divider"></div>
@@ -1247,7 +1250,6 @@
         <div class="ab-key">右键</div>
         <div class="ab-name" id="ab-secondary-name">副炮</div>
         <div class="ab-val" id="ab-secondary-val">就绪</div>
-        <div class="ab-cd" id="ab-secondary-cd" style="width:0%"></div>
       </div>
       <div class="ab-box ready" id="ab-defense">
         <div class="ab-key">自动</div>
@@ -1503,6 +1505,8 @@
     cruise_salvo: { id: 'cruise_salvo', short: '巡航导弹', name: '远程巡航导弹 ×3', desc: '射程远 · 齐射爆发', cooldown: 7.2, count: 3, damage: 94, speed: 560, turn: 3.2, hp: 32, life: 11.8, blast: 66, heat: 11 },
     cluster_pod: { id: 'cluster_pod', short: '集束弹', name: '集束子母弹 ×2', desc: '爆裂分裂 · 范围覆盖', cooldown: 8.2, count: 2, damage: 80, speed: 500, turn: 2.8, hp: 36, life: 10.6, blast: 82, heat: 12, cluster: true }
   };
+
+  const SECONDARY_OPTIONS = { ...SECONDARY_WEAPONS, ...MISSILES };
 
   const UTILITIES = {
     armor: { id: 'armor', name: '惠普尔附加装甲', desc: '结构 +18% · 护甲+', hpMult: 1.18, armorAdd: 0.06, coolMult: 1.0, heatCapMult: 1.0, ciwsMult: 1.0, speedMult: 0.94, turretMult: 1.0, fcsMult: 1.0 },
@@ -3500,19 +3504,50 @@
       0.82, diameter * 0.94, diameter * 0.94, 1, [0.46, 0.50, 0.55], hull, 0.78, 0.29);
   }
 
-  function drawTitanLaunchPods(P, ship, side, hull, stripe, gold) {
-    for (const [slot, [x, y, z, size]] of TITAN_TURRET_MOUNTS[ship.faction].pods.entries()) {
-      const missile = slot === 0 ? ship.missile : ship.missile2 || ship.missile;
-      drawMissilePod3D(P, x, y, side * z, missile, stripe, gold, size, hull);
+  const DESTROYER_SECONDARY_MOUNTS = {
+    cn: [[6, 4.70, 16, 0.42], [-9, 4.55, 13, 0.35]],
+    us: [[0, 3.50, 22, 0.42], [-12, 4.25, 11, 0.35]],
+    ru: [[8, 5.55, 16.5, 0.42], [-8, 5.8, 11, 0.35]],
+    eu: [[-4, 3.00, 21, 0.42], [-16, 4.85, 9.5, 0.35]],
+  };
+
+  function secondaryMounts(faction) {
+    const titan = TITAN_TURRET_MOUNTS[faction];
+    return titan ? [...titan.secondary, ...titan.pods] : DESTROYER_SECONDARY_MOUNTS[faction];
+  }
+
+  function secondaryTypes(faction) {
+    const f = FACTIONS[faction];
+    const cannon = f.defaultSecondary || 'sec_pulse';
+    return f.isTitan
+      ? [cannon, cannon, f.defaultMissile, f.defaultMissile2 || f.defaultMissile]
+      : [cannon, f.defaultMissile];
+  }
+
+  function secondaryCanBear(faction, index, yaw) {
+    if (faction !== 'ru_mir') return true;
+    if (index === 0) return batteryRow(yaw) === 0;
+    if (index === 3) return batteryRow(yaw) === 1;
+    return true;
+  }
+
+  function drawSecondaryGroupMount(P, ship, side, mount, yaw, hull, stripe, gold) {
+    const [x, y, z, size] = mount;
+    const index = secondaryMounts(ship.faction).findIndex(item => item[0] === x && item[2] === z);
+    const type = ship.secondaryGroups?.[index]?.type || secondaryTypes(ship.faction)[index];
+    if (MISSILES[type]) {
+      drawMissilePod3D(P, x, y, side * z, type, stripe, gold, size, hull);
+    } else {
+      const facing = secondaryCanBear(ship.faction, index, yaw) ? yaw : index === 3 ? Math.PI : 0;
+      drawSecondaryTurret3D(P, x, y, side * z, facing, type, stripe, gold, hull, size);
     }
   }
 
-  const DESTROYER_SECONDARY_MOUNTS = {
-    cn: [6, 4.70, 16, 0.42],
-    us: [0, 3.50, 22, 0.42],
-    ru: [8, 5.55, 16.5, 0.42],
-    eu: [-4, 3.00, 21, 0.42],
-  };
+  function drawTitanAuxiliaryMounts(P, ship, side, yaw, hull, stripe, gold) {
+    for (const mount of TITAN_TURRET_MOUNTS[ship.faction].pods) {
+      drawSecondaryGroupMount(P, ship, side, mount, yaw, hull, stripe, gold);
+    }
+  }
 
   function renderStation3D(ship, scale = 1, timeNow = 0) {
     const f = FACTIONS[ship.faction];
@@ -3539,11 +3574,10 @@
     const secYaw = ship.secAimAngle !== undefined ? angleDiff(ship.angle, ship.secAimAngle) : turretYaw;
     const radScale = (ship.venting || hasRad) ? 1.38 : 1.0;
     const solarTilt = Math.sin(timeNow * 0.16 + (ship.id || 0)) * 0.10 + 0.15;
-    const secondaryMount = DESTROYER_SECONDARY_MOUNTS[f.id];
-    if (secondaryMount) {
-      const [x, y, z, size] = secondaryMount;
-      for (const side of [-1, 1]) {
-        drawSecondaryTurret3D(P, x, y, side * z, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, size);
+    const destroyerMounts = DESTROYER_SECONDARY_MOUNTS[f.id];
+    if (destroyerMounts) {
+      for (const mount of destroyerMounts) {
+        for (const side of [-1, 1]) drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
       }
     }
 
@@ -3865,14 +3899,14 @@
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.secondary[0];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.secondary[1];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
-        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
+        drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
       }
       // Sculpted dorsal barbette saddles on elevated upper central silo
       {
@@ -3995,9 +4029,9 @@
 
         for (const [x, y, offset, size, deck] of TITAN_TURRET_MOUNTS.cn_changzheng.secondary) {
           drawTitanTurretFoundation(P, x, y, side * offset, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, side * offset, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, side, [x, y, offset, size], secYaw, hull, stripe, gold);
         }
-        drawTitanLaunchPods(P, ship, side, hull, stripe, gold);
+        drawTitanAuxiliaryMounts(P, ship, side, secYaw, hull, stripe, gold);
 
         const beacon = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.2 : 0.45;
         drawPBRPart(P, meshSphere, -21, 3.1, side * 66, 0, 0, 0, 0.55, 0.55, 0.55,
@@ -4112,14 +4146,14 @@
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.secondary[0];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_flak', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.secondary[1];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_flak', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
-        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
+        drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
       }
       // Open diagonal braces carry the centerline mounts into both upper labs.
       for (const [x, , , , deck] of TITAN_TURRET_MOUNTS.us_titan.main) {
@@ -4272,14 +4306,14 @@
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.secondary[0];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.secondary[1];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
-        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
+        drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
       }
       {
         const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.main[0];
@@ -4470,16 +4504,15 @@
       for (const side of [-1, 1]) {
         drawSupportedSolarWing(P, 70, 5.1, side * 46, 30, 9.5, -side * solarTilt,
           70, 1.8, side * 46, sc, sb, gold, dmg);
-        for (const [row, [x, y, zOffset, size, deck]] of TITAN_TURRET_MOUNTS.ru_mir.secondary.entries()) {
-          drawMirSaddle(x, y, side * zOffset, size, deck);
-          const mountYaw = row === batteryRow(secYaw) ? secYaw : 0;
-          drawSecondaryTurret3D(P, x, y, side * zOffset, mountYaw, ship.secondary || 'sec_rail',
-            stripe, gold, hull, size);
+        for (const mount of TITAN_TURRET_MOUNTS.ru_mir.secondary) {
+          const [x, y, z, size, deck] = mount;
+          drawMirSaddle(x, y, side * z, size, deck);
+          drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
         }
-        for (const [slot, [x, y, z, size, deck]] of TITAN_TURRET_MOUNTS.ru_mir.pods.entries()) {
-          const missile = slot === 0 ? ship.missile : ship.missile2 || ship.missile;
+        for (const mount of TITAN_TURRET_MOUNTS.ru_mir.pods) {
+          const [x, y, z, size, deck] = mount;
           drawMirSaddle(x, y - 1.4, side * z, size * 0.81, deck);
-          drawMissilePod3D(P, x, y, side * z, missile, stripe, gold, size, hull);
+          drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
         }
       }
       drawDishAntenna(P, -58, -10.1, 5.5, 3.3, -0.4, 0.55, hull, gold, 2.1);
@@ -4579,14 +4612,14 @@
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.secondary[0];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_emp', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.secondary[1];
           drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_emp', stripe, gold, hull, size);
+          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
-        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
+        drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
       }
       // Sculpted dorsal barbette saddles on center spine
       {
@@ -4751,7 +4784,7 @@
    * 8. GAME STATE, PHYSICS & AI (PRESERVING FULL DEPTH)
    * ================================================================ */
   const config = {
-    faction: 'cn', primary: 'railgun', secondary: 'sec_pulse', missile: 'hj_twin', missile2: 'hj_twin',
+    faction: 'cn', primary: 'railgun', secondaryGroupTypes: {},
     util: 'radiator', util2: 'reactor',
     mode: '2v2', orbit: 'leo', enemyFaction: 'auto', enemyTier: 'auto', classFilter: 'all'
   };
@@ -4782,7 +4815,7 @@
     return d;
   }
 
-  function createShip({ faction, team, isPlayer, x, z, angle, primary, secondary, missile, missile2, util, util2, callsign, opening = null }) {
+  function createShip({ faction, team, isPlayer, x, z, angle, primary, util, util2, callsign, opening = null }) {
     const f = FACTIONS[faction];
     const u1 = UTILITIES[util] || UTILITIES.radiator;
     const u2 = f.isTitan ? (UTILITIES[util2 || f.defaultUtil2] || UTILITIES.reactor) : null;
@@ -4806,11 +4839,12 @@
       turnRate: f.turnRate, turretRate: (f.turretRate || 1.65) * turretMult, maxSpeed: f.maxSpeed * speedMult,
       heat: 0, heatCap: maxHeat, coolRate: f.coolRate * coolMult, overheated: false, venting: false,
       fuel: 100, boosting: false, thrusting: 0,
-      primary, secondary: SECONDARY_WEAPONS[secondary]?.id || f.defaultSecondary || 'sec_pulse',
-      missile, missile2: f.isTitan ? (missile2 || f.defaultMissile2 || f.defaultMissile) : null,
+      primary,
+      secondaryGroups: ((isPlayer && config.secondaryGroupTypes[faction]) || secondaryTypes(faction))
+        .map(type => ({ type, cooldown: 0 })),
       util, util2: f.isTitan ? (util2 || f.defaultUtil2 || 'reactor') : null,
       ciwsRate: f.ciwsRate * ciwsMult, fcsMult,
-      fireCd: 0, secCd: 0, missileCd: 0, missile2Cd: 0, flareCharges: f.isTitan ? 4 : 3, flareCd: 0, flareRegen: 0,
+      fireCd: 0, flareCharges: f.isTitan ? 4 : 3, flareCd: 0, flareRegen: 0,
       specialCd: 0, specialMaxCd: f.specialMaxCd || (f.nation === 'ru' ? 20 : f.nation === 'eu' ? 12 : f.nation === 'us' ? 16 : 11),
       shieldTimer: 0, empTimer: 0, ciwsCd: 0, recoil: 0, alive: true, driftMode: false,
       aiStrafeDir: Math.random() < 0.5 ? 1 : -1, aiSwitchTimer: 1.5 + Math.random() * 2.5,
@@ -4901,9 +4935,6 @@
         ships.push(createShip({
           faction: fid, team: idx, isPlayer: isP, x: sp.x, z: sp.z, angle: sp.ang,
           primary: isP ? config.primary : f.defaultPrimary,
-          secondary: isP ? config.secondary : f.defaultSecondary,
-          missile: isP ? config.missile : f.defaultMissile,
-          missile2: isP ? config.missile2 : f.defaultMissile2,
           util: isP ? config.util : f.defaultUtil,
           util2: isP ? config.util2 : f.defaultUtil2,
           callsign: `${f.callsign}-${idx + 1}`
@@ -4921,9 +4952,6 @@
         ships.push(createShip({
           ...position, faction: pF, team: 0, isPlayer: isP,
           primary: isP ? config.primary : f.defaultPrimary,
-          secondary: isP ? config.secondary : f.defaultSecondary,
-          missile: isP ? config.missile : f.defaultMissile,
-          missile2: isP ? config.missile2 : f.defaultMissile2,
           util: isP ? config.util : f.defaultUtil,
           util2: isP ? config.util2 : f.defaultUtil2,
           callsign: `${f.callsign}-${i + 1}`
@@ -4934,8 +4962,7 @@
         const position = deployments?.[1][i] || { x: 1280, z: zOff, angle: Math.PI };
         ships.push(createShip({
           ...position, faction: eF, team: 1, isPlayer: false,
-          primary: f.defaultPrimary, secondary: f.defaultSecondary,
-          missile: f.defaultMissile, missile2: f.defaultMissile2,
+          primary: f.defaultPrimary,
           util: f.defaultUtil, util2: f.defaultUtil2,
           callsign: `${f.callsign}-R${i + 1}`
         }));
@@ -5237,37 +5264,40 @@
     }
   }
 
-  // Player secondary fire follows the main aim. AI selects a target in range.
   function fireSecondary(ship, manual = false) {
-    if (ship.secCd > 0 || ship.overheated || ship.venting) return;
-    const sw = SECONDARY_WEAPONS[ship.secondary];
-    if (!sw) return;
-    let tgt = null, bd = sw.range;
-    if (!manual) {
-      for (const s of ships) {
-        if (!s.alive || s.team === ship.team) continue;
-        const d = Math.hypot(s.x - ship.x, s.z - ship.z);
-        if (d <= bd) { bd = d; tgt = s; }
-      }
-      if (!tgt) return;
-    }
-    const aimAng = tgt
-      ? Math.atan2(tgt.z + (sw.speed ? tgt.vz * (bd / sw.speed) * 0.65 : 0) - ship.z, tgt.x + (sw.speed ? tgt.vx * (bd / sw.speed) * 0.65 : 0) - ship.x)
-      : ship.aimAngle;
-    ship.secAimAngle = aimAng;
-    ship.secCd = sw.cooldown;
-    ship.heat = Math.min(ship.heatCap, ship.heat + sw.heat);
-    if (ship.heat >= ship.heatCap) {
-      ship.overheated = true;
-      Sound.playFlareVent();
-    }
+    if (ship.overheated || ship.venting) return;
+    const mounts = secondaryMounts(ship.faction);
+    const target = manual ? null : findBestMissileTarget(ship);
+    const distance = target ? Math.hypot(target.x - ship.x, target.z - ship.z) : 0;
+    if (!manual && (!target || distance > 1760)) return;
 
-    const row = batteryRow(aimAng - ship.angle);
-    const mount = ship.isTitan
-      ? TITAN_TURRET_MOUNTS[ship.faction].secondary[row]
-      : DESTROYER_SECONDARY_MOUNTS[ship.faction];
+    for (const [index, group] of ship.secondaryGroups.entries()) {
+      if (group.cooldown > 0) continue;
+      const sw = SECONDARY_OPTIONS[group.type];
+      const missile = MISSILES[group.type];
+      if (!manual && !missile && distance > sw.range) continue;
+      const lead = !missile && sw.speed ? distance / sw.speed * 0.65 : 0;
+      const aim = target
+        ? Math.atan2(target.z + target.vz * lead - ship.z, target.x + target.vx * lead - ship.x)
+        : ship.aimAngle;
+      if (!secondaryCanBear(ship.faction, index, aim - ship.angle)) continue;
+
+      group.cooldown = sw.cooldown;
+      ship.secAimAngle = aim;
+      ship.heat = Math.min(ship.heatCap, ship.heat + sw.heat);
+      if (missile) fireSecondaryMissiles(ship, mounts[index], missile, aim, target || findBestMissileTarget(ship));
+      else fireSecondaryCannons(ship, mounts[index], sw, aim);
+      if (ship.heat >= ship.heatCap) {
+        ship.overheated = true;
+        Sound.playFlareVent();
+        break;
+      }
+    }
+  }
+
+  function fireSecondaryCannons(ship, mount, sw, aimAng) {
     const sin = Math.sin(aimAng), cos = Math.cos(aimAng);
-    const damage = sw.damage * (ship.isTitan ? 0.55 : 0.33);
+    const damage = sw.damage * (ship.isTitan ? 0.32 : 0.25);
     const optical = sw.id === 'sec_pulse' || sw.id === 'sec_emp';
     const reach = optical ? 8.8 : 4.8 + (sw.id === 'sec_rail' ? 14.2 : 9.4) * 0.94;
     for (const side of [-1, 1]) {
@@ -5301,30 +5331,17 @@
     }
   }
 
-  function fireMissiles(ship, slot = 1) {
-    const isSlot2 = slot === 2;
-    if (isSlot2) {
-      if (!ship.isTitan || !ship.missile2 || ship.missile2Cd > 0) return;
-    } else if (ship.missileCd > 0) return;
-    const mId = isSlot2 ? ship.missile2 : ship.missile;
-    const m = MISSILES[mId];
-    if (!m) return;
-    if (isSlot2) ship.missile2Cd = m.cooldown; else ship.missileCd = m.cooldown;
-    ship.heat = Math.min(ship.heatCap, ship.heat + m.heat);
-    const tgt = findBestMissileTarget(ship);
-    for (let i = 0; i < m.count; i++) {
+  function fireSecondaryMissiles(ship, mount, weapon, aim, target) {
+    for (let i = 0; i < weapon.count; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const eject = ship.angle + side * Math.PI * 0.48;
-      const px = ship.x + Math.cos(eject) * (ship.isTitan ? 48 : 24) + (isSlot2 ? -Math.cos(ship.angle) * 14 : 0);
-      const pz = ship.z + Math.sin(eject) * (ship.isTitan ? 48 : 24) + (isSlot2 ? -Math.sin(ship.angle) * 14 : 0);
+      const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 6.5, 2.15, side);
       missiles.push({
-        ownerId: ship.id, team: ship.team, faction: ship.faction, type: mId,
-        x: px, y: 6, z: pz,
-        vx: ship.vx + Math.cos(eject) * 95, vz: ship.vz + Math.sin(eject) * 95,
-        angle: ship.aimAngle + side * 0.22, speed: m.speed, turn: m.turn,
-        damage: m.damage, blast: m.blast, hp: m.hp, life: m.life, fuse: 0.22,
-        cluster: !!m.cluster,
-        targetId: tgt ? tgt.id : null, decoyed: false
+        ownerId: ship.id, team: ship.team, faction: ship.faction, type: weapon.id,
+        x, y, z, vx: ship.vx + Math.cos(eject) * 95, vz: ship.vz + Math.sin(eject) * 95,
+        angle: aim + side * 0.22, speed: weapon.speed, turn: weapon.turn,
+        damage: weapon.damage, blast: weapon.blast, hp: weapon.hp, life: weapon.life,
+        fuse: 0.22, cluster: !!weapon.cluster, targetId: target?.id ?? null, decoyed: false
       });
     }
     if (ship.isPlayer) Sound.playMissileLaunch();
@@ -5438,9 +5455,7 @@
     for (const s of ships) {
       if (!s.alive) continue;
       s.fireCd = Math.max(0, s.fireCd - dt);
-      s.secCd = Math.max(0, s.secCd - dt);
-      s.missileCd = Math.max(0, s.missileCd - dt);
-      s.missile2Cd = Math.max(0, s.missile2Cd - dt);
+      for (const group of s.secondaryGroups) group.cooldown = Math.max(0, group.cooldown - dt);
       s.flareCd = Math.max(0, s.flareCd - dt);
       s.specialCd = Math.max(0, s.specialCd - dt);
       s.shieldTimer = Math.max(0, s.shieldTimer - dt);
@@ -5533,9 +5548,7 @@
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
           if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
-          if (bd < 980 && !s.overheated && s.heat < s.heatCap*0.85) fireSecondary(s);
-          if (s.missileCd <= 0 && bd < 1760 && Math.abs(diff) < 0.55) fireMissiles(s, 1);
-          if (s.isTitan && s.missile2Cd <= 0 && bd < 1720 && Math.abs(diff) < 0.65) fireMissiles(s, 2);
+          if (bd < 1760 && Math.abs(diff) < 0.65 && s.heat < s.heatCap * 0.85) fireSecondary(s);
           if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 250)) popFlareAndVent(s);
           if (s.specialCd <= 0 && bd < 980 && Math.abs(diff) < 0.28) triggerSpecial(s);
         }
@@ -5867,8 +5880,8 @@
         angle: 0.25, aimAngle: 0.25 + Math.sin(time * 0.5) * 0.32, secAimAngle: 0.25 + Math.sin(time * 0.65) * 0.35,
         pitch: 0.03, roll: Math.sin(time * 0.4) * 0.04,
         hp: 100, maxHp: 100, heat: (Math.sin(time * 0.65) * 0.5 + 0.5) * 44, heatCap: 100,
-        primary: config.primary, secondary: config.secondary,
-        missile: config.missile, missile2: config.missile2,
+        primary: config.primary,
+        secondaryGroups: (config.secondaryGroupTypes[config.faction] || secondaryTypes(config.faction)).map(type => ({ type })),
         util: config.util, util2: config.util2,
         recoil: 0, venting: false
       };
@@ -6284,11 +6297,12 @@
     document.getElementById('ab-primary-name').textContent = SHORT_LABELS[p.primary] || PRIMARY_WEAPONS[p.primary].name;
     document.getElementById('ab-primary-val').textContent = weaponLocked ? '热控锁定' : p.fireCd > 0 ? `${p.fireCd.toFixed(1)}s` : '就绪';
     document.getElementById('ab-primary').classList.toggle('ready', !weaponLocked && p.fireCd <= 0);
-    const sw = SECONDARY_WEAPONS[p.secondary];
-    document.getElementById('ab-secondary-name').textContent = SHORT_LABELS[p.secondary] || sw.name;
-    document.getElementById('ab-secondary-val').textContent = weaponLocked ? '热控锁定' : p.secCd > 0 ? `${p.secCd.toFixed(1)}s` : '就绪';
-    document.getElementById('ab-secondary-cd').style.width = `${(p.secCd / sw.cooldown) * 100}%`;
-    document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && p.secCd <= 0);
+    const readyGroups = p.secondaryGroups.filter(group => group.cooldown <= 0).length;
+    const nextGroup = Math.min(...p.secondaryGroups.map(group => group.cooldown));
+    document.getElementById('ab-secondary-name').textContent = `副武器 · ${p.secondaryGroups.length} 组`;
+    document.getElementById('ab-secondary-val').textContent = weaponLocked ? '热控锁定'
+      : readyGroups ? `${readyGroups} 组已装填` : `${nextGroup.toFixed(1)}s`;
+    document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && readyGroups > 0);
     document.getElementById('ab-defense-val').textContent = p.ciwsCd > 0 ? '拦截中' : '待命';
 
     document.getElementById('ab-special-name').textContent = FACTIONS[p.faction].specialName;
@@ -6438,8 +6452,7 @@
         id: 200, faction: f.id, x: 0, z: 0, y3d: 0,
         angle: 0.35, aimAngle: 0.35, secAimAngle: 0.35, pitch: 0.04, roll: -0.05,
         hp: 100, maxHp: 100, heat: 0, heatCap: 100,
-        primary: f.defaultPrimary, secondary: f.defaultSecondary,
-        missile: f.defaultMissile, missile2: f.defaultMissile2,
+        primary: f.defaultPrimary,
         util: f.defaultUtil, util2: f.defaultUtil2, recoil: 0, venting: false
       };
       renderStation3D(mock, f.isTitan ? 0.40 : 1.0, 0.2);
@@ -6485,11 +6498,8 @@
       config.faction = btn.dataset.faction;
       const f = FACTIONS[config.faction];
       config.primary = f.defaultPrimary;
-      config.missile = f.defaultMissile;
       config.util = f.defaultUtil;
-      config.secondary = f.defaultSecondary || 'sec_pulse';
       if (f.isTitan) {
-        config.missile2 = f.defaultMissile2 || f.defaultMissile;
         config.util2 = f.defaultUtil2 || 'reactor';
       }
       if (prevTitan !== !!f.isTitan) setHangarView(hangarView);
@@ -6533,7 +6543,20 @@
       }));
     };
     bindOpt('primary-grid', PRIMARY_WEAPONS, 'primary', 'data-primary');
-    bindOpt('secondary-grid', SECONDARY_WEAPONS, 'secondary', 'data-secondary');
+    const groupGrid = document.getElementById('secondary-grid');
+    const groupTypes = config.secondaryGroupTypes[f.id] || secondaryTypes(f.id);
+    const options = Object.values(SECONDARY_OPTIONS);
+    groupGrid.innerHTML = groupTypes.map((type, index) => `
+      <label class="secondary-group-picker">
+        <span>第 ${index + 1} 组</span>
+        <select data-secondary-group="${index}" aria-label="第 ${index + 1} 组副武器">
+          ${options.map(item => `<option value="${item.id}" ${item.id === type ? 'selected' : ''}>${SHORT_LABELS[item.id] || item.name}</option>`).join('')}
+        </select>
+      </label>`).join('');
+    groupGrid.querySelectorAll('select').forEach(select => select.addEventListener('change', () => {
+      const types = config.secondaryGroupTypes[f.id] ||= groupTypes.slice();
+      types[Number(select.dataset.secondaryGroup)] = select.value;
+    }));
 
     document.getElementById('hangar-orbit-tag').textContent = ORBITS[config.orbit].label;
     document.getElementById('top-mode-txt').textContent = MODE_LABELS[config.mode] || config.mode;
