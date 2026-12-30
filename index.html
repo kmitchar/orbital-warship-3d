@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.12</title>
+<title>轨道防线 3D · 舰体版 R6.13</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.12]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.13]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1401,7 +1401,7 @@
       color: '#e86152', stripeRGB: [0.73, 0.13, 0.09], goldRGB: [0.96, 0.61, 0.23],
       hullRGB: [0.73, 0.76, 0.81], shadeRGB: [0.39, 0.43, 0.49],
       solarRGB: [0.034, 0.17, 0.44], solarBusRGB: [0.78, 0.52, 0.22],
-      role: '修长的核心筒与宽肩装甲舱由开放式桁架连接，舰体后段设双环舷架与六组径向太阳翼。',
+      role: '单轴加压主舱在中部隆起，后段双环舷架带动四组径向太阳翼绕舰体旋转。',
       specialName: '穿甲齐鸣',
       specialDesc: '<strong>[Q] 穿甲齐鸣：</strong>双主炮同步齐射 6 发高初速穿甲弹。',
       hp: 3320, armor: 0.21, thrust: 262, strafe: 193, turnRate: 0.48, turretRate: 2.16, maxSpeed: 216,
@@ -3466,9 +3466,9 @@
       pods: [[7, 7.7, 24, 0.74], [-16, 7.6, 16, 0.72]],
     },
     cn_changzheng: {
-      main: [[42, 12.8, 0, 0.87, 9], [-8, 16.2, 0, 0.90, 9]],
-      secondary: [[22, 10, 34, 0.51, 6], [-27, 10.5, 34, 0.49, 6]],
-      pods: [[5, 8.2, 38, 0.72], [-11, 8.0, 30, 0.69]],
+      main: [[83, 13.0, 0, 0.87, 9.6], [-23, 21.5, 0, 0.90, 17.8]],
+      secondary: [[59, 11.4, 6.7, 0.51, 7.8], [-4, 15.4, 8.5, 0.49, 10.2]],
+      pods: [[25, 13.5, 7.5, 0.69, 9.2], [-42, 12.0, 6.8, 0.66, 8.0]],
     },
     us_titan: {
       main: [[30, 14.7, 0, 0.86, 8], [-16, 18.8, 0, 0.88, 8]],
@@ -3525,6 +3525,11 @@
   }
 
   function secondaryCanBear(faction, index, yaw) {
+    if (faction === 'cn_changzheng') {
+      // Keep both shoulder batteries pointed away from the rounded pressure drum.
+      if (index === 1 || index === 3) return batteryRow(yaw) === (index === 1 ? 0 : 1);
+      return true;
+    }
     if (faction !== 'ru_mir') return true;
     if (index === 0) return batteryRow(yaw) === 0;
     if (index === 3) return batteryRow(yaw) === 1;
@@ -3557,7 +3562,7 @@
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
     cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77]],
-    cn_changzheng: [[34, 8.55, 34, 0.77], [-40, 8.55, 34, 0.77]],
+    cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72]],
     us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77]],
     ru_titan: [[35, 5.8, 34, 0.77], [-42, 8, 22, 0.77]],
     ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71]],
@@ -3591,6 +3596,7 @@
     }
   }
 
+  const CHANGZHENG_NOZZLES = { x: -104, length: 11, diameter: 7.4, lanes: [-7.6, 0, 7.6] };
   const MIR_NOZZLES = { x: -101, length: 10, diameter: 6.4, lanes: [-6.4, 0, 6.4] };
 
   function renderStation3D(ship, scale = 1, timeNow = 0) {
@@ -3999,76 +4005,57 @@
       drawPBRPart(P, meshSphere, -24, 3.8,  90, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stCN, 0.32]);
 
     } else if (f.id === 'cn_changzheng') {
-      // Long pressure spine and a stepped nose built from round pressure sections.
-      drawPBRPart(P, meshCyl, -5, 0, 0, 0, 0, 0, 120, 20, 20, 0, hull, stripe, 0.37, 0.32, 0, dmg, [0,0,0], 4.2, 2.3);
-      drawModuleFlanges(P, -5, 0, 0, 114, 20.2, [0.64, 0.69, 0.75], gold, 8);
-      drawPBRPart(P, meshCyl, 25, 0, 0, 0, 0, 0, 9, 20.7, 20.7, 6, stripe, gold, 0.34, 0.31);
-      drawPBRPart(P, meshTaper, 66.7, 0, 0, 0, 0, 0, 24, 19.4, 19.4, 0, hull, stripe, 0.38, 0.30);
-      drawPBRPart(P, meshCyl, 80, 0, 0, 0, 0, 0, 4, 13.7, 13.7, 0, hull, gold, 0.34, 0.23);
-      drawDockingPort3D(P, 82.5, 0, 0, 11, hull, gold);
-
       const steel = [0.64, 0.69, 0.76];
-      // Twin hoops brace the aft pressure spine ahead of the engine clusters.
-      const ringX = -49, ringRadius = 48, ringSegments = 24;
-      const ringRotation = timeNow * Math.PI * 2 / 48;
-      drawPBRPart(P, meshCyl, ringX, 0, 0, 0, 0, 0, 8.6, 21.4, 21.4, 1,
-        steel, stripe, 0.74, 0.36);
-      for (let i = 0; i < ringSegments; i++) {
-        const a = ringRotation + i * Math.PI * 2 / ringSegments;
-        const b = ringRotation + (i + 1) * Math.PI * 2 / ringSegments;
-        const y = ringRadius * Math.cos(a), z = ringRadius * Math.sin(a);
-        const nextY = ringRadius * Math.cos(b), nextZ = ringRadius * Math.sin(b);
-        for (const x of [ringX - 3, ringX + 3]) {
-          drawStrut(P, x, y, z, x, nextY, nextZ, 1.10, steel);
-        }
-        drawStrut(P, ringX - 3, y, z, ringX + 3, y, z, 0.82, steel);
-        drawStrut(P, ringX - 3, y, z, ringX + 3, nextY, nextZ, 0.64, steel);
+      // One pressure spine with a fuller midship habitat and a slender forward section.
+      for (const [x, length, diameter] of [
+        [-81, 34, 22], [-51, 30, 23], [-23, 34, 29], [9, 38, 26], [54, 54, 22], [91, 28, 21]
+      ]) {
+        drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter,
+          0, hull, steel, 0.42, 0.35, 0, dmg, [0, 0, 0], 2.5, 1.7);
+        drawModuleFlanges(P, x, 0, 0, length - 2, diameter + 0.15, steel, gold, 4);
       }
-      // Stationary spokes support the rotating tracks from the pressure spine.
-      for (let i = 0; i < 4; i++) {
-        const angle = Math.PI / 4 + i * Math.PI / 2;
+      drawPBRPart(P, meshBulgedDrum, -23, 0, 0, 0, 0, 0, 32, 38, 38,
+        0, hull, steel, 0.43, 0.37, 0, dmg, [0, 0, 0], 2.5, 1.8);
+      for (const [x, length, diameter, paint] of [
+        [32, 4, 22.3, gold], [35.5, 3, 22.3, stripe], [69, 5.5, 22.3, stripe],
+        [74, 2.5, 22.3, gold], [-91, 5, 22.25, stripe], [-93.9, 0.8, 22.25, gold]
+      ]) {
+        drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter,
+          0, paint, steel, 0.26, 0.38, 0, dmg);
+      }
+      drawPBRPart(P, meshTaper, 109.5, 0, 0, 0, 0, 0, 11, 20.6, 20.6, 0, hull, steel, 0.42, 0.36);
+      drawDockingPort3D(P, 115, 0, 0, 10.4, hull, gold);
+
+      // A compact double hoop turns with its spokes and solar wings around a fixed bearing.
+      const ringX = -63, radius = 25, segments = 18;
+      const rotor = m4.create(), local = m4.create();
+      m4.fromTRS(local, ringX, 0, 0, timeNow * Math.PI * 2 / 52, 0, 0, 1, 1, 1);
+      m4.mul(rotor, P, local);
+      drawPBRPart(P, meshCyl, ringX, 0, 0, 0, 0, 0, 9, 23.8, 23.8, 1, steel, stripe, 0.74, 0.34);
+      drawPBRPart(rotor, meshCyl, 0, 0, 0, 0, 0, 0, 5, 24.5, 24.5, 0, stripe, gold, 0.49, 0.36);
+      for (let n = 0; n < segments; n++) {
+        const a = n * Math.PI * 2 / segments, b = (n + 1) * Math.PI * 2 / segments;
+        const y = radius * Math.cos(a), z = radius * Math.sin(a);
+        const by = radius * Math.cos(b), bz = radius * Math.sin(b);
+        for (const x of [-2.5, 2.5]) drawStrut(rotor, x, y, z, x, by, bz, 0.82, steel);
+        drawStrut(rotor, -2.5, y, z, 2.5, by, bz, 0.60, steel);
+      }
+      for (let n = 0; n < 4; n++) {
+        const angle = Math.PI * 0.25 + n * Math.PI * 0.5;
         const y = Math.cos(angle), z = Math.sin(angle);
-        for (const x of [ringX - 3, ringX + 3]) {
-          drawStrut(P, x, y * 9, z * 9, x, y * (ringRadius - 0.5), z * (ringRadius - 0.5), 1.36, steel);
+        for (const x of [-2.5, 2.5]) {
+          drawStrut(rotor, x, y * 11.3, z * 11.3, x, y * 34, z * 34, 1.15, steel);
         }
-      }
-
-      const wingRadius = 69;
-      for (let i = 0; i < 6; i++) {
-        const angle = ringRotation + Math.PI / 12 + i * Math.PI / 3;
-        const y = Math.cos(angle), z = Math.sin(angle);
-        for (const x of [ringX - 3, ringX + 3]) {
-          drawStrut(P, x, y * ringRadius, z * ringRadius, ringX, y * wingRadius, z * wingRadius, 0.94, steel);
+        const wing = m4.create();
+        m4.fromTRS(local, 0, y * 42, z * 42, angle, 0, 0, 1, 1, 1);
+        m4.mul(wing, rotor, local);
+        drawStrut(wing, 0, -9, 0, 0, 0, 0, 1.15, steel);
+        drawPBRPart(wing, meshBox, 0, 0, 0, 0, 0, 0, 19, 16, 0.32, 3, sc, sb, 0.32, 0.26,
+          0, dmg, [0, 0, 0], 1.8, 2.8);
+        for (const edge of [-1, 1]) {
+          drawStrut(wing, edge * 9.5, -8, 0, edge * 9.5, 8, 0, 0.46, steel);
+          drawStrut(wing, -9.5, edge * 8, 0, 9.5, edge * 8, 0, 0.46, gold);
         }
-        // Solar blankets rotate about their local radial-boom hinges.
-        const wing = m4.create(), hinge = m4.create();
-        m4.fromTRS(hinge, ringX, y * wingRadius, z * wingRadius, angle, 0, 0, 1, 1, 1);
-        m4.mul(wing, P, hinge);
-        drawSolarWing3D(wing, 0, 0, 0, 34, 14, solarTilt * 0.35, sc, sb, gold, dmg);
-      }
-      // Open structural bays separate the armor shoulders from the centerline.
-      drawTruss3D(P, -49, 49, 20, 0, 4.6, steel);
-      drawTruss3D(P, -68, 68, -21, 0, 5.4, steel);
-      for (const side of [-1, 1]) {
-        const z = side * 34;
-        drawPBRPart(P, meshOcta, -9, 0, z, 0, 0, 0, 81, 17.2, 18.4, 0, hull, stripe, 0.53, 0.35, 0, dmg, [0,0,0], 2.9, 2);
-        drawPBRPart(P, meshTaper, 42, 0, z, 0, 0, 0, 22, 17.2, 18.4, 0, hull, stripe, 0.44, 0.32);
-        drawPBRPart(P, meshOcta, 23, 0, z, 0, 0, 0, 5, 17.8, 19, 6, stripe, gold, 0.34, 0.30);
-        drawPBRPart(P, meshOcta, -33, 0, z, 0, 0, 0, 5, 17.8, 19, 2, gold, stripe, 0.89, 0.30);
-        drawStrut(P, -25, -4, side * 11, 20, -4, side * 29, 1.9, steel);
-        drawStrut(P, 20, -4, side * 11, -25, -4, side * 29, 1.9, steel);
-        drawSupportedSolarWing(P, -21, 6.2, side * 58, 34, 11, side * solarTilt,
-          -21, 2.6, side * 58, sc, sb, gold, dmg);
-
-        for (const [x, y, offset, size, deck] of TITAN_TURRET_MOUNTS.cn_changzheng.secondary) {
-          drawTitanTurretFoundation(P, x, y, side * offset, size, deck, hull, stripe);
-          drawSecondaryGroupMount(P, ship, side, [x, y, offset, size], secYaw, hull, stripe, gold);
-        }
-        drawTitanAuxiliaryMounts(P, ship, side, secYaw, hull, stripe, gold);
-
-        const beacon = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.2 : 0.45;
-        drawPBRPart(P, meshSphere, -21, 3.1, side * 66, 0, 0, 0, 0.55, 0.55, 0.55,
-          7, hull, stripe, 0, 0, 0, 0, side < 0 ? [beacon, 0.16, 0.12] : [0.13, beacon, 0.36]);
       }
 
       for (const [row, [x, y, z, size, deck]] of TITAN_TURRET_MOUNTS.cn_changzheng.main.entries()) {
@@ -4076,16 +4063,21 @@
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * (row === 0 ? 1 : 0.85),
           stripe, gold, heatR, size, hull);
       }
-
-      // Center engines extend behind the two shoulder clusters.
-      for (const [end, center, diameter] of [[80, 0, 9], [69, -34, 8], [69, 34, 8]]) {
-        drawPBRPart(P, meshOcta, -end + 16, 0, center, 0, 0, 0, 13, 14, 18, 5, shade, stripe, 0.75, 0.34);
-        for (const offset of [-4.6, 4.6]) {
-          drawPBRPart(P, meshCyl, -end + 11, 0, center + offset, 0, 0, 0,
-            6, 5.5, 5.5, 1, steel, gold, 0.84, 0.30);
-          drawPBRPart(P, meshNozzle, -end + 5, 0, center + offset, 0, 0, 0,
-            10, diameter, diameter, 5, shade, gold, 0.83, 0.32);
+      for (const mount of secondaryMounts(f.id)) {
+        const [x, y, z, size, deck] = mount;
+        for (const side of [-1, 1]) {
+          drawTitanTurretFoundation(P, x, y, side * z, size, deck, hull, stripe);
+          drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
         }
+      }
+      drawDishAntenna(P, 12, -12.6, 2.5, 3.7, -0.44, 0.7, hull, gold, 2.0);
+
+      const aft = CHANGZHENG_NOZZLES;
+      drawPBRPart(P, meshTaper, -98, 0, 0, 0, 0, Math.PI, 9, 22, 22, 5, shade, steel, 0.72, 0.35);
+      for (const z of aft.lanes) {
+        drawPBRPart(P, meshCyl, -99, 0, z, 0, 0, 0, 6, 4.9, 4.9, 1, steel, gold, 0.84, 0.33);
+        drawPBRPart(P, meshNozzle, aft.x, 0, z, 0, 0, 0, aft.length, aft.diameter, aft.diameter,
+          5, shade, gold, 0.82, 0.36);
       }
     } else if (f.id === 'us_titan') {
       // === USA TITAN: ZEUS-T Open-Frame Box-Truss Spine & Quad-Silo ISS-2050 Construction Dock (204m solar span!) ===
@@ -6020,7 +6012,9 @@
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
         cn_titan: [[67.2, -26, 6.2], [67.2, -20, 6.2], [67.2, -14, 6.2], [67.2, 14, 6.2], [67.2, 20, 6.2], [67.2, 26, 6.2]],
-        cn_changzheng: [[80, -4.6, 7], [80, 4.6, 7], [69, -38.6, 6.2], [69, -29.4, 6.2], [69, 29.4, 6.2], [69, 38.6, 6.2]],
+        cn_changzheng: CHANGZHENG_NOZZLES.lanes.map(z => [
+          -CHANGZHENG_NOZZLES.x + CHANGZHENG_NOZZLES.length * 0.5, z, CHANGZHENG_NOZZLES.diameter * 0.83
+        ]),
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
         ru_titan: [[67.05, -26.5, 6.6], [67.05, -17.5, 6.6], [67.05, -4.5, 6.6], [67.05, 4.5, 6.6], [67.05, 17.5, 6.6], [67.05, 26.5, 6.6]],
         ru_mir: MIR_NOZZLES.lanes.map(z => [-MIR_NOZZLES.x + MIR_NOZZLES.length * 0.5, z, MIR_NOZZLES.diameter * 0.83]),
@@ -6033,7 +6027,7 @@
         m4.fromTRS(local, exit - len * 0.5, 0, off, 0, Math.PI, 0, len, baseD, baseD);
         m4.mul(pm, scaled, local);
         drawFxMesh(meshCone, pm, col, s.boosting ? 1.0 : 0.66, 3);
-        if (s.faction === 'ru_mir') {
+        if (s.faction === 'ru_mir' || s.faction === 'cn_changzheng') {
           for (let i = 0; i < 7; i++) {
             const age = (time * (2.1 + thrust * 0.7) + i / 7 + off * 0.038 + 1) % 1;
             const angle = i * 2.39996 + off * 0.7;
