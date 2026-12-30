@@ -9,17 +9,13 @@
 | 路径 | 说明 |
 |---|---|
 | [`index.html`](index.html) | **可运行单文件主入口**（可直接开启 GitHub Pages 在线游玩） |
-| [`orbital_warship.html`](orbital_warship.html) | 同内容单文件备份，双击用现代浏览器打开即玩 |
-| [`src/styles.css`](src/styles.css) | 从单文件中提取的独立样式表（方便阅读/评审/二次开发） |
-| [`src/game.js`](src/game.js) | 从单文件中提取的完整游戏源码（WebGL2 PBR、3D 建模、程序化贴图、物理、AI、火控与 UI） |
-| [`dist/orbital_warship_3d.zip`](dist/orbital_warship_3d.zip) | 校验通过的离线压缩分发包 |
 | `docs/screenshots/` | 整备坞、四大阵营武器特写与实战火控预览图 |
 
-> **说明**：游戏运行时直接加载 `index.html`（或 `orbital_warship.html`），所有 CSS、GLSL 着色器、1024×1024 程序化 PBR 贴图与 Web Audio 合成音效均内联在单文件中；`src/` 目录下的 `.css` / `.js` 为同步提取的可读副本，方便查看源码或上传至代码评审工具。
+游戏的 HTML、CSS、JavaScript 和着色器都在 `index.html` 中。开发时直接修改这个文件即可。
 
 ## 快速开始
 
-- **本地离线游玩**：下载 [`orbital_warship.html`](orbital_warship.html) 或解压 [`dist/orbital_warship_3d.zip`](dist/orbital_warship_3d.zip)，使用 Chrome / Edge / Firefox / Safari（开启 WebGL2 / 硬件加速）双击打开即可。
+- **本地离线游玩**：下载 [`index.html`](index.html)（在 GitHub 文件页点 **Download raw file**），使用支持 WebGL2 的现代浏览器双击打开。
 - **开启 GitHub Pages 在线游玩**：在仓库 `Settings → Pages → Source` 中选择 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)` 保存即可。
 
 ## 四大阵营战舰（当前平衡数值）
