@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R4.5</title>
+<title>轨道防线 3D · 舰体版 R4.6</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1060,7 +1060,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R4.5]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R4.6]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -2622,7 +2622,7 @@
     return createVAO(P, N, U, I);
   }
 
-  function makeSphere(lat = 20, lon = 28) {
+  function makeSphere(lat = 20, lon = 28, rocky = false) {
     const P = [], N = [], U = [], I = [];
     for (let y = 0; y <= lat; y++) {
       const v = y / lat, th = v * Math.PI;
@@ -2630,7 +2630,10 @@
       for (let x = 0; x <= lon; x++) {
         const u = x / lon, ph = u * Math.PI * 2;
         const nx = Math.cos(ph) * st, ny = ct, nz = Math.sin(ph) * st;
-        P.push(nx, ny, nz); N.push(nx, ny, nz); U.push(u, v);
+        const roughness = rocky ? 1 + 0.17 * Math.abs(ny) *
+          (Math.sin(nx * 13 + nz * 9) + 0.5 * Math.cos(ny * 19 - nz * 11)) : 1;
+        P.push(nx * roughness, ny * roughness, nz * roughness);
+        N.push(nx, ny, nz); U.push(u, v);
       }
     }
     for (let y = 0; y < lat; y++) {
@@ -2778,6 +2781,7 @@
   const meshDish = makeDish(24, 6);
   const meshCupola = makeStealthCupola(1.0, 0.66, 1.0);
   const meshSphere = makeSphere(26, 40);
+  const meshAsteroid = makeSphere(11, 17, true);
   const meshHiSphere = makeSphere(48, 72);
   const meshQuad = makeQuad();
 
@@ -4390,6 +4394,52 @@
   };
 
   const ARENA_RADIUS = 3200;
+  // Keep all team and free-for-all spawn lanes outside the cover field.
+  const ASTEROIDS = [
+    { x: -290, z: 120, radius: 146 }, { x: 320, z: -140, radius: 154 },
+    { x: -590, z: -480, radius: 122 }, { x: 590, z: 480, radius: 122 },
+    { x: -510, z: 570, radius: 102 }, { x: 515, z: -575, radius: 106 },
+    { x: -160, z: -775, radius: 126 }, { x: 160, z: 780, radius: 130 }
+  ];
+
+  // Fraction of the segment at first contact, or Infinity on a miss.
+  function circleEntry(x, z, dx, dz, cx, cz, radius) {
+    const ox = x - cx, oz = z - cz;
+    const c = ox * ox + oz * oz - radius * radius;
+    if (c <= 0) return 0;
+    const a = dx * dx + dz * dz, b = ox * dx + oz * dz;
+    const discriminant = b * b - a * c;
+    if (a === 0 || b >= 0 || discriminant < 0) return Infinity;
+    const t = (-b - Math.sqrt(discriminant)) / a;
+    return t <= 1 ? t : Infinity;
+  }
+
+  function asteroidEntry(x, z, dx, dz, padding = 0) {
+    let hit = Infinity;
+    for (const rock of ASTEROIDS) {
+      hit = Math.min(hit, circleEntry(x, z, dx, dz, rock.x, rock.z, rock.radius + padding));
+    }
+    return hit;
+  }
+
+  function asteroidBlocks(x, z, targetX, targetZ) {
+    return asteroidEntry(x, z, targetX - x, targetZ - z) !== Infinity;
+  }
+
+  function separateFromAsteroids(ship) {
+    for (const rock of ASTEROIDS) {
+      const dx = ship.x - rock.x, dz = ship.z - rock.z;
+      const distance = Math.hypot(dx, dz), limit = rock.radius + ship.radius;
+      if (distance >= limit) continue;
+      const nx = distance > 0 ? dx / distance : Math.cos(ship.angle);
+      const nz = distance > 0 ? dz / distance : Math.sin(ship.angle);
+      ship.x = rock.x + nx * (limit + 0.05);
+      ship.z = rock.z + nz * (limit + 0.05);
+      const inward = Math.min(0, ship.vx * nx + ship.vz * nz);
+      ship.vx -= inward * nx;
+      ship.vz -= inward * nz;
+    }
+  }
   let state = 'hangar'; // hangar | playing | paused | ended
   let camMode = 'chase'; // 'chase' | 'tactical'
   let time = 0, matchTime = 0, hitstop = 0, shake = 0, hitFlash = 0;
@@ -4773,12 +4823,15 @@
       if (ship.heat >= ship.heatCap) { ship.overheated = true; ship.laserActive = false; Sound.playFlareVent(); return; }
       let hd = w.range, hs = null;
       const dxL = Math.cos(ship.aimAngle), dzL = Math.sin(ship.aimAngle);
+      const rockHit = asteroidEntry(mx, mz, dxL * hd, dzL * hd);
+      if (Number.isFinite(rockHit)) hd *= rockHit;
       for (const s of ships) {
         if (!s.alive || s.team === ship.team) continue;
         const dx = s.x - mx, dz = s.z - mz;
         const pr = dx*dxL + dz*dzL;
-        if (pr < 0 || pr > hd) continue;
-        if (Math.abs(-dx*dzL + dz*dxL) <= s.radius + (ship.primary === 'plasma_beam' ? 6 : 0)) { hd = pr; hs = s; }
+        const hit = circleEntry(mx, mz, dxL * w.range, dzL * w.range, s.x, s.z,
+          s.radius + (ship.primary === 'plasma_beam' ? 6 : 0)) * w.range;
+        if (pr >= 0 && hit < hd) { hd = hit; hs = s; }
       }
       ship.laserEndX = mx + dxL * hd;
       ship.laserEndZ = mz + dzL * hd;
@@ -4852,10 +4905,13 @@
     for (const side of [-1, 1]) {
       const [mx, my, mz] = titanMuzzle(ship, mount, aimAng, reach, 2, side);
       if (sw.id === 'sec_pulse') {
-        const endX = tgt ? tgt.x : mx + Math.cos(aimAng) * sw.range;
-        const endZ = tgt ? tgt.z : mz + Math.sin(aimAng) * sw.range;
-        beams.push({ x1: mx, y1: my, z1: mz, x2: endX, y2: 5, z2: endZ, color: [0.32, 1.38, 1.05], width: 2.8, life: 0.14, maxLife: 0.14 });
-        if (tgt) applyDamage(tgt, sw.damage * 0.55, sw.armorPen, ship, endX, 5, endZ);
+        const dx = tgt ? tgt.x - mx : Math.cos(aimAng) * sw.range;
+        const dz = tgt ? tgt.z - mz : Math.sin(aimAng) * sw.range;
+        const contact = asteroidEntry(mx, mz, dx, dz);
+        const fraction = Math.min(1, contact);
+        const endX = mx + dx * fraction, endZ = mz + dz * fraction;
+        beams.push({ x1: mx, y1: my, z1: mz, x2: endX, y2: lerp(my, 5, fraction), z2: endZ, color: [0.32, 1.38, 1.05], width: 2.8, life: 0.14, maxLife: 0.14 });
+        if (tgt && contact === Infinity) applyDamage(tgt, sw.damage * 0.55, sw.armorPen, ship, endX, 5, endZ);
       } else {
         const a = aimAng + (Math.random() - 0.5) * (sw.spread || 0.012);
         const col = sw.id === 'sec_emp' ? [0.45, 1.25, 1.95] : sw.id === 'sec_rail' ? [1.1, 1.45, 1.9] : [1.55, 1.15, 0.52];
@@ -4971,7 +5027,8 @@
         const off = beamCount === 2 ? (b === 0 ? -12 : 12) : 0;
         const sx = ship.x + dxL*(ship.isTitan ? 60 : 32) - dzL*off;
         const sz = ship.z + dzL*(ship.isTitan ? 60 : 32) + dxL*off;
-        const ex = sx + dxL*len, ez = sz + dzL*len;
+        const fraction = Math.min(1, asteroidEntry(sx, sz, dxL * len, dzL * len));
+        const ex = sx + dxL * len * fraction, ez = sz + dzL * len * fraction;
         beams.push({ x1: sx, y1: 8, z1: sz, x2: ex, y2: 8, z2: ez, color: [0.4, 1.4, 2.0], width: ship.isTitan ? 18 : 16, life: 0.42, maxLife: 0.42 });
       }
       const sx0 = ship.x + dxL*(ship.isTitan ? 60 : 32), sz0 = ship.z + dzL*(ship.isTitan ? 60 : 32);
@@ -4979,7 +5036,9 @@
         if (!s.alive || s.team === ship.team) continue;
         const pr = (s.x-sx0)*dxL + (s.z-sz0)*dzL;
         if (pr > 0 && pr < len && Math.abs(-(s.x-sx0)*dzL + (s.z-sz0)*dxL) <= s.radius + (ship.isTitan ? 46 : 32)) {
-          applyDamage(s, ship.isTitan ? 255 : 160, 0.48, ship, s.x, 4, s.z);
+          if (!asteroidBlocks(sx0, sz0, s.x, s.z)) {
+            applyDamage(s, ship.isTitan ? 255 : 160, 0.48, ship, s.x, 4, s.z);
+          }
         }
       }
       if (ship.isPlayer) shake = Math.max(shake, ship.isTitan ? 8.5 : 6.5);
@@ -5103,7 +5162,8 @@
 
           // Maintain dignified orbital gunnery standoff range (never point-blank face-hugging!)
           const pref = isBeam ? 720 : s.primary === 'heavy_cannon' ? 860 : s.isTitan ? 840 : 780;
-          const rDir = bd - pref > 95 ? 1 : bd - pref < -120 ? -1 : 0;
+          const covered = asteroidBlocks(s.x, s.z, tgt.x, tgt.z);
+          const rDir = covered ? 0 : bd - pref > 95 ? 1 : bd - pref < -120 ? -1 : 0;
           const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
           s.vx += (sx*s.aiStrafeDir*s.strafe*0.8 + fx*rDir*s.thrust*0.85)*dt;
           s.vz += (sz*s.aiStrafeDir*s.strafe*0.8 + fz*rDir*s.thrust*0.85)*dt;
@@ -5111,12 +5171,12 @@
           targetRoll = s.aiStrafeDir * 0.11;
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
-          if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
-          if (s.isTitan && bd < 980 && !s.overheated && s.heat < s.heatCap*0.85) fireSecondary(s, false);
-          if (s.missileCd <= 0 && bd < 1760 && Math.abs(diff) < 0.55) fireMissiles(s, 1);
-          if (s.isTitan && s.missile2Cd <= 0 && bd < 1720 && Math.abs(diff) < 0.65) fireMissiles(s, 2);
+          if (!covered && Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
+          if (!covered && s.isTitan && bd < 980 && !s.overheated && s.heat < s.heatCap*0.85) fireSecondary(s, false);
+          if (!covered && s.missileCd <= 0 && bd < 1760 && Math.abs(diff) < 0.55) fireMissiles(s, 1);
+          if (!covered && s.isTitan && s.missile2Cd <= 0 && bd < 1720 && Math.abs(diff) < 0.65) fireMissiles(s, 2);
           if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 250)) popFlareAndVent(s);
-          if (s.specialCd <= 0 && bd < 980 && Math.abs(diff) < 0.28) triggerSpecial(s);
+          if (!covered && s.specialCd <= 0 && bd < 980 && Math.abs(diff) < 0.28) triggerSpecial(s);
         }
       }
 
@@ -5126,6 +5186,17 @@
 
       const sp = Math.hypot(s.vx, s.vz), ms = s.boosting ? s.maxSpeed*1.42 : s.maxSpeed;
       if (sp > ms) { s.vx = s.vx/sp*ms; s.vz = s.vz/sp*ms; }
+      if (!s.isPlayer) {
+        for (const rock of ASTEROIDS) {
+          const dx = s.x - rock.x, dz = s.z - rock.z;
+          const distance = Math.hypot(dx, dz), clearance = rock.radius + s.radius + 180;
+          if (distance > 0 && distance < clearance) {
+            const steer = s.thrust * (1 - distance / clearance) * dt * 3.5;
+            s.vx += (dx - dz * s.aiStrafeDir) / distance * steer;
+            s.vz += (dz + dx * s.aiStrafeDir) / distance * steer;
+          }
+        }
+      }
       s.x += s.vx * dt; s.z += s.vz * dt;
       const dO = Math.hypot(s.x, s.z);
       if (dO > ARENA_RADIUS) { const pull = (dO - ARENA_RADIUS)*2.2; s.vx -= s.x/dO*pull*dt; s.vz -= s.z/dO*pull*dt; }
@@ -5163,29 +5234,33 @@
       }
     }
 
-    // Projectiles with anti-tunneling swept segment-vs-circle collision check
+    for (const ship of ships) if (ship.alive) separateFromAsteroids(ship);
+
+    // Resolve the first object struck along the entire projectile step.
     for (let i = projectiles.length - 1; i >= 0; i--) {
       const p = projectiles[i]; p.life -= dt;
       if (p.life <= 0) { projectiles.splice(i, 1); continue; }
-      const x0 = p.x, z0 = p.z;
-      p.px = x0; p.pz = z0;
-      p.x += p.vx * dt; p.z += p.vz * dt;
-      const sx = p.x - x0, sz = p.z - z0;
-      const segLenSq = sx * sx + sz * sz;
-      for (const s of ships) {
-        if (!s.alive || s.team === p.team) continue;
-        const tProj = segLenSq > 1e-4 ? clamp(((s.x - x0) * sx + (s.z - z0) * sz) / segLenSq, 0, 1) : 1;
-        const cx = x0 + sx * tProj, cz = z0 + sz * tProj;
-        if (Math.hypot(cx - s.x, cz - s.z) <= s.radius + p.radius) {
-          applyDamage(s, p.damage, p.armorPen, ships.find(o => o.id === p.ownerId), cx, p.y, cz);
-          if (p.emp) {
-            s.empTimer = Math.max(s.empTimer, p.emp);
-            s.heat = Math.min(s.heatCap, s.heat + 6);
-            if (s.shieldTimer > 0) s.shieldTimer = Math.max(0, s.shieldTimer - 0.6);
-          }
-          projectiles.splice(i, 1); break;
-        }
+      const dx = p.vx * dt, dz = p.vz * dt;
+      p.px = p.x; p.pz = p.z;
+      let t = asteroidEntry(p.x, p.z, dx, dz, p.radius), target = null;
+      for (const ship of ships) {
+        if (!ship.alive || ship.team === p.team) continue;
+        const hit = circleEntry(p.x, p.z, dx, dz, ship.x, ship.z, ship.radius + p.radius);
+        if (hit < t) { t = hit; target = ship; }
       }
+      p.x += dx * Math.min(1, t); p.z += dz * Math.min(1, t);
+      if (t === Infinity) continue;
+      if (target) {
+        applyDamage(target, p.damage, p.armorPen, ships.find(o => o.id === p.ownerId), p.x, p.y, p.z);
+        if (p.emp) {
+          target.empTimer = Math.max(target.empTimer, p.emp);
+          target.heat = Math.min(target.heatCap, target.heat + 6);
+          if (target.shieldTimer > 0) target.shieldTimer = Math.max(0, target.shieldTimer - 0.6);
+        }
+      } else {
+        spawnParticles(p.x, p.y, p.z, 5, { color: [1.4, 1.05, 0.68], size: 6, life: 0.25 });
+      }
+      projectiles.splice(i, 1);
     }
 
     // Missiles
@@ -5205,7 +5280,15 @@
         m.vx = lerp(m.vx, Math.cos(m.angle)*m.speed, Math.min(1, dt*5.2));
         m.vz = lerp(m.vz, Math.sin(m.angle)*m.speed, Math.min(1, dt*5.2));
       }
-      m.x += m.vx * dt; m.z += m.vz * dt;
+      const dx = m.vx * dt, dz = m.vz * dt;
+      const rockHit = asteroidEntry(m.x, m.z, dx, dz, 4);
+      m.x += dx * Math.min(1, rockHit); m.z += dz * Math.min(1, rockHit);
+      if (rockHit !== Infinity) {
+        spawnParticles(m.x, m.y, m.z, 14, { color: [1.6, 0.85, 0.35], size: 12, life: 0.42 });
+        Sound.playExplosion(m.type === 'torpedo');
+        missiles.splice(i, 1);
+        continue;
+      }
       if (Math.random() < 0.7) {
         particles.push({ x: m.x, y: m.y, z: m.z, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*8, vz: (Math.random()-0.5)*10, color: m.type === 'torpedo' ? [1.5, 0.85, 0.35] : m.type === 'cluster_pod' ? [1.45, 1.05, 0.4] : [0.85, 0.92, 1.0], size: m.type === 'torpedo' ? 10 : 6.5, life: 0.35, maxLife: 0.35 });
       }
@@ -5221,7 +5304,7 @@
             for (const v of ships) {
               if (!v.alive || v.team === m.team) continue;
               const d = Math.hypot(v.x-m.x, v.z-m.z);
-              if (d <= m.blast + v.radius) applyDamage(v, m.damage * Math.max(0.4, 1 - Math.max(0, d-v.radius)/(m.blast+20)), 0.3, owner, m.x, m.y, m.z);
+              if (d <= m.blast + v.radius && !asteroidBlocks(m.x, m.z, v.x, v.z)) applyDamage(v, m.damage * Math.max(0.4, 1 - Math.max(0, d-v.radius)/(m.blast+20)), 0.3, owner, m.x, m.y, m.z);
             }
             if (m.cluster) {
               // Secondary submunition burst rings fanning around impact!
@@ -5232,7 +5315,7 @@
                 spawnParticles(bx, m.y, bz, 8, { speedMin: 25, speedMax: 110, color: [1.65, 0.78, 0.28], size: 11, life: 0.36 });
                 for (const v of ships) {
                   if (!v.alive || v.team === m.team) continue;
-                  if (Math.hypot(v.x - bx, v.z - bz) <= 48 + v.radius) applyDamage(v, 24, 0.28, owner, bx, m.y, bz);
+                  if (Math.hypot(v.x - bx, v.z - bz) <= 48 + v.radius && !asteroidBlocks(bx, bz, v.x, v.z)) applyDamage(v, 24, 0.28, owner, bx, m.y, bz);
                 }
               }
             }
@@ -5439,6 +5522,11 @@
       };
       renderStation3D(preview, 1.38, time);
     } else {
+      for (const rock of ASTEROIDS) {
+        drawPBRPart(identity, meshAsteroid, rock.x, 0, rock.z, 0, rock.x * 0.01, 0,
+          rock.radius, rock.radius * 0.76, rock.radius, 5,
+          [0.31, 0.25, 0.20], [0.48, 0.40, 0.31], 0.08, 0.94, 0, 0, [0,0,0], 3, 2);
+      }
       for (const s of ships) if (s.alive) renderStation3D(s, 1, time);
 
       // Multi-part 3D Missiles (distinct silhouettes matching each launcher pod!)
@@ -5795,6 +5883,12 @@
     rctx.beginPath(); rctx.arc(c,c,r*0.5,0,Math.PI*2); rctx.stroke();
     rctx.beginPath(); rctx.arc(c,c,r*0.98,0,Math.PI*2); rctx.stroke();
     rctx.beginPath(); rctx.moveTo(c-r,c); rctx.lineTo(c+r,c); rctx.moveTo(c,c-r); rctx.lineTo(c,c+r); rctx.stroke();
+    rctx.fillStyle = '#947860';
+    for (const rock of ASTEROIDS) {
+      rctx.beginPath();
+      rctx.arc(c + rock.x * sc, c + rock.z * sc, Math.max(2, rock.radius * sc), 0, Math.PI * 2);
+      rctx.fill();
+    }
     for (const ms of missiles) { rctx.fillStyle = '#ffd166'; rctx.fillRect(c+ms.x*sc-2, c+ms.z*sc-2, 4, 4); }
     for (const s of ships) {
       if (!s.alive) continue;
