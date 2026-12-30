@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.31</title>
+<title>轨道防线 3D · 舰体版 R6.32</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1166,7 +1166,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.31]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.32]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1228,11 +1228,13 @@
             <button class="seg-btn" data-enemy="us" type="button">美</button>
             <button class="seg-btn" data-enemy="ru" type="button">俄</button>
             <button class="seg-btn" data-enemy="eu" type="button">欧</button>
+            <button class="seg-btn" data-enemy="jp" type="button">日</button>
           </div>
           <div class="slot-title" style="margin-top:6px"><span>敌舰舰种</span></div>
           <div class="seg-row" id="enemy-tier-row">
             <button class="seg-btn active" data-etier="auto" type="button" title="优先匹配战斗权重接近的敌舰">按权重</button>
             <button class="seg-btn" data-etier="std" type="button">驱逐舰</button>
+            <button class="seg-btn" data-etier="cruiser" type="button">巡洋舰</button>
             <button class="seg-btn" data-etier="titan" type="button">战列舰</button>
           </div>
         </div>
@@ -1298,7 +1300,8 @@
       <div class="wot-class-tabs" id="class-tabs">
         <button class="wot-cls-btn active" data-cls="all" type="button">全部</button>
         <button class="wot-cls-btn" data-cls="std" type="button">驱逐舰</button>
-        <button class="wot-cls-btn" data-cls="titan" type="button">战列舰</button>
+        <button class="wot-cls-btn" data-cls="cruiser" type="button">巡洋舰</button>
+            <button class="wot-cls-btn" data-cls="titan" type="button">战列舰</button>
       </div>
       <div class="faction-grid" id="faction-grid"></div>
       <button class="wot-filter-btn active" id="carousel-filter-btn" type="button" title="显示/隐藏作战想定">
@@ -1492,6 +1495,22 @@
       heatCap: 122, coolRate: 26, ciwsRate: 1.25,
       defaultPrimary: 'laser', defaultMissile: 'darts2', defaultUtil: 'ciws',
       stats: { hull: 68, fire: 74, mob: 94, therm: 95 }
+    },
+    jp_cruiser: {
+      id: 'jp_cruiser', battleRating: 49, nation: 'jp', shipClass: 'cruiser', isTitan: false, short: '日', code: 'JP',
+      agency: 'JAXA · ORBITAL PATROL CRUISER', hullCode: 'JP-CA1',
+      name: '日本 · 苍穹级', shipTitle: '苍穹级 轨道巡洋舰', callsign: 'SOKYU',
+      color: '#d55e6b', stripeRGB: [0.72, 0.13, 0.19], goldRGB: [0.77, 0.67, 0.53],
+      hullRGB: [0.73, 0.77, 0.83], shadeRGB: [0.26, 0.33, 0.42],
+      solarRGB: [0.055, 0.19, 0.38], solarBusRGB: [0.60, 0.68, 0.78],
+      role: '低矮楔形舰首与后掠桁架构成宽扁轮廓，搭载三组副武器和前后近防炮。',
+      specialName: '相位干扰',
+      specialDesc: '<strong>[Q] 相位干扰：</strong>向瞄准方向释放扇形脉冲，使范围内的敌舰散热效率下降 4 秒。',
+      hp: 4650, armor: 0.18, thrust: 306, strafe: 235, turnRate: 0.67, turretRate: 2.58, maxSpeed: 257,
+      heatCap: 138, coolRate: 29, ciwsRate: 1.27, radius: 59, specialMaxCd: 17,
+      defaultPrimary: 'railgun', defaultSecondary: 'sec_rail', defaultMissile: 'darts2',
+      defaultMissile2: 'swarm4', defaultUtil: 'radiator',
+      stats: { hull: 78, fire: 82, mob: 76, therm: 88 }
     },
     cn_titan: {
       id: 'cn_titan', battleRating: 66, nation: 'cn', isTitan: true, short: '中', code: 'CN',
@@ -3710,7 +3729,9 @@
       0.82, diameter * 0.94, diameter * 0.94, 1, [0.46, 0.50, 0.55], hull, 0.78, 0.29);
   }
 
-  const DESTROYER_SECONDARY_MOUNTS = {
+  const JP_MAIN_MOUNT = [34, 11, 0, 0.74];
+  const LIGHT_SECONDARY_MOUNTS = {
+    jp_cruiser: [[19, 8.1, 13, 0.47, 3.6], [-7, 7.2, 24, 0.46, 2.7], [-27, 6.7, 11, 0.48, 2.0]],
     cn: [[6, 4.70, 16, 0.42], [-9, 4.55, 13, 0.35]],
     us: [[0, 3.50, 22, 0.42], [-12, 4.25, 11, 0.35]],
     ru: [[8, 5.55, 16.5, 0.42], [-8, 5.8, 11, 0.35]],
@@ -3719,15 +3740,14 @@
 
   function secondaryMounts(faction) {
     const titan = TITAN_TURRET_MOUNTS[faction];
-    return titan ? [...titan.secondary, ...titan.pods] : DESTROYER_SECONDARY_MOUNTS[faction];
+    return titan ? [...titan.secondary, ...titan.pods] : LIGHT_SECONDARY_MOUNTS[faction];
   }
 
   function secondaryTypes(faction) {
     const f = FACTIONS[faction];
     const cannon = f.defaultSecondary || 'sec_pulse';
-    return f.isTitan
-      ? [cannon, cannon, f.defaultMissile, f.defaultMissile2 || f.defaultMissile]
-      : [cannon, f.defaultMissile];
+    if (f.isTitan) return [cannon, cannon, f.defaultMissile, f.defaultMissile2 || f.defaultMissile];
+    return f.shipClass === 'cruiser' ? [cannon, f.defaultMissile, f.defaultMissile2] : [cannon, f.defaultMissile];
   }
 
   function secondaryCanBear(faction, index, yaw) {
@@ -3767,6 +3787,7 @@
     us: [[15, 4.5, 13.5, 0.61]],
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
+    jp_cruiser: [[7, 6.05, 13, 0.68], [-34, 4.8, 13, 0.68]],
     cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72]],
     us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77]],
@@ -3894,8 +3915,8 @@
     const radScale = (ship.venting || hasRad) ? 1.38 : 1.0;
     const solarTilt = Math.sin(timeNow * 0.16 + (ship.id || 0)) * 0.10 + 0.15;
     drawCloseInTurrets(P, ship, hull, stripe, gold);
-    const destroyerMounts = DESTROYER_SECONDARY_MOUNTS[f.id];
-    if (destroyerMounts) {
+    const destroyerMounts = LIGHT_SECONDARY_MOUNTS[f.id];
+    if (destroyerMounts && f.shipClass !== 'cruiser') {
       for (const mount of destroyerMounts) {
         for (const side of [-1, 1]) drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
       }
@@ -4141,6 +4162,41 @@
       }
       drawTurret3D(P, 16, 4.75, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
 
+    } else if (f.id === 'jp_cruiser') {
+      const alloy = [0.53, 0.61, 0.71];
+      // A low pressure spine sits under the swept shoulders and open rear lattice.
+      drawPBRPart(P, meshOcta, 1, 0, 0, 0, 0, 0, 90, 16.5, 20, 0, hull, shade, 0.53, 0.38);
+      drawPBRPart(P, meshTaper, 49, 0, 0, 0, 0, 0, 19, 15.8, 19, 5, shade, hull, 0.63, 0.40);
+      drawPBRPart(P, meshOcta, 8, 4.7, 0, 0, 0, 0, 58, 8.5, 17, 0, hull, stripe, 0.56, 0.32);
+      drawPBRPart(P, meshRing, 52, 0, 0, 0, 0, 0, 0.85, 11.8, 14.8, 6, stripe, hull, 0.48, 0.36);
+      drawDockingPort3D(P, 58, 0, 0, 8.8, hull, gold);
+      for (const side of [-1, 1]) {
+        drawPBRPart(P, meshOcta, 15, 0.5, side * 12, 0, -side * 0.23, 0, 42, 12.2, 12.6,
+          0, hull, stripe, 0.55, 0.33);
+        drawPBRPart(P, meshOcta, -27, 0, side * 13, 0, 0, 0, 34, 10.5, 12.5, 0, hull, shade, 0.56, 0.37);
+        drawPBRPart(P, meshOcta, -7, -0.4, side * 24, 0, -side * 0.38, 0, 24, 8.3, 8.8, 5, shade, hull, 0.62, 0.34);
+        drawStrut(P, 26, 4, side * 12, -8, 2, side * 26, 2.4, alloy);
+        drawStrut(P, 10, -3, side * 12, -27, -2, side * 33, 1.65, alloy);
+        drawStrut(P, -33, 1, side * 13, -27, -2, side * 33, 1.45, alloy);
+        drawSupportedSolarWing(P, -27, 0.1, side * 34, 23, 9.5, side * 0.38 + solarTilt * 0.2,
+          -27, -2, side * 33, sc, sb, gold, dmg);
+        drawPBRPart(P, meshTaper, -17, 5.8, side * 18, 0, -side * 0.22, 0.22,
+          12, 5.2, 3.4, 0, hull, stripe, 0.52, 0.38);
+        drawPBRPart(P, meshNozzle, -47, 0, side * 13, 0, 0, 0, 9, 7, 7,
+          5, shade, gold, 0.85, 0.34);
+        drawStrut(P, -7, -2.3, side * 18, -19, -12.5, side * 24, 1.5, alloy);
+      }
+      drawDishAntenna(P, -14, 7.7, 0, 4.7, 0.42, 0.65, hull, gold);
+      for (const mount of secondaryMounts(f.id)) {
+        const [x, y, z, size, deck] = mount;
+        for (const side of [-1, 1]) {
+          drawTitanTurretFoundation(P, x, y, side * z, size, deck, hull, stripe);
+          drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
+        }
+      }
+      const [mx, my, mz, size] = JP_MAIN_MOUNT;
+      drawTitanTurretFoundation(P, mx, my, mz, size, 7.5, hull, stripe);
+      drawTurret3D(P, mx, my, mz, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
     } else if (f.id === 'cn_titan') {
       // === CHINA TITAN: KUNLUN-T Double-Decker Parallel-Spine Orbital Palace ("丰" Dual-Truss + 3 Tiered Core Silos!) ===
       // Dual giant lateral X-truss spines (aft x=-24 & forward x=+20, spanning ±90m!)
@@ -5150,11 +5206,16 @@
     return (faction.battleRating / 10).toFixed(1);
   }
 
+  function shipClass(faction) {
+    return faction.shipClass || (faction.isTitan ? 'titan' : 'std');
+  }
+
+  const SHIP_CLASS_NAMES = { std: '驱逐舰', cruiser: '巡洋舰', titan: '战列舰' };
+
   function pickOpponent(player, allowedNations, enemyTier, random = Math.random) {
-    const candidates = Object.values(FACTIONS).filter(ship =>
-      allowedNations.includes(ship.nation) &&
-      (enemyTier === 'auto' || ship.isTitan === (enemyTier === 'titan'))
-    );
+    const allowed = Object.values(FACTIONS).filter(ship => allowedNations.includes(ship.nation));
+    const matching = allowed.filter(ship => shipClass(ship) === enemyTier);
+    const candidates = matching.length ? matching : allowed;
     const distance = ship => Math.abs(ship.battleRating - player.battleRating);
     const closest = Math.min(...candidates.map(distance));
     const window = Math.max(closest, Math.min(7, closest + 3));
@@ -5174,7 +5235,7 @@
       if (lineup.length === STANDARD_TEAM_SIZE) {
         const hulls = new Set(lineup.map(f => f.id));
         const nations = new Set(lineup.map(f => f.nation));
-        const classes = new Set(lineup.map(f => f.isTitan));
+        const classes = new Set(lineup.map(shipClass));
         if (hulls.size < 4 || nations.size < 3 || classes.size < 2) return;
         const roster = { lineup: lineup.slice(), weight };
         if (!byWeight.has(weight)) byWeight.set(weight, []);
@@ -5265,7 +5326,7 @@
     matchTime = 0; hitstop = 0; shake = 0;
     stats = { kills: 0, damage: 0, intercepts: 0 };
 
-    const nations = ['cn', 'us', 'ru', 'eu'];
+    const nations = ['cn', 'us', 'ru', 'eu', 'jp'];
     const pF = config.faction;
     const pFact = FACTIONS[pF];
     const pNation = pFact.nation || pF;
@@ -5279,7 +5340,9 @@
         { x: 0, z: -2280, ang: Math.PI * 0.5 },
         { x: 0, z:  2280, ang: -Math.PI * 0.5 }
       ];
-      nations.forEach((nat, idx) => {
+      const omittedNation = rivalNations[Math.floor(Math.random() * rivalNations.length)];
+      const participants = nations.filter(nat => nat !== omittedNation);
+      participants.forEach((nat, idx) => {
         const sp = spawns[idx], isP = nat === pNation;
         const fid = isP ? pF : pickOpponent(pFact, [nat], config.enemyTier);
         const f = FACTIONS[fid];
@@ -5299,7 +5362,8 @@
       if (standard) {
         teams = pickStandardTeams(pFact);
       } else {
-        const enemyNations = config.enemyFaction === 'auto' ? rivalNations : [config.enemyFaction];
+        const eligibleNations = config.enemyTier === 'cruiser' ? nations : rivalNations;
+        const enemyNations = config.enemyFaction === 'auto' ? eligibleNations : [config.enemyFaction];
         const enemy = FACTIONS[pickOpponent(pFact, enemyNations, config.enemyTier)];
         teams = [Array(count).fill(pFact), Array(count).fill(enemy)];
       }
@@ -5586,6 +5650,11 @@
   }
 
   function primaryMuzzle(ship) {
+    if (ship.faction === 'jp_cruiser') {
+      const optical = ship.primary === 'laser' || ship.primary === 'plasma_beam';
+      const reach = PRIMARY_MUZZLE_REACH[ship.primary] - (optical ? 0 : ship.recoil * 3.2);
+      return titanMuzzle(ship, JP_MAIN_MOUNT, ship.aimAngle, reach, 2.65);
+    }
     const mounts = TITAN_TURRET_MOUNTS[ship.faction];
     if (!mounts) {
       return [ship.x + Math.cos(ship.aimAngle) * 32, 7.5, ship.z + Math.sin(ship.aimAngle) * 32];
@@ -5803,7 +5872,19 @@
     ship.specialCd = ship.specialMaxCd;
     if (ship.isPlayer) Sound.playSpecial();
     const nat = ship.nation || ship.faction;
-    if (nat === 'cn') {
+    if (nat === 'jp') {
+      const dx = Math.cos(ship.aimAngle), dz = Math.sin(ship.aimAngle);
+      for (const target of ships) {
+        if (!target.alive || target.team === ship.team) continue;
+        const x = target.x - ship.x, z = target.z - ship.z, distance = Math.hypot(x, z);
+        if (distance <= 820 && x * dx + z * dz >= distance * 0.77) {
+          target.empTimer = Math.max(target.empTimer, 4);
+          beams.push({ x1: ship.x, y1: 8, z1: ship.z, x2: target.x, y2: 8, z2: target.z,
+            color: [0.44, 0.76, 1.65], width: 7, life: 0.24, maxLife: 0.24 });
+        }
+      }
+      shockwaves.push({ x: ship.x, y: 0, z: ship.z, r: 12, maxR: 110, color: [0.52, 0.84, 1.7], life: 0.32, maxLife: 0.32 });
+    } else if (nat === 'cn') {
       const count = ship.isTitan ? 6 : 4;
       for (let i = 0; i < count; i++) {
         const a = ship.aimAngle + (i - (count - 1) * 0.5) * 0.022;
@@ -5880,7 +5961,7 @@
 
   function updateCloseInDefense(ship) {
     if (ship.ciwsCd > 0) return;
-    let nearest = ship.isTitan ? 242 : 200;
+    let nearest = ship.isTitan ? 242 : ship.faction === 'jp_cruiser' ? 221 : 200;
     let target = -1;
     for (const [index, missile] of missiles.entries()) {
       // Cover nearby allied ships and intercept hostile missiles regardless of their guidance state.
@@ -6731,6 +6812,7 @@
         us: [[30.45, -4.4, 4.4], [30.45, 4.4, 4.4]],
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
+        jp_cruiser: [[51.5, -13, 5.8], [51.5, 13, 5.8]],
         cn_titan: [[67.2, -26, 6.2], [67.2, -20, 6.2], [67.2, -14, 6.2], [67.2, 14, 6.2], [67.2, 20, 6.2], [67.2, 26, 6.2]],
         cn_changzheng: CHANGZHENG_NOZZLES.map(({ x, z, yaw, length, diameter, plumeScale }) => [
           -x + Math.cos(yaw) * length * 0.5,
@@ -7183,11 +7265,11 @@
   };
 
   const ROLE_TAGS = {
-    cn: '均衡', us: '火力', ru: '堡垒', eu: '游击',
+    cn: '均衡', us: '火力', ru: '堡垒', eu: '游击', jp_cruiser: '巡洋舰',
     cn_titan: '战列舰', cn_changzheng: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', ru_mir: '战列舰', eu_titan: '战列舰'
   };
   const TIER_TAGS = {
-    cn: 'V', us: 'IX', ru: 'M', eu: 'X',
+    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I',
     cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
@@ -7212,6 +7294,7 @@
   }).join('');
 
   const FLAG_DECOS = {
+    jp: flagBackdrop('<rect width="240" height="90" fill="#e5e8ef"/><circle cx="53" cy="45" r="21" fill="#bd1732"/>'),
     cn: flagBackdrop(`
       <rect width="240" height="90" fill="#c72426"/>
       <g fill="#ffda45">
@@ -7287,7 +7370,7 @@
         primary: f.defaultPrimary,
         util: f.defaultUtil, util2: f.defaultUtil2, recoil: 0, venting: false
       };
-      renderStation3D(mock, f.isTitan ? 0.40 : 1.0, 0.2);
+      renderStation3D(mock, f.isTitan ? 0.40 : shipClass(f) === 'cruiser' ? 0.72 : 1.0, 0.2);
       gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       // Flip vertically from GL bottom-left to Canvas top-left
       for (let y = 0; y < th; y++) {
@@ -7309,7 +7392,7 @@
   function renderHangarUI() {
     const fGrid = document.getElementById('faction-grid');
     const visibleFactions = Object.values(FACTIONS).filter(f =>
-      config.classFilter === 'all' ? true : config.classFilter === 'titan' ? !!f.isTitan : !f.isTitan
+      config.classFilter === 'all' || config.classFilter === shipClass(f)
     );
     fGrid.innerHTML = visibleFactions.map(f => `
       <button class="faction-btn ${f.isTitan ? 'is-titan' : ''} ${config.faction===f.id?'active':''}" data-faction="${f.id}" data-nation="${f.nation || f.id}" style="--f-color:${f.color}" type="button">
@@ -7326,7 +7409,7 @@
       </button>`).join('');
     fGrid.querySelectorAll('.faction-btn').forEach(btn => btn.addEventListener('click', () => {
       Sound.unlock();
-      const prevTitan = !!FACTIONS[config.faction]?.isTitan;
+      const previousClass = shipClass(FACTIONS[config.faction]);
       config.faction = btn.dataset.faction;
       const f = FACTIONS[config.faction];
       config.primary = f.defaultPrimary;
@@ -7334,7 +7417,7 @@
       if (f.isTitan) {
         config.util2 = f.defaultUtil2 || 'reactor';
       }
-      if (prevTitan !== !!f.isTitan) setHangarView(hangarView);
+      if (previousClass !== shipClass(f)) setHangarView(hangarView);
       renderHangarUI();
     }));
 
@@ -7348,7 +7431,7 @@
     const hcM = u1.heatCapMult * (u2 ? u2.heatCapMult : 1);
 
     document.getElementById('hull-code').textContent = `${f.hullCode} · 权重 ${formatBattleRating(f)}`;
-    document.getElementById('showcase-agency').textContent = `${f.agency} · ${isT ? '战列舰' : '驱逐舰'}`;
+    document.getElementById('showcase-agency').textContent = `${f.agency} · ${SHIP_CLASS_NAMES[shipClass(f)]}`;
     document.getElementById('showcase-name').textContent = f.shipTitle;
     document.getElementById('special-desc').innerHTML = f.specialDesc;
 
@@ -7489,14 +7572,15 @@
 
   function setHangarView(view) {
     hangarView = view;
-    const isT = !!FACTIONS[config.faction]?.isTitan;
+    const category = shipClass(FACTIONS[config.faction]);
+    const isT = category === 'titan';
     document.getElementById('view-ship-btn').classList.toggle('active', view === 'ship');
     document.getElementById('view-weapon-btn').classList.toggle('active', view === 'weapon');
     document.getElementById('rail-view-btn').classList.toggle('active', view === 'weapon');
     if (view === 'weapon') {
       hangarCamGoal = { target: [isT ? 10 : 10, isT ? 10.0 : 1.8, isT ? 0 : 1.8], yaw: 0.88, pitch: isT ? 0.36 : 0.30, dist: isT ? 182 : 92 };
     } else {
-      hangarCamGoal = { target: [0, isT ? -28 : -14, 0], yaw: 0.72, pitch: isT ? 0.44 : 0.36, dist: isT ? 395 : 178 };
+      hangarCamGoal = { target: [0, isT ? -28 : -14, 0], yaw: 0.72, pitch: isT ? 0.44 : 0.36, dist: isT ? 395 : category === 'cruiser' ? 260 : 178 };
     }
   }
   document.getElementById('view-ship-btn').addEventListener('click', () => setHangarView('ship'));
