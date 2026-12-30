@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R5.4</title>
+<title>轨道防线 3D · 舰体版 R5.5</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R5.4]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R5.5]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1465,6 +1465,23 @@
       defaultMissile: 'torpedo', defaultMissile2: 'cluster_pod',
       defaultUtil: 'armor', defaultUtil2: 'reactor',
       stats: { hull: 98, fire: 91, mob: 34, therm: 78 }
+    },
+    ru_mir: {
+      id: 'ru_mir', battleRating: 57, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
+      agency: 'ROSCOSMOS · MIR ORBITAL STATION', hullCode: 'RU-MIR1',
+      name: '俄罗斯 · 和平号', shipTitle: '和平号 模块化轨道站', callsign: 'MIR',
+      color: '#d99b4e', stripeRGB: [0.63, 0.39, 0.18], goldRGB: [0.76, 0.53, 0.25],
+      hullRGB: [0.63, 0.67, 0.65], shadeRGB: [0.32, 0.37, 0.34],
+      solarRGB: [0.025, 0.065, 0.14], solarBusRGB: [0.62, 0.64, 0.61],
+      role: '粗细交替的轴向舱段连接十字对接节点，深色太阳翼与舱体错位安装。',
+      specialName: '电磁屏障',
+      specialDesc: '<strong>[Q] 电磁屏障：</strong>短时强化防御，并清除 240 米内的敌方导弹。',
+      hp: 3540, armor: 0.24, thrust: 222, strafe: 155, turnRate: 0.38, turretRate: 1.92, maxSpeed: 185,
+      heatCap: 154, coolRate: 25, ciwsRate: 1.31, radius: 83, specialMaxCd: 22,
+      defaultPrimary: 'heavy_cannon', defaultSecondary: 'sec_rail',
+      defaultMissile: 'torpedo', defaultMissile2: 'cluster_pod',
+      defaultUtil: 'armor', defaultUtil2: 'reactor',
+      stats: { hull: 95, fire: 89, mob: 39, therm: 80 }
     },
     eu_titan: {
       id: 'eu_titan', battleRating: 67, nation: 'eu', isTitan: true, short: '欧', code: 'EU',
@@ -3458,6 +3475,11 @@
       secondary: [[29, 8.3, 34, 0.5, 4.5], [-11, 15.4, 22, 0.48, 6.2]],
       pods: [[11, 7.2, 38, 0.78], [-5, 7.9, 30, 0.72]],
     },
+    ru_mir: {
+      main: [[55, 13.0, 0, 0.86, 6.5], [-19, 18.6, 0, 0.91, 12.1]],
+      secondary: [[13, 10.1, 27, 0.49, 5.2], [-30, 10.7, 27, 0.49, 5.2]],
+      pods: [[-1, 7.0, 28, 0.73], [-14, 7.0, 23, 0.70]],
+    },
     eu_titan: {
       main: [[24, 8.8, 0, 0.86, 4.8], [-20, 11.6, 0, 0.88, 4.8]],
       secondary: [[38, 8.4, 34, 0.48, 4.5], [-16, 10.4, 36, 0.48, 4.5]],
@@ -4309,6 +4331,75 @@
       drawPBRPart(P, meshSphere, -30, 3.8, -78, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stRU, 0.14, 0.10]);
       drawPBRPart(P, meshSphere, -30, 3.8,  78, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stRU, 0.32]);
 
+    } else if (f.id === 'ru_mir') {
+      const steel = [0.57, 0.62, 0.60];
+      // A stepped axial train with large aft machinery drums.
+      for (const [x, length, diameter, color] of [
+        [-50, 27, 25, shade], [-28, 22, 30, hull], [-3, 32, 18, hull], [43, 38, 14, hull]
+      ]) {
+        drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter,
+          0, color, stripe, 0.48, 0.39, 0, dmg, [0,0,0], 2.2, 1.8);
+        drawModuleFlanges(P, x, 0, 0, length - 2, diameter + 0.6, steel, gold, 3);
+      }
+      for (const [x, diameter] of [[-41, 27.5], [-31, 31], [-22, 30.8], [-7, 19], [53, 15]]) {
+        drawPBRPart(P, meshRing, x, 0, 0, 0, 0, 0, 3.0, diameter, diameter,
+          1, steel, shade, 0.84, 0.36);
+      }
+      drawPBRPart(P, meshSphere, 22, 0, 0, 0, 0, 0, 13, 10.5, 10.5, 0, hull, stripe, 0.46, 0.32);
+      drawPBRPart(P, meshTaper, 65, 0, 0, 0, 0, 0, 8, 13.9, 13.9, 0, hull, stripe, 0.44, 0.35);
+      drawDockingPort3D(P, 70, 0, 0, 8.8, hull, gold);
+
+      // Radial modules meet the central node at staggered clock positions.
+      for (const [x, angle, length, diameter] of [
+        [22, 0, 25, 12], [24, Math.PI * 0.5, 26, 11],
+        [18, Math.PI, 22, 10], [21, Math.PI * 1.5, 22, 11]
+      ]) {
+        const y = Math.cos(angle), z = Math.sin(angle);
+        const swivel = m4.create(), branch = m4.create();
+        m4.fromTRS(swivel, x, 0, 0, angle, 0, Math.PI / 2, 1, 1, 1);
+        m4.mul(branch, P, swivel);
+        const center = 8 + length * 0.5;
+        drawStrut(P, x, y * 6, z * 6, x, y * 13, z * 13, 4.4, steel);
+        drawPBRPart(branch, meshCyl, center, 0, 0, 0, 0, 0, length, diameter, diameter,
+          0, hull, stripe, 0.48, 0.35, 0, dmg, [0,0,0], 1.8, 1.4);
+        drawModuleFlanges(branch, center, 0, 0, length - 2, diameter + 0.4, steel, gold, 3);
+        drawPBRPart(branch, meshCyl, center + 2, 0, 0, 0, 0, 0, 4, diameter + 0.5, diameter + 0.5,
+          6, stripe, gold, 0.34, 0.33);
+        drawPBRPart(branch, meshTaper, 9.5 + length, 0, 0, 0, 0, 0, 4, diameter, diameter, 0,
+          shade, stripe, 0.55, 0.36);
+        drawDockingPort3D(branch, 12 + length, 0, 0, diameter * 0.66, hull, gold);
+      }
+
+      drawTruss3D(P, -53, 53, -44, -1, 4.6, steel);
+      drawTruss3D(P, -49, 49, 38, 0, 3.8, steel);
+      for (const side of [-1, 1]) {
+        const z = side * 27;
+        drawStrut(P, -33, -3, side * 10, 11, -3, z, 1.55, steel);
+        drawStrut(P, 13, -3, side * 9, -28, -3, z, 1.55, steel);
+        drawPBRPart(P, meshCyl, -10, 0, z, 0, 0, 0, 56, 12, 14, 0, shade, stripe, 0.52, 0.39, 0, dmg);
+        drawModuleFlanges(P, -10, 0, z, 53, 13, steel, gold, 4);
+        drawSupportedSolarWing(P, -44, 5.5, side * 50, 37, 11.5, side * solarTilt,
+          -44, 1.2, side * 50, sc, sb, gold, dmg);
+        drawSupportedSolarWing(P, 38, 5.1, side * 46, 30, 9.5, -side * solarTilt,
+          38, 1.8, side * 46, sc, sb, gold, dmg);
+        for (const [x, y, zOffset, size, deck] of TITAN_TURRET_MOUNTS.ru_mir.secondary) {
+          drawTitanTurretFoundation(P, x, y, side * zOffset, size, deck, hull, stripe);
+          drawSecondaryTurret3D(P, x, y, side * zOffset, secYaw, ship.secondary || 'sec_rail',
+            stripe, gold, hull, size);
+        }
+        drawTitanLaunchPods(P, ship, side, hull, stripe, gold);
+      }
+      drawDishAntenna(P, -47, 11, 0, 4, -0.4, 0.55, hull, gold, 2.7);
+      for (const [row, [x, y, z, size, deck]] of TITAN_TURRET_MOUNTS.ru_mir.main.entries()) {
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
+        drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * (row === 0 ? 1 : 0.85),
+          stripe, gold, heatR, size, hull);
+      }
+
+      for (const z of [-10, 0, 10]) {
+        drawPBRPart(P, meshCyl, -64, 0, z, 0, 0, 0, 7, 5.4, 5.4, 1, steel, gold, 0.84, 0.33);
+        drawPBRPart(P, meshNozzle, -69, 0, z, 0, 0, 0, 10, 7.6, 7.6, 5, shade, gold, 0.82, 0.37);
+      }
     } else if (f.id === 'eu_titan') {
       // === EUROPE TITAN: ATHENA-T Wide-Span Forward-Swept Trimaran Open-Lattice Dreadnought (3 spaced hulls, 68m beam!) ===
       // Triple transverse open steel lattice truss bridges locking 3 sleek hulls together!
@@ -5778,6 +5869,7 @@
         cn_changzheng: [[80, -4.6, 7], [80, 4.6, 7], [69, -38.6, 6.2], [69, -29.4, 6.2], [69, 29.4, 6.2], [69, 38.6, 6.2]],
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
         ru_titan: [[67.05, -26.5, 6.6], [67.05, -17.5, 6.6], [67.05, -4.5, 6.6], [67.05, 4.5, 6.6], [67.05, 17.5, 6.6], [67.05, 26.5, 6.6]],
+        ru_mir: [[74, -10, 6.2], [74, 0, 6.2], [74, 10, 6.2]],
         eu_titan: [[56.4, -4.5, 5.9], [56.4, 4.5, 5.9], [63.8, -37.8, 5.5], [63.8, -30.2, 5.5], [63.8, 30.2, 5.5], [63.8, 37.8, 5.5]]
       };
       const nozzles = PLUME_CFG[s.faction] || PLUME_CFG.cn;
@@ -6162,11 +6254,11 @@
 
   const ROLE_TAGS = {
     cn: '均衡', us: '火力', ru: '堡垒', eu: '游击',
-    cn_titan: '战列舰', cn_changzheng: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', eu_titan: '战列舰'
+    cn_titan: '战列舰', cn_changzheng: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', ru_mir: '战列舰', eu_titan: '战列舰'
   };
   const TIER_TAGS = {
     cn: 'V', us: 'IX', ru: 'M', eu: 'X',
-    cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', eu_titan: 'T-I'
+    cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
     return `<polygon points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"
