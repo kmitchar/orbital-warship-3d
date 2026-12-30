@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.30</title>
+<title>轨道防线 3D · 舰体版 R6.31</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1166,7 +1166,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.30]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.31]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1706,8 +1706,18 @@
         tone('sine', big ? 92 : 120, 22, big ? 0.85 : 0.35, big ? 0.32 : 0.18);
         noise(big ? 0.78 : 0.32, big ? 0.24 : 0.12, 'lowpass', big ? 680 : 880, 90);
       },
-      playAxialCharge() { tone('sine', 160, 580, 1.36, 0.11); },
-      playAxialFire() { tone('sawtooth', 410, 85, 0.48, 0.17, 1550); },
+      playAxialCharge() {
+        tone('sine', 58, 144, 1.36, 0.095);
+        tone('triangle', 142, 565, 1.36, 0.065, 980);
+        tone('sine', 287, 1120, 1.3, 0.034);
+      },
+      playAxialFire() {
+        tone('sine', 86, 31, 0.76, 0.19);
+        tone('sawtooth', 510, 124, 0.57, 0.10, 1240);
+        tone('triangle', 1540, 385, 0.30, 0.075);
+        noise(0.16, 0.11, 'lowpass', 3300, 500);
+        noise(0.63, 0.065, 'lowpass', 680, 105);
+      },
       playRedAlert() {
         if (muted || !ctx) return;
         const now = ctx.currentTime;
@@ -2385,6 +2395,13 @@
       vec3 V = normalize(uCamPos - vWorldPos);
       float f = pow(1.0 - abs(dot(normalize(vNormal), V)), 2.4);
       fragColor = vec4(uColor * (0.18 + f * 1.6) * uAlpha, (0.18 + f) * uAlpha);
+    } else if (uFxMode == 4) {
+      float d = abs(vUV.y - 0.5) * 2.0;
+      float core = exp(-d * d * 118.0);
+      float halo = exp(-d * d * 13.0) * 0.38;
+      float tip = 1.0 - smoothstep(0.965, 1.0, vUV.x);
+      fragColor = vec4(mix(uColor, vec3(1.48, 1.50, 1.70), core) * uAlpha,
+        (core + halo) * tip * uAlpha);
     } else if (uFxMode == 3) {
       float t = clamp(1.0 - vUV.x, 0.0, 1.0);
       fragColor = vec4(uColor * t * uAlpha, t * uAlpha);
@@ -3241,7 +3258,7 @@
 
   // Multi-ring recessed aerospace docking bulkhead matching pasted.png's bow port!
   const AXIAL_PORTS = { cn_changzheng: [115, 10.4], ru_mir: [120, 12.2] };
-  const AXIAL_CHARGE = 1.4, AXIAL_COOLDOWN = 22, AXIAL_RANGE = 1550;
+  const AXIAL_CHARGE = 1.4, AXIAL_COOLDOWN = 22, AXIAL_RANGE = 1937.5;
 
   function drawAxialPort(P, ship, hull, gold) {
     const [x, diameter] = AXIAL_PORTS[ship.faction];
@@ -5769,12 +5786,14 @@
     }
     hits.sort((a, b) => a.along - b.along);
     for (const [index, { target, along }] of hits.entries()) {
-      applyDamage(target, index === 0 ? 1950 : 1150, 0.68, ship, x + cx * along, y, z + cz * along);
+      const impactX = x + cx * along, impactZ = z + cz * along;
+      applyDamage(target, index === 0 ? 1950 : 1150, 0.68, ship, impactX, y, impactZ);
+      spawnParticles(impactX, y, impactZ, 16, {
+        speedMin: 40, speedMax: 205, color: [2.15, 1.58, 0.94], size: 10, life: 0.42
+      });
     }
-    for (const [color, width] of [[[0.20, 0.72, 2.4], 22], [[0.92, 1.35, 2.5], 7]]) {
-      beams.push({ x1: x, y1: y, z1: z, x2: x + cx * AXIAL_RANGE, y2: y, z2: z + cz * AXIAL_RANGE,
-        color, width, life: 0.48, maxLife: 0.48 });
-    }
+    beams.push({ axial: true, x1: x, y1: y, z1: z,
+      x2: x + cx * AXIAL_RANGE, z2: z + cz * AXIAL_RANGE, life: 0.64, maxLife: 0.64 });
     spawnParticles(x, y, z, 14, { color: [0.56, 1.42, 2.5], size: 8, life: 0.32 });
     if (ship.isPlayer) { Sound.playAxialFire(); shake = Math.max(shake, 9); }
   }
@@ -6420,6 +6439,20 @@
     }
   }
 
+  function drawAxialRibbon(x1, y, z1, x2, z2, width, alpha, eye) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const x = (x1 + x2) * 0.5, z = (z1 + z2) * 0.5;
+    const ey = eye[1] - y;
+    const vx = -dz * ey, vy = dz * (eye[0] - x) - dx * (eye[2] - z), vz = dx * ey;
+    const length = Math.hypot(vx, vy, vz);
+    const spread = length > 0.001 ? width / length : 0;
+    const matrix = m4.create();
+    matrix[0] = dx; matrix[2] = dz;
+    matrix[4] = vx * spread; matrix[5] = length > 0.001 ? vy * spread : width; matrix[6] = vz * spread;
+    matrix[12] = x; matrix[13] = y; matrix[14] = z;
+    drawFxMesh(meshQuad, matrix, [0.52, 0.34, 1.80], alpha, 4);
+  }
+
   function renderScene3D(dt = 0.016) {
     const o = ORBITS[config.orbit];
     curBounce = o.bounce;
@@ -6739,6 +6772,15 @@
       for (const s of ships) {
         if (!s.alive) continue;
         if (s.thrusting > 0.05) drawPlumes(s, 1);
+        if (s.axialTimer > 0 && s.axialTimer < AXIAL_CHARGE * 0.72) {
+          const mat = m4.create();
+          m4.fromShip(mat, s.x, s.y3d || 0, s.z, s.angle, s.pitch || 0, s.roll || 0);
+          const [x, y, z] = m4.transformVec4(mat, AXIAL_PORTS[s.faction][0] + 1.5, 0, 0, 1);
+          const charge = 1 - s.axialTimer / AXIAL_CHARGE;
+          drawAxialRibbon(x, y, z, x + Math.cos(s.angle) * AXIAL_RANGE, z + Math.sin(s.angle) * AXIAL_RANGE,
+            3.2 + charge * 2.1, 0.18 + charge * 0.34, eye);
+          drawFxMesh(meshQuad, billboardMat(x, y, z, 9 + 11 * charge), [0.65, 0.5, 1.8], charge * 0.7, 0);
+        }
         if (s.shieldTimer > 0) {
           const sm = m4.create();
           const sr = s.isTitan ? 96 : 48, sy = s.isTitan ? 56 : 28;
@@ -6773,6 +6815,13 @@
       }
       // Beams
       for (const b of beams) {
+        if (b.axial) {
+          const fade = b.life / b.maxLife;
+          drawAxialRibbon(b.x1, b.y1, b.z1, b.x2, b.z2, 15 + 19 * fade, Math.min(1, fade * 1.6), eye);
+          drawFxMesh(meshQuad, billboardMat(b.x1, b.y1, b.z1, 13 + 42 * fade),
+            [0.88, 0.73, 2.25], fade, 0);
+          continue;
+        }
         if (b.tracerTime) {
           const t = 1 - b.life / b.tracerTime;
           if (t <= 0) continue;
