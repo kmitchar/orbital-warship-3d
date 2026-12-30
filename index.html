@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.10</title>
+<title>轨道防线 3D · 舰体版 R6.11</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.10]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.11]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3549,6 +3549,8 @@
     }
   }
 
+  const MIR_NOZZLES = { x: -101, length: 10, diameter: 6.4, lanes: [-6.4, 0, 6.4] };
+
   function renderStation3D(ship, scale = 1, timeNow = 0) {
     const f = FACTIONS[ship.faction];
     const dmg = 1 - Math.max(0, Math.min(1, ship.hp / ship.maxHp));
@@ -4522,9 +4524,10 @@
           stripe, gold, heatR, size, hull);
       }
 
-      for (const z of [-6.4, 0, 6.4]) {
+      for (const z of MIR_NOZZLES.lanes) {
         drawPBRPart(P, meshCyl, -96, 0, z, 0, 0, 0, 7, 4.6, 4.6, 1, steel, gold, 0.84, 0.33);
-        drawPBRPart(P, meshNozzle, -101, 0, z, 0, 0, 0, 10, 6.4, 6.4, 5, shade, gold, 0.82, 0.37);
+        drawPBRPart(P, meshNozzle, MIR_NOZZLES.x, 0, z, 0, 0, 0, MIR_NOZZLES.length,
+          MIR_NOZZLES.diameter, MIR_NOZZLES.diameter, 5, shade, gold, 0.82, 0.37);
       }
     } else if (f.id === 'eu_titan') {
       // === EUROPE TITAN: ATHENA-T Wide-Span Forward-Swept Trimaran Open-Lattice Dreadnought (3 spaced hulls, 68m beam!) ===
@@ -5468,15 +5471,15 @@
     const x = ship.x - Math.sin(ship.angle) * offset * side;
     const y = (ship.y3d || 0) + (ship.isTitan ? 9 : 7);
     const z = ship.z + Math.cos(ship.angle) * offset * side;
-    spawnParticles(x, y, z, 2, { speedMin: 10, speedMax: 35, color: [2.1, 1.6, 0.85], size: 7, life: 0.11 });
-    for (let shot = 0; shot < 3; shot++) {
-      const spread = (shot - 1) * 3;
-      const duration = 0.19 + shot * 0.045;
+    const flightTime = Math.max(0.07, nearest / 1650);
+    for (let shot = 0; shot < 7; shot++) {
+      const spread = (shot - 3) * 0.65;
+      const duration = flightTime + shot * 0.026;
       beams.push({
         x1: x, y1: y, z1: z,
         x2: missile.x - Math.sin(direction) * spread, y2: missile.y, z2: missile.z + Math.cos(direction) * spread,
-        color: [2.25, 1.43, 0.48], width: 2.15,
-        tracerTime: 0.19, life: duration, maxLife: duration
+        color: [2.0, 1.18, 0.38], width: 0.65,
+        tracerTime: flightTime, life: duration, maxLife: duration
       });
     }
     const destroyed = missile.hp <= 0;
@@ -5905,8 +5908,9 @@
     gl.uniform3fv(locPBR.uEarthBounce, curBounce);
 
     const identity = m4.create();
+    let preview;
     if (state === 'hangar') {
-      const preview = {
+      preview = {
         id: 99, faction: config.faction, x: 0, z: 0, y3d: Math.sin(time * 0.9) * 2.2,
         angle: 0.25, aimAngle: 0.25 + Math.sin(time * 0.5) * 0.32, secAimAngle: 0.25 + Math.sin(time * 0.65) * 0.35,
         pitch: 0.03, roll: Math.sin(time * 0.4) * 0.04,
@@ -6003,8 +6007,13 @@
 
     // Thruster plumes seated strictly inside each bell nozzle exit rim (supports staggered multi-depth clusters!)
     const drawPlumes = (s, scale = 1) => {
-      const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
-      const len = (20 + s.thrusting * 26 + (s.boosting ? 24 : 0)) * (FACTIONS[s.faction]?.isTitan ? 1.38 : 1.0) * scale * (0.9 + Math.random()*0.2);
+      const shipMatrix = m4.create(), local = m4.create(), scaled = m4.create(), pm = m4.create();
+      m4.fromShip(shipMatrix, s.x, s.y3d || 0, s.z, s.angle, s.pitch || 0, s.roll || 0);
+      m4.fromTRS(local, 0, 0, 0, 0, 0, 0, scale, scale, scale);
+      m4.mul(scaled, shipMatrix, local);
+      const thrust = s.thrusting ?? 0.35;
+      const len = (20 + thrust * 26 + (s.boosting ? 24 : 0)) *
+        (FACTIONS[s.faction]?.isTitan ? 1.38 : 1) * (0.96 + 0.04 * Math.sin(time * 23));
       const col = s.boosting ? [1.65, 0.94, 0.38] : [0.42, 0.80, 1.55];
       const PLUME_CFG = {
         cn: [[38.1, -4.0, 4.2], [38.1, 4.0, 4.2]],
@@ -6015,21 +6024,31 @@
         cn_changzheng: [[80, -4.6, 7], [80, 4.6, 7], [69, -38.6, 6.2], [69, -29.4, 6.2], [69, 29.4, 6.2], [69, 38.6, 6.2]],
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
         ru_titan: [[67.05, -26.5, 6.6], [67.05, -17.5, 6.6], [67.05, -4.5, 6.6], [67.05, 4.5, 6.6], [67.05, 17.5, 6.6], [67.05, 26.5, 6.6]],
-        ru_mir: [[106, -6.4, 5.3], [106, 0, 5.3], [106, 6.4, 5.3]],
+        ru_mir: MIR_NOZZLES.lanes.map(z => [-MIR_NOZZLES.x + MIR_NOZZLES.length * 0.5, z, MIR_NOZZLES.diameter * 0.83]),
         eu_titan: [[56.4, -4.5, 5.9], [56.4, 4.5, 5.9], [63.8, -37.8, 5.5], [63.8, -30.2, 5.5], [63.8, 30.2, 5.5], [63.8, 37.8, 5.5]]
       };
       const nozzles = PLUME_CFG[s.faction] || PLUME_CFG.cn;
       for (const [backD, off, baseD] of nozzles) {
-        const pDiam = baseD * scale;
-        const bx = s.x - fx*backD*scale + sx*off*scale;
-        const bz = s.z - fz*backD*scale + sz*off*scale;
-        const pm = m4.create();
-        m4.fromTRS(pm, bx - fx*len*0.49, (s.y3d||0), bz - fz*len*0.49, 0, -s.angle + Math.PI, 0, len, pDiam, pDiam);
-        drawFxMesh(meshCone, pm, col, s.boosting ? 1.12 : 0.72, 3);
+        // The broad end starts just inside the nozzle lip.
+        const exit = -backD + 0.18;
+        m4.fromTRS(local, exit - len * 0.5, 0, off, 0, Math.PI, 0, len, baseD, baseD);
+        m4.mul(pm, scaled, local);
+        drawFxMesh(meshCone, pm, col, s.boosting ? 1.0 : 0.66, 3);
+        if (s.faction === 'ru_mir') {
+          for (let i = 0; i < 7; i++) {
+            const age = (time * (2.1 + thrust * 0.7) + i / 7 + off * 0.038 + 1) % 1;
+            const angle = i * 2.39996 + off * 0.7;
+            const spread = baseD * (0.09 + age * 0.21);
+            const [x, y, z] = m4.transformVec4(scaled, exit - age * len * 1.15,
+              Math.cos(angle) * spread, off + Math.sin(angle) * spread, 1);
+            drawFxMesh(meshQuad, billboardMat(x, y, z, scale * (1.1 + age * 1.4)),
+              col, 0.76 * (1 - age) ** 1.5, 0);
+          }
+        }
       }
     };
     if (state === 'hangar') {
-      drawPlumes({ faction: config.faction, x:0, z:0, y3d: Math.sin(time*0.9)*2.2, angle: 0.25, thrusting: 0.35, boosting: false }, 1.38);
+      drawPlumes(preview, 1.38);
     } else {
       for (const s of ships) {
         if (!s.alive) continue;
@@ -6071,8 +6090,11 @@
         if (b.tracerTime) {
           const t = 1 - b.life / b.tracerTime;
           if (t <= 0) continue;
-          const head = Math.min(t * 1.35, 1);
-          const tail = Math.max(t * 1.35 - 0.26, 0);
+          const head = Math.min(t, 1);
+          const tail = Math.max(t - 0.075, 0);
+          if (t < 0.28) {
+            drawFxMesh(meshQuad, billboardMat(b.x1, b.y1, b.z1, 3), [2.2, 1.55, 0.7], 0.88 * (1 - t / 0.28), 0);
+          }
           if (tail >= head) continue;
           const dx = b.x2 - b.x1, dy = b.y2 - b.y1, dz = b.z2 - b.z1;
           const center = (head + tail) * 0.5;
