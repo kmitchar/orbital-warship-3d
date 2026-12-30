@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.19</title>
+<title>轨道防线 3D · 舰体版 R6.20</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.19]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.20]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1115,6 +1115,9 @@
             <button class="seg-btn" data-mode="7v7" type="button">标准对局 7v7</button>
             <button class="seg-btn" data-mode="ffa" type="button">混战</button>
           </div>
+        </div>
+        <div class="slot-group" id="standard-match-rule" style="display:none">
+          <div class="slot-title"><span>跨阵营混编 · 按队伍总权重匹配</span></div>
         </div>
         <div class="slot-group" id="enemy-pick-group">
           <div class="slot-title"><span>敌方阵营</span></div>
@@ -4983,6 +4986,64 @@
     return pool[Math.floor(random() * pool.length)].id;
   }
 
+  const STANDARD_TEAM_SIZE = 7;
+  const STANDARD_RATING_TOLERANCE = 2; // Ratings are stored in tenths.
+
+  function buildStandardRosterIndex() {
+    const fleet = Object.values(FACTIONS);
+    const byWeight = new Map();
+    const byHull = new Map(fleet.map(f => [f.id, []]));
+
+    function visit(start, lineup, weight) {
+      if (lineup.length === STANDARD_TEAM_SIZE) {
+        const hulls = new Set(lineup.map(f => f.id));
+        const nations = new Set(lineup.map(f => f.nation));
+        const classes = new Set(lineup.map(f => f.isTitan));
+        if (hulls.size < 4 || nations.size < 3 || classes.size < 2) return;
+        const roster = { lineup: lineup.slice(), weight };
+        if (!byWeight.has(weight)) byWeight.set(weight, []);
+        byWeight.get(weight).push(roster);
+        for (const hull of hulls) byHull.get(hull).push(roster);
+        return;
+      }
+      for (let i = start; i < fleet.length; i++) {
+        lineup.push(fleet[i]);
+        visit(i, lineup, weight + fleet[i].battleRating);
+        lineup.pop();
+      }
+    }
+
+    visit(0, [], 0);
+    return { byWeight, byHull };
+  }
+
+  let standardRosterIndex;
+  function pickStandardTeams(player, random = Math.random) {
+    const { byWeight, byHull } = standardRosterIndex ||= buildStandardRosterIndex();
+    const options = byHull.get(player.id);
+    const ally = options[Math.floor(random() * options.length)];
+    const rivals = [];
+    for (let offset = -STANDARD_RATING_TOLERANCE; offset <= STANDARD_RATING_TOLERANCE; offset++) {
+      for (const roster of byWeight.get(ally.weight + offset) || []) {
+        if (roster !== ally) rivals.push(roster);
+      }
+    }
+    const enemy = rivals.length ? rivals[Math.floor(random() * rivals.length)] : ally;
+
+    function shuffled(lineup) {
+      const copy = lineup.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const allies = shuffled(ally.lineup);
+    allies.splice(allies.findIndex(f => f.id === player.id), 1);
+    return [[player, ...allies], shuffled(enemy.lineup)];
+  }
+
   function standardDeployments(random = Math.random) {
     const rotation = (random() - 0.5) * 0.48;
     const cos = Math.cos(rotation), sin = Math.sin(rotation);
@@ -5056,30 +5117,30 @@
       });
     } else {
       const count = TEAM_COUNTS[config.mode];
-      const enemyNations = config.enemyFaction === 'auto' ? rivalNations : [config.enemyFaction];
-      const eF = pickOpponent(pFact, enemyNations, config.enemyTier);
-      const spacing = (pFact.isTitan || FACTIONS[eF].isTitan) ? 380 : 310;
-      const deployments = config.mode === '7v7' ? standardDeployments() : null;
-      for (let i = 0; i < count; i++) {
-        const zOff = (i - (count - 1) / 2) * spacing, f = FACTIONS[pF], isP = i === 0;
-        const position = deployments?.[0][i] || { x: -1280, z: zOff, angle: 0 };
-        ships.push(createShip({
-          ...position, faction: pF, team: 0, isPlayer: isP,
-          primary: isP ? config.primary : f.defaultPrimary,
-          util: isP ? config.util : f.defaultUtil,
-          util2: isP ? config.util2 : f.defaultUtil2,
-          callsign: `${f.callsign}-${i + 1}`
-        }));
+      const standard = config.mode === '7v7';
+      const deployments = standard ? standardDeployments() : null;
+      let teams;
+      if (standard) {
+        teams = pickStandardTeams(pFact);
+      } else {
+        const enemyNations = config.enemyFaction === 'auto' ? rivalNations : [config.enemyFaction];
+        const enemy = FACTIONS[pickOpponent(pFact, enemyNations, config.enemyTier)];
+        teams = [Array(count).fill(pFact), Array(count).fill(enemy)];
       }
-      for (let i = 0; i < count; i++) {
-        const zOff = (i - (count - 1) / 2) * spacing, f = FACTIONS[eF];
-        const position = deployments?.[1][i] || { x: 1280, z: zOff, angle: Math.PI };
-        ships.push(createShip({
-          ...position, faction: eF, team: 1, isPlayer: false,
-          primary: f.defaultPrimary,
-          util: f.defaultUtil, util2: f.defaultUtil2,
-          callsign: `${f.callsign}-R${i + 1}`
-        }));
+      const spacing = teams.some(team => team.some(f => f.isTitan)) ? 380 : 310;
+      for (const [team, lineup] of teams.entries()) {
+        for (const [i, f] of lineup.entries()) {
+          const isPlayer = team === 0 && i === 0;
+          const z = (i - (count - 1) / 2) * spacing;
+          const position = deployments?.[team][i] || { x: team === 0 ? -1280 : 1280, z, angle: team === 0 ? 0 : Math.PI };
+          ships.push(createShip({
+            ...position, faction: f.id, team, isPlayer,
+            primary: isPlayer ? config.primary : f.defaultPrimary,
+            util: isPlayer ? config.util : f.defaultUtil,
+            util2: isPlayer ? config.util2 : f.defaultUtil2,
+            callsign: `${f.callsign}-${team === 1 ? 'R' : ''}${i + 1}`
+          }));
+        }
       }
     }
 
@@ -6483,7 +6544,7 @@
     for (const ms of missiles) { rctx.fillStyle = '#ffd166'; rctx.fillRect(c+ms.x*sc-2, c+ms.z*sc-2, 4, 4); }
     for (const s of ships) {
       if (!s.alive) continue;
-      rctx.fillStyle = s.isPlayer ? '#3fb984' : s.team === player.team ? '#73e2b2' : FACTIONS[s.faction].color;
+      rctx.fillStyle = s.isPlayer ? '#3fb984' : s.team === player.team ? '#73e2b2' : config.mode === '7v7' ? '#ff9b86' : FACTIONS[s.faction].color;
       rctx.beginPath(); rctx.arc(c+s.x*sc, c+s.z*sc, s.isPlayer ? 6 : 5, 0, Math.PI*2); rctx.fill();
     }
   }
@@ -6497,6 +6558,16 @@
     const parts = teams.map(t => {
       const ts = ships.filter(s => s.team === t);
       const f = FACTIONS[ts[0].faction];
+      if (config.mode === '7v7') {
+        const weight = ts.reduce((sum, s) => sum + FACTIONS[s.faction].battleRating, 0) / 10;
+        const dots = ts.map(s => {
+          const hull = FACTIONS[s.faction];
+          return `<span class="pip-dot ${s.alive ? '' : 'dead'}" style="--f-color:${hull.color}" title="${hull.name} · ${formatBattleRating(hull)}"></span>`;
+        }).join('');
+        const side = t === 0 ? '己方' : '敌方';
+        const color = t === 0 ? '#77bbff' : '#ff9b86';
+        return `<div class="faction-pip-group" style="--f-color:${color}"><span>${side} · ${weight.toFixed(1)}</span><div class="pip-dots">${dots}</div></div>`;
+      }
       const dots = ts.map(s => `<span class="pip-dot ${s.alive ? '' : 'dead'}"></span>`).join('');
       return `<div class="faction-pip-group" style="--f-color:${f.color}"><span>${f.code}</span><div class="pip-dots">${dots}</div></div>`;
     });
@@ -6798,7 +6869,9 @@
     document.getElementById('mode-code-tag').textContent = MODE_LABELS[config.mode] || config.mode;
     document.getElementById('top-orbit-txt').textContent = ORBIT_SHORT[config.orbit] || '晨昏';
     document.getElementById('orbit-alt-tag').textContent = ORBITS[config.orbit].label.split('·')[1].trim();
-    document.getElementById('enemy-pick-group').style.display = config.mode === 'ffa' ? 'none' : 'block';
+    const standard = config.mode === '7v7';
+    document.getElementById('enemy-pick-group').style.display = standard || config.mode === 'ffa' ? 'none' : 'block';
+    document.getElementById('standard-match-rule').style.display = standard ? 'block' : 'none';
     document.getElementById('res-kills').textContent = stats.kills;
     document.getElementById('res-dmg').textContent = Math.round(stats.damage);
     document.getElementById('res-int').textContent = stats.intercepts;
