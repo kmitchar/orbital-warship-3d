@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.32</title>
+<title>轨道防线 3D · 舰体版 R6.33</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1166,7 +1166,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.32]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.33]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3729,9 +3729,10 @@
       0.82, diameter * 0.94, diameter * 0.94, 1, [0.46, 0.50, 0.55], hull, 0.78, 0.29);
   }
 
-  const JP_MAIN_MOUNT = [34, 11, 0, 0.74];
+  const JP_MAIN_MOUNT = [34, 10.4, 0, 0.74];
+  const JP_ENGINES = [-1, 1].map(side => ({ x: -48, z: side * 13, yaw: side * 0.10, length: 13, diameter: 8.4 }));
   const LIGHT_SECONDARY_MOUNTS = {
-    jp_cruiser: [[19, 8.1, 13, 0.47, 3.6], [-7, 7.2, 24, 0.46, 2.7], [-27, 6.7, 11, 0.48, 2.0]],
+    jp_cruiser: [[19, 7.4, 13, 0.47, 3.6], [-7, 5.8, 24, 0.46, 1.5], [-25, 6.8, 13, 0.48, 3.4]],
     cn: [[6, 4.70, 16, 0.42], [-9, 4.55, 13, 0.35]],
     us: [[0, 3.50, 22, 0.42], [-12, 4.25, 11, 0.35]],
     ru: [[8, 5.55, 16.5, 0.42], [-8, 5.8, 11, 0.35]],
@@ -3787,7 +3788,7 @@
     us: [[15, 4.5, 13.5, 0.61]],
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
-    jp_cruiser: [[7, 6.05, 13, 0.68], [-34, 4.8, 13, 0.68]],
+    jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
     cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72]],
     us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77]],
@@ -4175,16 +4176,39 @@
           0, hull, stripe, 0.55, 0.33);
         drawPBRPart(P, meshOcta, -27, 0, side * 13, 0, 0, 0, 34, 10.5, 12.5, 0, hull, shade, 0.56, 0.37);
         drawPBRPart(P, meshOcta, -7, -0.4, side * 24, 0, -side * 0.38, 0, 24, 8.3, 8.8, 5, shade, hull, 0.62, 0.34);
-        drawStrut(P, 26, 4, side * 12, -8, 2, side * 26, 2.4, alloy);
-        drawStrut(P, 10, -3, side * 12, -27, -2, side * 33, 1.65, alloy);
-        drawStrut(P, -33, 1, side * 13, -27, -2, side * 33, 1.45, alloy);
-        drawSupportedSolarWing(P, -27, 0.1, side * 34, 23, 9.5, side * 0.38 + solarTilt * 0.2,
-          -27, -2, side * 33, sc, sb, gold, dmg);
-        drawPBRPart(P, meshTaper, -17, 5.8, side * 18, 0, -side * 0.22, 0.22,
-          12, 5.2, 3.4, 0, hull, stripe, 0.52, 0.38);
-        drawPBRPart(P, meshNozzle, -47, 0, side * 13, 0, 0, 0, 9, 7, 7,
-          5, shade, gold, 0.85, 0.34);
-        drawStrut(P, -7, -2.3, side * 18, -19, -12.5, side * 24, 1.5, alloy);
+        drawPBRPart(P, meshOcta, -6, -0.3, side * 12, 0, 0, 0, 14, 9.2, 10.5,
+          0, hull, shade, 0.54, 0.38);
+        drawStrut(P, 12, -1, side * 13, 0, -1, side * 23, 2.25, alloy);
+        drawStrut(P, -23, -1.5, side * 13, -10, -1, side * 24, 2.15, alloy);
+        drawStrut(P, -39, -1, side * 13, -29, -2, side * 35, 1.8, alloy);
+        drawStrut(P, -23, -1, side * 13, -29, -2, side * 35, 1.7, alloy);
+        drawSupportedSolarWing(P, -29, 0.45, side * 35, 23, 9.5, side * 0.34 + solarTilt * 0.2,
+          -29, -2, side * 35, sc, sb, gold, dmg);
+        drawStrut(P, -29, -2, side * 35, -28, -1.35, side * 38, 0.8, alloy);
+        drawPBRPart(P, meshSphere, -28, -1.35, side * 38, 0, 0, 0, 1.05, 1.05, 1.05,
+          7, shade, hull, 0.55, 0.34, 0, 0, side < 0 ? [1.1, 0.22, 0.13] : [0.18, 0.95, 0.64]);
+      }
+
+      const engine = m4.create(), local = m4.create();
+      for (const { x, z, yaw, length, diameter } of JP_ENGINES) {
+        m4.fromTRS(local, x, 0, z, 0, yaw, 0, 1, 1, 1);
+        m4.mul(engine, P, local);
+        drawPBRPart(engine, meshOcta, 4.25, 0, 0, 0, 0, 0, 7.5, 9, 9.5,
+          5, shade, alloy, 0.73, 0.37);
+        drawPBRPart(engine, meshCyl, 2.7, 0, 0, 0, 0, 0, 5.8, 5.8, 5.8,
+          1, alloy, shade, 0.87, 0.29);
+        drawPBRPart(engine, meshNozzle, 0, 0, 0, 0, 0, 0, length, diameter, diameter,
+          5, shade, hull, 0.83, 0.38);
+        for (const [depth, size, color] of [[0.27, 0.87, stripe], [0.46, 1.02, alloy]]) {
+          drawPBRPart(engine, meshRing, -length * depth, 0, 0, 0, 0, 0, 1.8,
+            diameter * size, diameter * size, 1, color, shade, 0.77, 0.32);
+        }
+        for (let index = 0; index < 6; index++) {
+          const angle = index * Math.PI / 3, cy = Math.cos(angle), sz = Math.sin(angle);
+          drawStrut(engine, 2.3, cy * 3, sz * 3, -length * 0.44, cy * 4.28, sz * 4.28, 0.54, alloy);
+        }
+        drawPBRPart(engine, meshCyl, -1.15, 0, 0, 0, 0, 0, 0.24, 3.8, 3.8,
+          7, shade, alloy, 0.5, 0.4, 0, 0, [0.16, 0.60, 1.18]);
       }
       drawDishAntenna(P, -14, 7.7, 0, 4.7, 0.42, 0.65, hull, gold);
       for (const mount of secondaryMounts(f.id)) {
@@ -5041,7 +5065,7 @@
     // === STANDARD-SHIP UTILITY HARDPOINT HARDWARE & BEACONS (Titans use bespoke hull-specific mounts above) ===
     const isT = !!f.isTitan;
     const nat = f.nation || f.id;
-    if (!isT) {
+    if (!isT && f.shipClass !== 'cruiser') {
       if (hasArmor) {
         const ax = nat === 'us' ? 21.5 : nat === 'ru' ? 24.4 : nat === 'eu' ? 23.0 : 25.5;
         const azOff = nat === 'ru' ? 8.8 : nat === 'eu' ? 11.4 : 9.6;
@@ -6812,7 +6836,9 @@
         us: [[30.45, -4.4, 4.4], [30.45, 4.4, 4.4]],
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
-        jp_cruiser: [[51.5, -13, 5.8], [51.5, 13, 5.8]],
+        jp_cruiser: JP_ENGINES.map(({ x, z, yaw, length, diameter }) => [
+          -x + Math.cos(yaw) * length * 0.5, z + Math.sin(yaw) * length * 0.5, diameter * 0.83, yaw, 0.86
+        ]),
         cn_titan: [[67.2, -26, 6.2], [67.2, -20, 6.2], [67.2, -14, 6.2], [67.2, 14, 6.2], [67.2, 20, 6.2], [67.2, 26, 6.2]],
         cn_changzheng: CHANGZHENG_NOZZLES.map(({ x, z, yaw, length, diameter, plumeScale }) => [
           -x + Math.cos(yaw) * length * 0.5,
@@ -6834,7 +6860,7 @@
           0, Math.PI + yaw, 0, jetLength, baseD, baseD);
         m4.mul(pm, scaled, local);
         drawFxMesh(meshCone, pm, col, s.boosting ? 1.0 : 0.66, 3);
-        if (s.faction === 'ru_mir' || s.faction === 'cn_changzheng') {
+        if (s.faction === 'ru_mir' || s.faction === 'cn_changzheng' || s.faction === 'jp_cruiser') {
           for (let i = 0; i < 7; i++) {
             const age = (time * (2.1 + thrust * 0.7) + i / 7 + off * 0.038 + 1) % 1;
             const angle = i * 2.39996 + off * 0.7;
