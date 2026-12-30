@@ -878,6 +878,107 @@
   }
   #hud-warning.show { opacity: 1; }
 
+  #red-alert-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(210, 32, 28, 0.24) 100%);
+    box-shadow: inset 0 0 90px rgba(220, 36, 30, 0.34);
+    transition: opacity 0.25s ease;
+  }
+  #red-alert-vignette.active {
+    opacity: 1;
+    animation: alertPulse 1.15s ease-in-out infinite;
+  }
+  @keyframes alertPulse {
+    0%, 100% { opacity: 0.48; }
+    50% { opacity: 1; }
+  }
+  #red-alert-banner {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 340px;
+    padding: 10px 22px 9px;
+    border: 1px solid rgba(255, 92, 78, 0.85);
+    border-top: 2px solid #ff5242;
+    border-bottom: 2px solid #ff5242;
+    background: linear-gradient(180deg, rgba(66, 12, 14, 0.88), rgba(22, 8, 12, 0.86));
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(235, 52, 42, 0.28);
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.32s ease, transform 0.32s ease, border-color 0.2s, background 0.2s;
+  }
+  #red-alert-banner.hidden { opacity: 0; transform: translate(-50%, -10px); }
+  #red-alert-banner.engaged {
+    border-color: rgba(255, 190, 74, 0.92);
+    background: linear-gradient(180deg, rgba(72, 42, 10, 0.90), rgba(24, 15, 6, 0.86));
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 174, 52, 0.35);
+  }
+  .ra-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.26em;
+    color: #ff8e80;
+  }
+  #red-alert-banner.engaged .ra-kicker { color: #ffd47d; }
+  .ra-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff4838;
+    box-shadow: 0 0 8px #ff4838;
+    animation: alertPulse 0.7s ease-in-out infinite;
+  }
+  #red-alert-banner.engaged .ra-dot { background: #ffb845; box-shadow: 0 0 10px #ffb845; animation: none; }
+  .ra-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+    margin: 3px 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #fff2f0;
+  }
+  #red-alert-banner.engaged .ra-main { color: #fff6e0; }
+  .ra-count {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 28px;
+    line-height: 1;
+    color: #ff6958;
+    text-shadow: 0 0 12px rgba(255, 82, 66, 0.72);
+    min-width: 1.4ch;
+  }
+  .ra-bar {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+  .ra-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff3e30, #ff9966);
+    transition: width 0.08s linear;
+  }
+  #red-alert-banner.engaged .ra-bar-fill {
+    background: linear-gradient(90deg, #ffae34, #ffe08a);
+  }
+  .ra-hint {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: rgba(242, 224, 222, 0.80);
+  }
+  #red-alert-banner.engaged .ra-hint { color: rgba(255, 236, 198, 0.88); }
+
   #kill-feed {
     position: absolute;
     top: 56px;
@@ -1219,6 +1320,13 @@
     </div>
   </div>
 
+  <div id="red-alert-vignette"></div>
+  <div id="red-alert-banner" class="hidden">
+    <div class="ra-kicker"><span class="ra-dot"></span><span id="ra-kicker-txt">RED ALERT · 战斗准备</span><span class="ra-dot"></span></div>
+    <div class="ra-main"><span id="ra-title-txt">红色警戒 · 舰队展开</span><span class="ra-count" id="ra-count-txt">7</span></div>
+    <div class="ra-bar"><div class="ra-bar-fill" id="ra-bar-fill"></div></div>
+    <div class="ra-hint" id="ra-hint-txt">左键/右键拖拽环绕观察 · 滚轮缩放 · WASD 巡览双方排布</div>
+  </div>
   <div id="hud-warning">⚠ 接近轨道禁飞边界</div>
   <div id="kill-feed"></div>
 
@@ -1488,25 +1596,25 @@
     railgun: { id: 'railgun', name: '双联电磁轨道炮', desc: '高初速 · 穿甲均衡', cooldown: 0.42, heat: 9.5, damage: 60, speed: 2450, armorPen: 0.40, recoil: 26, spread: 0.004, salvo: 2 },
     autocannon: { id: 'autocannon', name: '三联速射电磁炮', desc: '高射速 · 火力压制', cooldown: 0.15, heat: 4.1, damage: 24, speed: 2050, armorPen: 0.15, recoil: 11, spread: 0.022, salvo: 1 },
     heavy_cannon: { id: 'heavy_cannon', name: '重型无后坐加农', desc: '高单发 · 击退强', cooldown: 0.94, heat: 16.5, damage: 102, speed: 1850, armorPen: 0.46, recoil: 95, spread: 0.005, salvo: 1 },
-    laser: { id: 'laser', name: '光纤连续激光', desc: '瞬间命中 · 易积热', cooldown: 0.05, heat: 2.1, dps: 96, range: 980, armorPen: 0.25 },
+    laser: { id: 'laser', name: '光纤连续激光', desc: '瞬间命中 · 远程持续', cooldown: 0.05, heat: 2.1, dps: 96, range: 1850, armorPen: 0.25 },
     gauss_twin: { id: 'gauss_twin', name: '重型双联高斯炮', desc: '极速穿甲 · 战列舰重炮', cooldown: 0.62, heat: 12.8, damage: 116, speed: 2820, armorPen: 0.54, recoil: 46, spread: 0.0024, salvo: 2 },
-    plasma_beam: { id: 'plasma_beam', name: '高能重粒子光矛', desc: '远程持续 · 强融甲', cooldown: 0.05, heat: 2.85, dps: 146, range: 1180, armorPen: 0.38 }
+    plasma_beam: { id: 'plasma_beam', name: '高能重粒子光矛', desc: '超远持续 · 强力融甲', cooldown: 0.05, heat: 2.85, dps: 146, range: 2250, armorPen: 0.38 }
   };
 
   const SECONDARY_WEAPONS = {
-    sec_flak: { id: 'sec_flak', name: '近程破片副炮', desc: '自动防空 · 破片面伤', cooldown: 0.48, heat: 2.0, damage: 24, speed: 1780, range: 780, armorPen: 0.14, spread: 0.045, flakRadius: 72 },
-    sec_pulse: { id: 'sec_pulse', name: '脉冲激光副炮', desc: '瞬间点射 · 精准稳定', cooldown: 0.34, heat: 2.4, damage: 26, range: 860, armorPen: 0.28 },
-    sec_rail: { id: 'sec_rail', name: '轻型导轨副炮', desc: '远程穿甲 · 补充输出', cooldown: 0.58, heat: 3.1, damage: 42, speed: 2380, range: 990, armorPen: 0.42, spread: 0.008 },
-    sec_emp: { id: 'sec_emp', name: 'EMP 干扰脉冲', desc: '抑制散热 · 削弱护盾', cooldown: 1.05, heat: 4.2, damage: 26, speed: 1920, range: 890, armorPen: 0.35, emp: 3.0 }
+    sec_flak: { id: 'sec_flak', name: '近程破片副炮', desc: '自动防空 · 破片面伤', cooldown: 0.48, heat: 2.0, damage: 24, speed: 1780, range: 1450, armorPen: 0.14, spread: 0.045, flakRadius: 72 },
+    sec_pulse: { id: 'sec_pulse', name: '脉冲激光副炮', desc: '瞬间点射 · 精准稳定', cooldown: 0.34, heat: 2.4, damage: 26, range: 1620, armorPen: 0.28 },
+    sec_rail: { id: 'sec_rail', name: '轻型导轨副炮', desc: '超远穿甲 · 补充输出', cooldown: 0.58, heat: 3.1, damage: 42, speed: 2380, range: 1920, armorPen: 0.42, spread: 0.008 },
+    sec_emp: { id: 'sec_emp', name: 'EMP 干扰脉冲', desc: '抑制散热 · 削弱护盾', cooldown: 1.05, heat: 4.2, damage: 26, speed: 1920, range: 1680, armorPen: 0.35, emp: 3.0 }
   };
 
   const MISSILES = {
-    hj_twin: { id: 'hj_twin', short: '高超导弹', name: '高超反舰导弹 ×2', desc: '机动强 · 伤害均衡', cooldown: 5.5, count: 2, damage: 82, speed: 620, turn: 3.4, hp: 26, life: 9.8, blast: 58, heat: 8 },
-    swarm4: { id: 'swarm4', short: '蜂群微导', name: '蜂群微导 ×4', desc: '数量多 · 难全拦截', cooldown: 6.2, count: 4, damage: 44, speed: 560, turn: 3.9, hp: 15, life: 9.2, blast: 38, heat: 10 },
-    torpedo: { id: 'torpedo', short: '重型鱼雷', name: '重型反站鱼雷 ×1', desc: '高爆毁伤 · 冲击大', cooldown: 7.8, count: 1, damage: 180, speed: 440, turn: 2.0, hp: 52, life: 12.2, blast: 92, heat: 11 },
-    darts2: { id: 'darts2', short: '动能飞镖', name: '动能制导飞镖 ×2', desc: '超高速 · 难被规避', cooldown: 4.8, count: 2, damage: 66, speed: 880, turn: 2.8, hp: 20, life: 7.5, blast: 32, heat: 6 },
-    cruise_salvo: { id: 'cruise_salvo', short: '巡航导弹', name: '远程巡航导弹 ×3', desc: '射程远 · 齐射爆发', cooldown: 7.2, count: 3, damage: 94, speed: 560, turn: 3.2, hp: 32, life: 11.8, blast: 66, heat: 11 },
-    cluster_pod: { id: 'cluster_pod', short: '集束弹', name: '集束子母弹 ×2', desc: '爆裂分裂 · 范围覆盖', cooldown: 8.2, count: 2, damage: 80, speed: 500, turn: 2.8, hp: 36, life: 10.6, blast: 82, heat: 12, cluster: true }
+    hj_twin: { id: 'hj_twin', short: '高超导弹', name: '高超反舰导弹 ×2', desc: '机动强 · 远程均衡', cooldown: 5.5, count: 2, damage: 82, speed: 620, turn: 3.4, hp: 26, life: 14.5, blast: 58, heat: 8 },
+    swarm4: { id: 'swarm4', short: '蜂群微导', name: '蜂群微导 ×4', desc: '数量多 · 难全拦截', cooldown: 6.2, count: 4, damage: 44, speed: 560, turn: 3.9, hp: 15, life: 13.8, blast: 38, heat: 10 },
+    torpedo: { id: 'torpedo', short: '重型鱼雷', name: '重型反站鱼雷 ×1', desc: '高爆毁伤 · 冲击大', cooldown: 7.8, count: 1, damage: 180, speed: 440, turn: 2.0, hp: 52, life: 17.5, blast: 92, heat: 11 },
+    darts2: { id: 'darts2', short: '动能飞镖', name: '动能制导飞镖 ×2', desc: '超高速 · 难被规避', cooldown: 4.8, count: 2, damage: 66, speed: 880, turn: 2.8, hp: 20, life: 11.5, blast: 32, heat: 6 },
+    cruise_salvo: { id: 'cruise_salvo', short: '巡航导弹', name: '远程巡航导弹 ×3', desc: '超远射程 · 齐射爆发', cooldown: 7.2, count: 3, damage: 94, speed: 560, turn: 3.2, hp: 32, life: 17.0, blast: 66, heat: 11 },
+    cluster_pod: { id: 'cluster_pod', short: '集束弹', name: '集束子母弹 ×2', desc: '爆裂分裂 · 范围覆盖', cooldown: 8.2, count: 2, damage: 80, speed: 500, turn: 2.8, hp: 36, life: 15.8, blast: 82, heat: 12, cluster: true }
   };
 
   const SECONDARY_OPTIONS = { ...SECONDARY_WEAPONS, ...MISSILES };
@@ -1592,6 +1700,40 @@
       playExplosion(big = false) {
         tone('sine', big ? 92 : 120, 22, big ? 0.85 : 0.35, big ? 0.32 : 0.18);
         noise(big ? 0.78 : 0.32, big ? 0.24 : 0.12, 'lowpass', big ? 680 : 880, 90);
+      },
+      playRedAlert() {
+        if (muted || !ctx) return;
+        const now = ctx.currentTime;
+        for (let i = 0; i < 2; i++) {
+          const t0 = now + i * 0.42;
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(520, t0);
+          osc.frequency.linearRampToValueAtTime(790, t0 + 0.18);
+          osc.frequency.linearRampToValueAtTime(480, t0 + 0.36);
+          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(1400, t0);
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.linearRampToValueAtTime(0.11, t0 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.38);
+          osc.connect(flt).connect(g).connect(ctx.destination);
+          osc.start(t0); osc.stop(t0 + 0.40);
+        }
+      },
+      playCountdownTick(urgent = false) {
+        tone('triangle', urgent ? 880 : 620, urgent ? 660 : 520, 0.09, urgent ? 0.09 : 0.055);
+      },
+      playBattleStart() {
+        tone('sawtooth', 260, 520, 0.28, 0.12, 1200);
+        tone('triangle', 520, 780, 0.36, 0.11);
+      },
+      speak(text) {
+        if (muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-CN'; u.rate = 1.04; u.pitch = 0.92; u.volume = 0.85;
+          window.speechSynthesis.speak(u);
+        } catch (err) { /* ignore speech synthesis errors */ }
       }
     };
   })();
@@ -4906,7 +5048,12 @@
     mode: '2v2', orbit: 'leo', enemyFaction: 'auto', enemyTier: 'auto', classFilter: 'all'
   };
 
-  const ARENA_RADIUS = 3200;
+  const ARENA_RADIUS = 4800;
+  const PREP_DURATION = 7.0;
+  let prepTimer = 0;
+  let redAlertBannerTimer = 0;
+  let lastPrepSec = 0;
+  const prepCam = { yaw: Math.PI * 0.86, pitch: 0.42, dist: 640, panX: 0, panZ: 0, dragging: false, lastX: 0, lastY: 0 };
   let state = 'hangar'; // hangar | playing | paused | ended
   let camMode = 'chase'; // 'chase' | 'tactical'
   let time = 0, matchTime = 0, hitstop = 0, shake = 0, hitFlash = 0;
@@ -5050,17 +5197,17 @@
     const rotate = (x, z) => [x * cos - z * sin, x * sin + z * cos];
     // Depth, lateral spread, optional rally point, release time, and preferred range bonus.
     const slots = [
-      [1510,    0, null,  0,   0],
-      [1340, -550, null,  0,   0],
-      [1440,  570, null,  0,  55],
-      [1730,-1480, [650,-1820], 23, 95],
-      [1820, 1500, [680, 1810], 24, 95],
-      [2210, -590, [2070,-760],  6, 220],
-      [2260,  660, [2080, 800],  8, 220]
+      [2480,     0, null,  0,   0],
+      [2220,  -820, null,  0,   0],
+      [2360,   860, null,  0,  90],
+      [2860, -2150, [1050,-2680], 28, 160],
+      [2980,  2180, [1120, 2660], 29, 160],
+      [3560,  -880, [3320,-1080],  8, 340],
+      [3640,   960, [3360, 1140], 10, 340]
     ];
     const varied = slots.map(([depth, lateral, rally, releaseAt, rangeBonus]) => ({
-      depth: depth + (random() - 0.5) * 160,
-      lateral: lateral + (random() - 0.5) * 130,
+      depth: depth + (random() - 0.5) * 200,
+      lateral: lateral + (random() - 0.5) * 180,
       rally, releaseAt, rangeBonus
     }));
     return [0, 1].map(team => varied.map(slot => {
@@ -5074,7 +5221,7 @@
 
   function openingApproach(ship, targetDistance, elapsed) {
     const route = ship.opening;
-    if (!route?.rally || elapsed >= route.releaseAt || targetDistance < 1150) return null;
+    if (!route?.rally || elapsed >= route.releaseAt || targetDistance < 1950) return null;
     const dx = route.rally[0] - ship.x, dz = route.rally[1] - ship.z;
     const distance = Math.hypot(dx, dz);
     if (distance < 95 && route.rangeBonus < 200) return null;
@@ -5096,12 +5243,12 @@
     const rivalNations = nations.filter(i => i !== pNation);
 
     if (config.mode === 'ffa') {
-      // Wide orbital separation (~1700–2400m between combatants!)
+      // Ultra-wide orbital separation (~3220–4560m between combatants!)
       const spawns = [
-        { x: -1280, z: 0, ang: 0 },
-        { x:  1280, z: 0, ang: Math.PI },
-        { x: 0, z: -1280, ang: Math.PI * 0.5 },
-        { x: 0, z:  1280, ang: -Math.PI * 0.5 }
+        { x: -2280, z: 0, ang: 0 },
+        { x:  2280, z: 0, ang: Math.PI },
+        { x: 0, z: -2280, ang: Math.PI * 0.5 },
+        { x: 0, z:  2280, ang: -Math.PI * 0.5 }
       ];
       nations.forEach((nat, idx) => {
         const sp = spawns[idx], isP = nat === pNation;
@@ -5127,12 +5274,12 @@
         const enemy = FACTIONS[pickOpponent(pFact, enemyNations, config.enemyTier)];
         teams = [Array(count).fill(pFact), Array(count).fill(enemy)];
       }
-      const spacing = teams.some(team => team.some(f => f.isTitan)) ? 380 : 310;
+      const spacing = teams.some(team => team.some(f => f.isTitan)) ? 440 : 350;
       for (const [team, lineup] of teams.entries()) {
         for (const [i, f] of lineup.entries()) {
           const isPlayer = team === 0 && i === 0;
           const z = (i - (count - 1) / 2) * spacing;
-          const position = deployments?.[team][i] || { x: team === 0 ? -1280 : 1280, z, angle: team === 0 ? 0 : Math.PI };
+          const position = deployments?.[team][i] || { x: team === 0 ? -2380 : 2380, z, angle: team === 0 ? 0 : Math.PI };
           ships.push(createShip({
             ...position, faction: f.id, team, isPlayer,
             primary: isPlayer ? config.primary : f.defaultPrimary,
@@ -5144,18 +5291,35 @@
       }
     }
 
-    // Snap camera directly behind player at match start (zero dizzying whip-pan!)
+    // Initialize 7-second Red Alert battle preparation phase with free fleet-inspection camera
+    prepTimer = PREP_DURATION;
+    redAlertBannerTimer = 0;
+    lastPrepSec = Math.ceil(PREP_DURATION);
+    mouse.down = false; mouse.rdown = false;
     const p = ships.find(s => s.isPlayer);
     if (p) {
       const back = p.isTitan ? 430 : 265, up = p.isTitan ? 245 : 145;
       const ahead = p.isTitan ? 210 : 175;
       smoothCam.angle = p.angle;
-      smoothCam.eye = [p.x - Math.cos(p.angle) * back, up, p.z - Math.sin(p.angle) * back];
-      smoothCam.target = [p.x + Math.cos(p.angle) * ahead, -10, p.z + Math.sin(p.angle) * ahead];
+      prepCam.panX = p.x;
+      prepCam.panZ = p.z;
+      prepCam.yaw = p.angle + Math.PI - 0.34;
+      prepCam.pitch = 0.34;
+      prepCam.dist = config.mode === '7v7' ? 1120 : (p.isTitan ? 720 : 520);
+      prepCam.dragging = false;
+      smoothCam.eye = [
+        prepCam.panX + Math.cos(prepCam.yaw) * Math.cos(prepCam.pitch) * prepCam.dist,
+        Math.sin(prepCam.pitch) * prepCam.dist + 30,
+        prepCam.panZ + Math.sin(prepCam.yaw) * Math.cos(prepCam.pitch) * prepCam.dist
+      ];
+      smoothCam.target = [p.x + Math.cos(p.angle) * ahead * 0.5, 0, p.z + Math.sin(p.angle) * ahead * 0.5];
     }
-
+    Sound.playRedAlert();
+    Sound.speak('红色警戒，战斗准备！请观察舰队排布。');
     state = 'playing';
-    glCanvas.classList.add('combat');
+    updateRedAlertUI();
+    updateHudLive();
+    glCanvas.classList.remove('combat');
     document.getElementById('hangar-overlay').classList.add('hidden');
     document.getElementById('hud-overlay').classList.remove('hidden');
     document.getElementById('pause-modal').classList.add('hidden');
@@ -5170,6 +5334,10 @@
     document.getElementById('hud-overlay').classList.add('hidden');
     document.getElementById('pause-modal').classList.add('hidden');
     document.getElementById('result-modal').classList.add('hidden');
+    prepTimer = 0; redAlertBannerTimer = 0; prepCam.dragging = false;
+    document.getElementById('red-alert-banner').classList.add('hidden');
+    document.getElementById('red-alert-vignette').classList.remove('active');
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (err) {}
   }
 
   function togglePause() {
@@ -5326,7 +5494,7 @@
         if (pos.length) t = Math.min(...pos);
       }
     }
-    t = clamp(t, 0, 2.2);
+    t = clamp(t, 0, 3.6);
     return { x: tx + tvx * t, z: tz + tvz * t, t };
   }
 
@@ -5450,7 +5618,7 @@
         x: sx, px: sx, y: my, z: sz, pz: sz,
         vx: Math.cos(ang)*w.speed, vz: Math.sin(ang)*w.speed,
         damage: shots === 2 ? w.damage*0.55 : w.damage, armorPen: w.armorPen,
-        knock: ship.primary === 'heavy_cannon' ? 140 : ship.primary === 'gauss_twin' ? 75 : 35, life: 2.5,
+        knock: ship.primary === 'heavy_cannon' ? 140 : ship.primary === 'gauss_twin' ? 75 : 35, life: 3.8,
         radius: pRad, color: pCol
       });
     }
@@ -5470,7 +5638,7 @@
     const mounts = secondaryMounts(ship.faction);
     const target = manual ? null : findBestMissileTarget(ship);
     const distance = target ? Math.hypot(target.x - ship.x, target.z - ship.z) : 0;
-    if (!manual && (!target || distance > 1760)) return;
+    if (!manual && (!target || distance > 2650)) return;
 
     for (const [index, group] of ship.secondaryGroups.entries()) {
       if (group.cooldown > 0) continue;
@@ -5526,7 +5694,7 @@
           x: mx, px: mx, y: my, z: mz, pz: mz,
           vx: Math.cos(a) * sw.speed, vz: Math.sin(a) * sw.speed,
           damage, armorPen: sw.armorPen, emp: sw.emp || 0,
-          knock: 10, life: 1.4, radius: sw.id === 'sec_flak' ? 7.5 : 4.5, color: col
+          knock: 10, life: 2.6, radius: sw.id === 'sec_flak' ? 7.5 : 4.5, color: col
         });
       }
     }
@@ -5580,7 +5748,7 @@
           ownerId: ship.id, team: ship.team, type: 'ap_salvo',
           x: sx, px: sx, y: 8.5, z: sz, pz: sz,
           vx: Math.cos(a)*2450, vz: Math.sin(a)*2450,
-          damage: ship.isTitan ? 82 : 66, armorPen: 0.65, knock: 55, life: 2.2, radius: ship.isTitan ? 8.0 : 6.5, color: [1.8, 1.25, 0.4]
+          damage: ship.isTitan ? 82 : 66, armorPen: 0.65, knock: 55, life: 3.4, radius: ship.isTitan ? 8.0 : 6.5, color: [1.8, 1.25, 0.4]
         });
       }
       if (ship.isPlayer) shake = Math.max(shake, ship.isTitan ? 8.5 : 6);
@@ -5601,7 +5769,7 @@
       if (ship.isPlayer) shake = Math.max(shake, ship.isTitan ? 9 : 7);
     } else {
       const beamCount = ship.isTitan ? 2 : 1;
-      const len = ship.isTitan ? 840 : 680;
+      const len = ship.isTitan ? 1380 : 1120;
       const dxL = Math.cos(ship.aimAngle), dzL = Math.sin(ship.aimAngle);
       for (let b = 0; b < beamCount; b++) {
         const off = beamCount === 2 ? (b === 0 ? -12 : 12) : 0;
@@ -5728,10 +5896,83 @@
     return { active, cooldown: active > 0 ? 0 : cooldown };
   }
 
-  function updateSim(dt) {
+  function updateRedAlertUI() {
+    const banner = document.getElementById('red-alert-banner');
+    const vig = document.getElementById('red-alert-vignette');
+    if (!banner || !vig) return;
+    if (state !== 'playing' && state !== 'paused') {
+      banner.classList.add('hidden'); vig.classList.remove('active'); return;
+    }
+    if (prepTimer > 0) {
+      const sec = Math.max(1, Math.ceil(prepTimer));
+      banner.classList.remove('hidden', 'engaged');
+      vig.classList.add('active');
+      document.getElementById('ra-kicker-txt').textContent = 'RED ALERT · 战斗准备';
+      document.getElementById('ra-title-txt').textContent = '红色警戒 · 距进入战斗';
+      document.getElementById('ra-count-txt').textContent = String(sec);
+      document.getElementById('ra-bar-fill').style.width = `${clamp(prepTimer / PREP_DURATION, 0, 1) * 100}%`;
+      document.getElementById('ra-hint-txt').textContent = '拖拽环绕观察 · 滚轮缩放 · WASD 巡览双方舰队 · R 回舰';
+    } else if (redAlertBannerTimer > 0) {
+      banner.classList.remove('hidden');
+      banner.classList.add('engaged');
+      vig.classList.remove('active');
+      document.getElementById('ra-kicker-txt').textContent = 'BATTLE STATIONS · 交战许可';
+      document.getElementById('ra-title-txt').textContent = '进入战斗状态！';
+      document.getElementById('ra-count-txt').textContent = 'GO';
+      document.getElementById('ra-bar-fill').style.width = '100%';
+      document.getElementById('ra-hint-txt').textContent = '主炮与副武器已解锁 · 全舰进入作战轨道';
+    } else {
+      banner.classList.add('hidden');
+      banner.classList.remove('engaged');
+      vig.classList.remove('active');
+    }
+  }
+
+  function updateSim(dt, rawDt = dt) {
     time += dt;
     if (state !== 'playing') return;
     hitFlash = Math.max(0, hitFlash - dt * 5.2);
+    if (prepTimer > 0) {
+      prepTimer = Math.max(0, prepTimer - rawDt);
+      // Allow free camera horizontal pan with WASD / Arrow keys during 7s prep
+      const pFwd = (keys.has('KeyW')||keys.has('ArrowUp')?1:0) - (keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+      const pStr = (keys.has('KeyD')||keys.has('ArrowRight')?1:0) - (keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+      if (pFwd || pStr) {
+        const lookX = -Math.cos(prepCam.yaw), lookZ = -Math.sin(prepCam.yaw);
+        const rightX = -lookZ, rightZ = lookX;
+        const panSpeed = clamp(prepCam.dist * 1.45, 520, 2600);
+        prepCam.panX += (lookX * pFwd + rightX * pStr) * panSpeed * dt;
+        prepCam.panZ += (lookZ * pFwd + rightZ * pStr) * panSpeed * dt;
+        const pd = Math.hypot(prepCam.panX, prepCam.panZ);
+        if (pd > ARENA_RADIUS) { prepCam.panX = prepCam.panX / pd * ARENA_RADIUS; prepCam.panZ = prepCam.panZ / pd * ARENA_RADIUS; }
+      }
+      for (const s of ships) {
+        if (!s.alive) continue;
+        s.y3d = Math.sin(time * 1.1 + s.id) * 2.2;
+        s.thrusting = 0.28;
+        s.aimAngle = s.angle + Math.sin(time * 0.45 + s.id) * 0.08;
+      }
+      const curSec = Math.ceil(prepTimer);
+      if (curSec > 0 && curSec < lastPrepSec) {
+        lastPrepSec = curSec;
+        Sound.playCountdownTick(curSec <= 3);
+      }
+      if (prepTimer <= 0) {
+        redAlertBannerTimer = 2.0;
+        mouse.down = false; mouse.rdown = false; prepCam.dragging = false;
+        glCanvas.classList.remove('dragging');
+        glCanvas.classList.add('combat');
+        Sound.playBattleStart();
+        Sound.speak('进入战斗状态！');
+      }
+      updateRedAlertUI();
+      updateHudLive();
+      return;
+    }
+    if (redAlertBannerTimer > 0) {
+      redAlertBannerTimer = Math.max(0, redAlertBannerTimer - rawDt);
+      updateRedAlertUI();
+    }
     if (hitstop > 0) { hitstop -= dt; return; }
     matchTime += dt;
 
@@ -5819,9 +6060,9 @@
           s.angVel = lerp(s.angVel || 0, wantAngVel, Math.min(1, dt * 3.5));
           s.angle += s.angVel * dt;
 
-          // Maintain dignified orbital gunnery standoff range (never point-blank face-hugging!)
-          const baseRange = isBeam ? 720 : s.primary === 'heavy_cannon' ? 860 : s.isTitan ? 840 : 780;
-          const pref = Math.min(isBeam ? w.range - 100 : 1140, baseRange + (s.opening?.rangeBonus || 0));
+          // Maintain dignified long-range orbital gunnery standoff (never point-blank face-hugging!)
+          const baseRange = isBeam ? 1450 : s.primary === 'heavy_cannon' ? 1580 : s.isTitan ? 1620 : 1420;
+          const pref = Math.min(isBeam ? w.range - 160 : 2050, baseRange + (s.opening?.rangeBonus || 0));
           const rDir = bd - pref > 95 ? 1 : bd - pref < -120 ? -1 : 0;
           const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
           const forward = approach ? approach.throttle * Math.max(0, Math.cos(angleDiff(s.angle, steeringAngle))) : rDir * 0.85;
@@ -5832,10 +6073,10 @@
           targetRoll = approach ? 0 : s.aiStrafeDir * 0.11;
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
-          if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
-          if (bd < 1760 && Math.abs(diff) < 0.65 && s.heat < s.heatCap * 0.85) fireSecondary(s);
+          if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 1850) : 2350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
+          if (bd < 2650 && Math.abs(diff) < 0.65 && s.heat < s.heatCap * 0.85) fireSecondary(s);
           if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 250)) popFlareAndVent(s);
-          if (s.specialCd <= 0 && bd < 980 && Math.abs(diff) < 0.28) triggerSpecial(s);
+          if (s.specialCd <= 0 && bd < 1580 && Math.abs(diff) < 0.28) triggerSpecial(s);
         }
       }
 
@@ -5958,11 +6199,11 @@
       dr.z = lerp(dr.z, o.z + Math.sin(dr.orbitAng)*dr.orbitRad, Math.min(1, dt*6));
       dr.fireCd -= dt;
       if (dr.fireCd <= 0) {
-        const tgt = ships.find(s => s.alive && s.team !== dr.team && Math.hypot(s.x-dr.x, s.z-dr.z) < 480);
+        const tgt = ships.find(s => s.alive && s.team !== dr.team && Math.hypot(s.x-dr.x, s.z-dr.z) < 820);
         if (tgt) {
           dr.fireCd = 0.36;
           const a = Math.atan2(tgt.z-dr.z, tgt.x-dr.x);
-          projectiles.push({ ownerId: dr.ownerId, team: dr.team, type: 'drone', x: dr.x, px: dr.x, y: dr.y, z: dr.z, pz: dr.z, vx: Math.cos(a)*920, vz: Math.sin(a)*920, damage: 18, armorPen: 0.2, knock: 8, life: 0.9, radius: 2.5, color: [0.65, 1.15, 1.6] });
+          projectiles.push({ ownerId: dr.ownerId, team: dr.team, type: 'drone', x: dr.x, px: dr.x, y: dr.y, z: dr.z, pz: dr.z, vx: Math.cos(a)*980, vz: Math.sin(a)*980, damage: 18, armorPen: 0.2, knock: 8, life: 1.4, radius: 2.5, color: [0.65, 1.15, 1.6] });
         }
       }
     }
@@ -6170,7 +6411,20 @@
       fov = lerp(0.60, 0.78, clamp((hangarDist - 85) / 280, 0, 1));
     } else {
       const focus = (player && player.alive) ? player : ships.find(s => s.alive);
-      if (focus) {
+      if (prepTimer > 0 && state !== 'hangar') {
+        const wantEye = [
+          prepCam.panX + Math.cos(prepCam.yaw) * Math.cos(prepCam.pitch) * prepCam.dist,
+          Math.sin(prepCam.pitch) * prepCam.dist + 26,
+          prepCam.panZ + Math.sin(prepCam.yaw) * Math.cos(prepCam.pitch) * prepCam.dist
+        ];
+        const wantTarget = [prepCam.panX, 0, prepCam.panZ];
+        const pk = 1 - Math.exp(-8.5 * dt);
+        for (let k = 0; k < 3; k++) {
+          smoothCam.eye[k] = lerp(smoothCam.eye[k], wantEye[k], pk);
+          smoothCam.target[k] = lerp(smoothCam.target[k], wantTarget[k], pk);
+        }
+        fov = lerp(0.68, 0.82, clamp((prepCam.dist - 300) / 2400, 0, 1));
+      } else if (focus) {
         let wantEye, wantTarget;
         if (camMode === 'chase') {
           // Heavily damped camera angle prevents horizon whip & motion sickness!
@@ -6199,7 +6453,7 @@
     }
 
     curCamPos = eye;
-    m4.perspective(projMat, fov, aspect, 4.0, 9200.0);
+    m4.perspective(projMat, fov, aspect, 4.0, 16000.0);
     m4.lookAt(viewMat, eye, target, [0, 1, 0]);
     m4.mul(vpMat, projMat, viewMat);
 
@@ -6545,9 +6799,12 @@
         const sx = proj ? proj[0] : viewW*0.5 + (s.x - player.x);
         const sy = proj ? proj[1] : viewH*0.5 + (s.z - player.z);
         const ang = Math.atan2(sy - viewH*0.5, sx - viewW*0.5);
-        const pad = 42, maxX = viewW*0.5 - pad, maxY = viewH*0.5 - pad;
+        const pad = 42, topPad = prepTimer > 0 ? 178 : 66, botPad = 42;
+        const maxX = viewW*0.5 - pad;
+        const maxYUp = viewH*0.5 - topPad, maxYDn = viewH*0.5 - botPad;
         const c = Math.cos(ang), sn = Math.sin(ang);
-        const sc = Math.min(Math.abs(c)>0.001 ? maxX/Math.abs(c) : Infinity, Math.abs(sn)>0.001 ? maxY/Math.abs(sn) : Infinity);
+        const yLim = sn < 0 ? maxYUp : maxYDn;
+        const sc = Math.min(Math.abs(c)>0.001 ? maxX/Math.abs(c) : Infinity, Math.abs(sn)>0.001 ? yLim/Math.abs(sn) : Infinity);
         const ix = viewW*0.5 + c*sc, iy = viewH*0.5 + sn*sc;
         const km = Math.round(Math.hypot(s.x-player.x, s.z-player.z)*0.12);
         hctx.save();
@@ -6558,7 +6815,9 @@
         hctx.save();
         hctx.font = '700 10px ui-monospace, Menlo, monospace';
         hctx.fillStyle = marker; hctx.textAlign = 'center';
-        hctx.fillText(`${f.code} ${km}km`, ix - c*38, iy - sn*22 + 3);
+        const lx = clamp(ix - c*38, 44, viewW - 44);
+        const ly = clamp(iy + (sn < 0 ? 18 : -16), prepTimer > 0 ? 194 : 80, viewH - 20);
+        hctx.fillText(`${f.code} ${km}km`, lx, ly);
         hctx.restore();
         continue;
       }
@@ -6583,7 +6842,7 @@
     }
 
     // Exact quadratic ballistic lead pip + dashed vector line + FCS lock indicator
-    if (player.alive && player.primary !== 'laser' && player.primary !== 'plasma_beam') {
+    if (prepTimer <= 0 && player.alive && player.primary !== 'laser' && player.primary !== 'plasma_beam') {
       const w = PRIMARY_WEAPONS[player.primary];
       let targetShip = fcsState.targetId ? ships.find(s => s.id === fcsState.targetId && s.alive) : null;
       let lead = null;
@@ -6642,7 +6901,7 @@
     }
 
     // Projected hull bow heading vs turret aim indicator (converges onto FCS range when locked!)
-    if (player.alive) {
+    if (prepTimer <= 0 && player.alive) {
       const bow = worldToScreen(player.x + Math.cos(player.angle)*140, 4, player.z + Math.sin(player.angle)*140);
       if (bow) {
         hctx.save();
@@ -6665,7 +6924,7 @@
     }
 
     // Crosshair + heat radial arc + crisp hit-marker X flash
-    if (player.alive) {
+    if (prepTimer <= 0 && player.alive) {
       const heat = clamp(player.heat / player.heatCap, 0, 1);
       hctx.save();
       hctx.translate(mouse.x, mouse.y);
@@ -6765,14 +7024,15 @@
     boostBar.style.width = `${clamp(boostProgress, 0, 1) * 100}%`;
     boostBar.style.background = boost.active > 0 ? '#ffac57' : FRIENDLY_MARKER;
 
-    const weaponLocked = p.venting || p.overheated;
+    const prepping = prepTimer > 0;
+    const weaponLocked = prepping || p.venting || p.overheated;
     document.getElementById('ab-primary-name').textContent = SHORT_LABELS[p.primary] || PRIMARY_WEAPONS[p.primary].name;
-    document.getElementById('ab-primary-val').textContent = weaponLocked ? '热控锁定' : p.fireCd > 0 ? `${p.fireCd.toFixed(1)}s` : '就绪';
+    document.getElementById('ab-primary-val').textContent = prepping ? '战备锁定' : weaponLocked ? '热控锁定' : p.fireCd > 0 ? `${p.fireCd.toFixed(1)}s` : '就绪';
     document.getElementById('ab-primary').classList.toggle('ready', !weaponLocked && p.fireCd <= 0);
     const readyGroups = p.secondaryGroups.filter(group => group.cooldown <= 0).length;
     const nextGroup = Math.min(...p.secondaryGroups.map(group => group.cooldown));
     document.getElementById('ab-secondary-name').textContent = `副武器 · ${p.secondaryGroups.length} 组`;
-    document.getElementById('ab-secondary-val').textContent = weaponLocked ? '热控锁定'
+    document.getElementById('ab-secondary-val').textContent = prepping ? '战备锁定' : weaponLocked ? '热控锁定'
       : readyGroups ? `${readyGroups} 组已装填` : `${nextGroup.toFixed(1)}s`;
     document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && readyGroups > 0);
     document.getElementById('ab-defense-val').textContent = p.ciwsCd > 0 ? '拦截中' : '待命';
@@ -7150,8 +7410,13 @@
       hangarCamGoal.yaw = null; hangarCamGoal.pitch = null; hangarCamGoal.dist = null;
       glCanvas.classList.add('dragging');
     } else if (state === 'playing') {
-      if (e.button === 0) mouse.down = true;
-      if (e.button === 2) mouse.rdown = true;
+      if (prepTimer > 0) {
+        prepCam.dragging = true; prepCam.lastX = e.clientX; prepCam.lastY = e.clientY;
+        glCanvas.classList.add('dragging');
+      } else {
+        if (e.button === 0) mouse.down = true;
+        if (e.button === 2) mouse.rdown = true;
+      }
     }
   });
   window.addEventListener('mousemove', e => {
@@ -7161,10 +7426,14 @@
       hangarYaw -= (e.clientX - lastDragX) * 0.008;
       hangarPitch = clamp(hangarPitch + (e.clientY - lastDragY) * 0.006, -0.35, 1.35);
       lastDragX = e.clientX; lastDragY = e.clientY;
+    } else if (prepCam.dragging && state === 'playing' && prepTimer > 0) {
+      prepCam.yaw -= (e.clientX - prepCam.lastX) * 0.007;
+      prepCam.pitch = clamp(prepCam.pitch + (e.clientY - prepCam.lastY) * 0.0055, 0.08, 1.44);
+      prepCam.lastX = e.clientX; prepCam.lastY = e.clientY;
     }
   });
   window.addEventListener('mouseup', e => {
-    hangarDrag = false; glCanvas.classList.remove('dragging');
+    hangarDrag = false; prepCam.dragging = false; glCanvas.classList.remove('dragging');
     if (e.button === 0) mouse.down = false;
     if (e.button === 2) mouse.rdown = false;
   });
@@ -7173,6 +7442,9 @@
       e.preventDefault();
       hangarCamGoal.dist = null; hangarCamGoal.yaw = null; hangarCamGoal.pitch = null;
       hangarDist = clamp(hangarDist + e.deltaY * 0.16, 48, 580);
+    } else if (state === 'playing' && prepTimer > 0) {
+      e.preventDefault();
+      prepCam.dist = clamp(prepCam.dist + e.deltaY * 0.95, 150, 3800);
     }
   }, { passive: false });
   glCanvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -7182,10 +7454,14 @@
     keys.add(e.code);
     if (state === 'playing') {
       const p = ships.find(s => s.isPlayer && s.alive);
-      if (e.code === 'KeyQ' && p) triggerSpecial(p);
-      if (!e.repeat && p && (e.code === 'ShiftLeft' || e.code === 'ShiftRight')) activateAfterburner(p, matchTime);
-      if (e.code === 'KeyZ' && p) p.driftMode = !p.driftMode;
-      if (e.code === 'KeyV') toggleCamMode();
+      if (prepTimer > 0) {
+        if (e.code === 'KeyR' && p) { prepCam.panX = p.x; prepCam.panZ = p.z; }
+      } else {
+        if (e.code === 'KeyQ' && p) triggerSpecial(p);
+        if (!e.repeat && p && (e.code === 'ShiftLeft' || e.code === 'ShiftRight')) activateAfterburner(p, matchTime);
+        if (e.code === 'KeyZ' && p) p.driftMode = !p.driftMode;
+        if (e.code === 'KeyV') toggleCamMode();
+      }
     }
     if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'playing' || state === 'paused')) togglePause();
   });
@@ -7196,9 +7472,10 @@
    * ================================================================ */
   let lastTs = performance.now();
   function frame(ts) {
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    const rawDt = Math.min(0.5, Math.max(0.001, (ts - lastTs) / 1000));
+    const dt = Math.min(0.05, rawDt);
     lastTs = ts;
-    updateSim(dt);
+    updateSim(dt, rawDt);
     renderScene3D(dt);
     renderHUD2D();
     requestAnimationFrame(frame);
