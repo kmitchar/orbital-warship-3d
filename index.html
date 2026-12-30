@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.36</title>
+<title>轨道防线 3D · 舰体版 R6.37</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -627,7 +627,9 @@
     display: flex;
     align-items: stretch;
     gap: 6px;
-    justify-content: center;
+    justify-content: flex-start;
+    justify-content: safe center;
+    min-width: 0;
     flex: 1;
     max-width: 1120px;
     overflow-x: auto;
@@ -774,6 +776,12 @@
     white-space: nowrap;
   }
 
+  .ship-filter-wrap { position: relative; flex-shrink: 0; }
+  .ship-filter-panel { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 12;
+    min-width: 180px; padding: 10px; border: 1px solid #617b94; border-radius: 4px; background: #142235; color: #e9f2ff; }
+  .ship-filter-panel label { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .ship-filter-panel select { background: #0d1928; color: #e9f2ff; border: 1px solid #526b85; padding: 4px; }
+  .ship-filter-empty { align-self: center; margin: auto; color: #d4e1ef; font-size: 12px; }
   .wot-filter-btn {
     appearance: none;
     width: 44px;
@@ -1166,7 +1174,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.36]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.37]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1304,9 +1312,16 @@
             <button class="wot-cls-btn" data-cls="titan" type="button">战列舰</button>
       </div>
       <div class="faction-grid" id="faction-grid"></div>
-      <button class="wot-filter-btn active" id="carousel-filter-btn" type="button" title="显示/隐藏作战想定">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
-      </button>
+      <div class="ship-filter-wrap" id="ship-filter-wrap">
+        <button class="wot-filter-btn" id="carousel-filter-btn" type="button" title="筛选战舰" aria-label="筛选战舰" aria-expanded="false" aria-controls="ship-filter-panel">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+        </button>
+        <div class="ship-filter-panel" id="ship-filter-panel" hidden>
+          <label>舰种<select id="ship-filter-class"><option value="all">全部</option><option value="std">驱逐舰</option><option value="cruiser">巡洋舰</option><option value="titan">战列舰</option></select></label>
+          <label>国家<select id="ship-filter-nation"><option value="all">全部</option><option value="cn">中国</option><option value="us">美国</option><option value="ru">俄罗斯</option><option value="eu">欧洲</option><option value="jp">日本</option></select></label>
+          <button class="seg-btn" id="ship-filter-reset" type="button">清除筛选</button>
+        </div>
+      </div>
     </div>
   </footer>
 </div>
@@ -5169,7 +5184,7 @@
   const config = {
     faction: 'cn', primary: 'railgun', secondaryGroupTypes: {},
     util: 'radiator', util2: 'reactor',
-    mode: '2v2', orbit: 'leo', enemyFaction: 'auto', enemyTier: 'auto', classFilter: 'all'
+    mode: '2v2', orbit: 'leo', enemyFaction: 'auto', enemyTier: 'auto', classFilter: 'all', nationFilter: 'all'
   };
 
   const ARENA_RADIUS = 4800;
@@ -7430,8 +7445,10 @@
   function renderHangarUI() {
     const fGrid = document.getElementById('faction-grid');
     const visibleFactions = Object.values(FACTIONS).filter(f =>
-      config.classFilter === 'all' || config.classFilter === shipClass(f)
+      (config.classFilter === 'all' || config.classFilter === shipClass(f)) &&
+      (config.nationFilter === 'all' || config.nationFilter === f.nation)
     );
+    const scrollLeft = fGrid.scrollLeft;
     fGrid.innerHTML = visibleFactions.map(f => `
       <button class="faction-btn ${f.isTitan ? 'is-titan' : ''} ${config.faction===f.id?'active':''}" data-faction="${f.id}" data-nation="${f.nation || f.id}" style="--f-color:${f.color}" type="button">
         ${FLAG_DECOS[f.nation || f.id] || ''}
@@ -7444,7 +7461,14 @@
           <span class="f-name">${f.shipTitle.split(' ')[0]}</span>
           <span class="f-code-mini" title="舰体编号 ${f.hullCode}">权重 ${formatBattleRating(f)}</span>
         </div>
-      </button>`).join('');
+      </button>`).join('') || '<span class="ship-filter-empty">没有符合条件的战舰</span>';
+    fGrid.scrollLeft = scrollLeft;
+    document.getElementById('ship-filter-class').value = config.classFilter;
+    document.getElementById('ship-filter-nation').value = config.nationFilter;
+    document.querySelectorAll('#class-tabs [data-cls]').forEach(button =>
+      button.classList.toggle('active', button.dataset.cls === config.classFilter));
+    document.getElementById('carousel-filter-btn').classList.toggle('active',
+      config.classFilter !== 'all' || config.nationFilter !== 'all');
     fGrid.querySelectorAll('.faction-btn').forEach(btn => btn.addEventListener('click', () => {
       Sound.unlock();
       const previousClass = shipClass(FACTIONS[config.faction]);
@@ -7527,8 +7551,7 @@
   document.querySelectorAll('#class-tabs .wot-cls-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#class-tabs .wot-cls-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
-    config.classFilter = b.dataset.cls;
-    renderHangarUI();
+    applyShipFilters(b.dataset.cls, config.nationFilter);
   }));
   document.querySelectorAll('#mode-row .seg-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#mode-row .seg-btn').forEach(x => x.classList.remove('active'));
@@ -7571,11 +7594,28 @@
     const el = document.getElementById('float-right');
     const col = el.classList.toggle('collapsed');
     document.getElementById('rail-scenario-btn').classList.toggle('active', !col);
-    document.getElementById('carousel-filter-btn').classList.toggle('active', !col);
   };
   document.getElementById('rail-stats-btn').addEventListener('click', toggleLeftStats);
   document.getElementById('rail-scenario-btn').addEventListener('click', toggleRightScenario);
-  document.getElementById('carousel-filter-btn').addEventListener('click', toggleRightScenario);
+  const filterButton = document.getElementById('carousel-filter-btn');
+  const filterPanel = document.getElementById('ship-filter-panel');
+  function setShipFilterOpen(open) {
+    filterPanel.hidden = !open;
+    filterButton.setAttribute('aria-expanded', String(open));
+  }
+  function applyShipFilters(shipType, nation) {
+    config.classFilter = shipType;
+    config.nationFilter = nation;
+    document.getElementById('faction-grid').scrollLeft = 0;
+    renderHangarUI();
+  }
+  filterButton.addEventListener('click', () => setShipFilterOpen(filterPanel.hidden));
+  document.getElementById('ship-filter-class').addEventListener('change', e => applyShipFilters(e.target.value, config.nationFilter));
+  document.getElementById('ship-filter-nation').addEventListener('change', e => applyShipFilters(config.classFilter, e.target.value));
+  document.getElementById('ship-filter-reset').addEventListener('click', () => applyShipFilters('all', 'all'));
+  document.addEventListener('pointerdown', e => {
+    if (!filterPanel.hidden && !document.getElementById('ship-filter-wrap').contains(e.target)) setShipFilterOpen(false);
+  });
   document.getElementById('rail-help-btn').addEventListener('click', () => {
     const hp = document.getElementById('help-popover');
     const hidden = hp.classList.toggle('hidden');
