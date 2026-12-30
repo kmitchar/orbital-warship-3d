@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.21</title>
+<title>轨道防线 3D · 舰体版 R6.22</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.21]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.22]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5998,6 +5998,74 @@
    * ================================================================ */
   const smoothCam = { eye: [-1515, 145, 0], target: [-1090, -10, 0], angle: 0 };
 
+  function drawOrbitalDryDock(eye, fov, aspect) {
+    const distance = Math.hypot(eye[0], eye[1], eye[2]);
+    const depth = 410;
+    const viewHeight = (distance + depth) * Math.tan(fov * 0.5);
+    const across = viewHeight * Math.min(aspect * 0.48, 0.94);
+    const rise = viewHeight * 0.46;
+    // Keep the background berth behind the preview when the showcase camera orbits.
+    const dock = m4.create();
+    const origin = [0, 1, 2].map(i =>
+      -viewMat[i * 4 + 2] * depth + viewMat[i * 4] * across + viewMat[i * 4 + 1] * rise
+    );
+    m4.fromTRS(dock, ...origin, 0, -hangarYaw + 0.40, -0.08, 1, 1, 1);
+
+    const beam = [0.25, 0.32, 0.41], armor = [0.34, 0.40, 0.48];
+    const dark = [0.13, 0.19, 0.25], brass = [0.62, 0.39, 0.14];
+    const cyan = [0.16, 0.72, 1.2], amber = [1.15, 0.39, 0.09];
+    const stations = [-168, -56, 56, 168];
+    const frame = [[-65, -48], [-83, -23], [-83, 39], [-55, 68], [55, 68], [83, 39], [83, -23], [65, -48]];
+    const point = (x, section) => [x, section[1], section[0]];
+
+    for (const [index, x] of stations.entries()) {
+      for (let corner = 0; corner < frame.length - 1; corner++) {
+        const from = frame[corner], to = frame[corner + 1];
+        drawStrut(dock, ...point(x, from), ...point(x, to), 4.0, beam);
+        if (index < stations.length - 1 && corner % 2 === 0) {
+          const next = stations[index + 1];
+          const [a, b] = index % 2 === 0 ? [from, to] : [to, from];
+          drawStrut(dock, ...point(x, a), ...point(next, b), 2.0, beam);
+        }
+      }
+      for (const [z, y] of [frame[1], frame[3], frame[4], frame[6]]) {
+        drawPBRPart(dock, meshBox, x, y, z, 0, 0, 0, 12, 9, 10, 5, armor, beam, 0.59, 0.59);
+      }
+      for (const side of [-1, 1]) {
+        drawPBRPart(dock, meshBox, x, -43, side * 65, 0, 0, 0, 10, 2.3, 3.4, 7,
+          dark, armor, 0.4, 0.5, 0, 0, index === 0 ? amber : cyan);
+      }
+    }
+
+    for (const side of [-1, 1]) {
+      const z = side * 66;
+      // Each lower rail carries an inset service spine and a line of berth markers.
+      drawPBRPart(dock, meshBox, 0, -48, z, 0, 0, 0, 390, 8, 13, 5, dark, armor, 0.62, 0.56);
+      drawStrut(dock, -186, 39, side * 83, 186, 39, side * 83, 4.4, beam);
+      drawStrut(dock, -174, 68, side * 55, 174, 68, side * 55, 4.2, beam);
+      for (const x of [-143, -92, -40, 12, 64, 116, 167]) {
+        drawPBRPart(dock, meshBox, x, -43, z, 0, 0, 0, 5, 1.5, 1.9,
+          7, dark, beam, 0.4, 0.52, 0, 0, cyan);
+      }
+    }
+
+    // Machinery and radiator banks break up the silhouette on the far side of the berth.
+    for (const x of [-112, 7, 112]) {
+      drawPBRPart(dock, meshOcta, x, 45, -92, 0, 0, 0, 44, 22, 21, 0, armor, beam, 0.48, 0.58);
+      drawPBRPart(dock, meshCyl, x - 24, 45, -92, 0, 0, 0, 4, 17, 17, 2, brass, armor, 0.68, 0.46);
+      drawStrut(dock, x, 45, -99, x, 35, -121, 2.8, beam);
+      drawPBRPart(dock, meshBox, x, 33, -130, 0.23, 0, 0, 35, 1.6, 29, 4, armor, dark, 0.38, 0.59);
+    }
+
+    // An open entry arch and striped collars frame the berth without closing it off.
+    for (const side of [-1, 1]) {
+      drawStrut(dock, -193, -48, side * 66, -181, -28, side * 83, 4, brass);
+      drawPBRPart(dock, meshOcta, -191, -48, side * 66, 0, 0, 0, 11, 9, 12, 5, armor, brass, 0.59, 0.46);
+      drawPBRPart(dock, meshCyl, -197, -48, side * 66, 0, 0, 0, 1.8, 5.2, 5.2, 7,
+        dark, brass, 0.52, 0.49, 0, 0, amber);
+    }
+  }
+
   function renderScene3D(dt = 0.016) {
     const o = ORBITS[config.orbit];
     curBounce = o.bounce;
@@ -6157,6 +6225,10 @@
         util: config.util, util2: config.util2,
         recoil: 0, venting: false
       };
+      if (hangarView === 'ship') {
+        gl.uniform1i(locPBR.uScarCount, 0);
+        drawOrbitalDryDock(eye, fov, aspect);
+      }
       renderStation3D(preview, 1.38, time);
     } else {
       for (const s of ships) if (s.alive) renderStation3D(s, 1, time);
