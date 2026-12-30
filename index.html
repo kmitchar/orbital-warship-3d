@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.11</title>
+<title>轨道防线 3D · 舰体版 R6.12</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.11]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.12]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3549,6 +3549,48 @@
     }
   }
 
+  // Fore and aft positions are independent of the selectable secondary batteries.
+  // Each entry describes the mirrored pair: longitudinal position, deck height, lateral offset, scale.
+  const CIWS_LAYOUT = {
+    cn: [[15, 4.8, 16, 0.61]],
+    us: [[15, 4.5, 13.5, 0.61]],
+    ru: [[16, 5.2, 16.5, 0.61]],
+    eu: [[15, 5.25, 10, 0.61]],
+    cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77]],
+    cn_changzheng: [[34, 8.55, 34, 0.77], [-40, 8.55, 34, 0.77]],
+    us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77]],
+    ru_titan: [[35, 5.8, 34, 0.77], [-42, 8, 22, 0.77]],
+    ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71]],
+    eu_titan: [[46, 5.9, 34, 0.77], [-45, 5.9, 34, 0.77]],
+  };
+  const CIWS_MOUNTS = Object.fromEntries(Object.entries(CIWS_LAYOUT).map(([faction, rows]) => [
+    faction, rows.flatMap(([x, y, z, size]) => [-z, z].map(lateral => [x, y, lateral, size]))
+  ]));
+
+  function ciwsTurretMatrix(out, mount, yaw, pitch) {
+    const [x, y, z, size] = mount;
+    m4.fromTRS(out, x, y + 0.6 * size, z, 0, -yaw, pitch, size, size, size);
+  }
+
+  function drawCloseInTurrets(P, ship, hull, stripe, gold) {
+    const local = m4.create(), turret = m4.create();
+    for (const [index, mount] of CIWS_MOUNTS[ship.faction].entries()) {
+      const [x, y, z, size] = mount;
+      const active = ship.ciwsMount === index;
+      const yaw = active ? ship.ciwsYaw : Math.atan2(Math.sign(z), Math.sign(x) * 0.65);
+      drawPBRPart(P, meshCyl, x, y - size * 0.25, z, 0, 0, Math.PI * 0.5,
+        size * 1.6, size * 4.6, size * 4.6, 1, [0.34, 0.38, 0.43], hull, 0.84, 0.32);
+      ciwsTurretMatrix(local, mount, yaw, active ? ship.ciwsPitch : 0);
+      m4.mul(turret, P, local);
+      drawPBRPart(turret, meshCupola, -0.25, 0.4, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.34, 0.33);
+      drawPBRPart(turret, meshSphere, -0.72, 2.0, 0, 0, 0, 0, 1.6, 1.25, 1.6, 1, [0.47, 0.53, 0.58], stripe, 0.73, 0.27);
+      for (const offset of [-0.55, 0.55]) {
+        drawPBRPart(turret, meshCyl, 3.6, 1.25, offset, 0, 0, 0, 4.8, 0.46, 0.46, 1,
+          [0.22, 0.25, 0.30], gold, 0.92, 0.22);
+      }
+    }
+  }
+
   const MIR_NOZZLES = { x: -101, length: 10, diameter: 6.4, lanes: [-6.4, 0, 6.4] };
 
   function renderStation3D(ship, scale = 1, timeNow = 0) {
@@ -3561,7 +3603,6 @@
     const hasArmor = hasUtil('armor');
     const hasRad = hasUtil('radiator');
     const hasCap = hasUtil('capacitor');
-    const hasCiws = hasUtil('ciws');
     const hasReactor = hasUtil('reactor');
     const hasFcs = hasUtil('fcs_array');
 
@@ -3576,6 +3617,7 @@
     const secYaw = ship.secAimAngle !== undefined ? angleDiff(ship.angle, ship.secAimAngle) : turretYaw;
     const radScale = (ship.venting || hasRad) ? 1.38 : 1.0;
     const solarTilt = Math.sin(timeNow * 0.16 + (ship.id || 0)) * 0.10 + 0.15;
+    drawCloseInTurrets(P, ship, hull, stripe, gold);
     const destroyerMounts = DESTROYER_SECONDARY_MOUNTS[f.id];
     if (destroyerMounts) {
       for (const mount of destroyerMounts) {
@@ -3939,17 +3981,6 @@
           }
         }
       }
-      if (hasCiws) {
-        const ciwsYaw = -turretYaw * 0.45 + Math.sin(timeNow * 1.4) * 0.55;
-        for (const sgn of [-1, 1]) {
-          const C = m4.create(), CL = m4.create();
-          m4.fromTRS(CL, 20, 3.4, sgn * 36, 0, ciwsYaw, 0, 0.84, 0.84, 0.84);
-          m4.mul(C, P, CL);
-          drawPBRPart(C, meshCyl, 0, -0.5, 0, 0, 0, Math.PI*0.5, 2.4, 4.4, 4.4, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
-          drawPBRPart(C, meshCupola, -0.2, 0.45, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.28, 0.34);
-          for (const bz of [-0.55, 0.55]) drawPBRPart(C, meshCyl, 3.6, 1.45, bz, 0, 0, 0, 4.8, 0.46, 0.46, 1, [0.22,0.25,0.30], gold, 0.92, 0.22);
-        }
-      }
       if (hasReactor) {
         drawPBRPart(P, meshCyl, 2, 11.8, 0, 0, 0, 0, 9.2, 16.0, 16.0, 2, gold, gold, 0.96, 0.22);
         for (let ri = 0; ri < 6; ri++) {
@@ -4193,17 +4224,6 @@
           }
         }
       }
-      if (hasCiws) {
-        const ciwsYaw = -turretYaw * 0.45 + Math.sin(timeNow * 1.4) * 0.55;
-        for (const sgn of [-1, 1]) {
-          const C = m4.create(), CL = m4.create();
-          m4.fromTRS(CL, -46, 6.8, sgn * 26, 0, ciwsYaw, 0, 0.86, 0.86, 0.86);
-          m4.mul(C, P, CL);
-          drawPBRPart(C, meshCyl, 0, -0.5, 0, 0, 0, Math.PI*0.5, 2.4, 4.4, 4.4, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
-          drawPBRPart(C, meshCupola, -0.2, 0.45, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.28, 0.34);
-          for (const bz of [-0.55, 0.55]) drawPBRPart(C, meshCyl, 3.6, 1.45, bz, 0, 0, 0, 4.8, 0.46, 0.46, 1, [0.22,0.25,0.30], gold, 0.92, 0.22);
-        }
-      }
       if (hasReactor) {
         drawPBRPart(P, meshCyl, -42, 7.2, 0, 0, 0, Math.PI*0.5, 3.2, 11.4, 11.4, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
         drawPBRPart(P, meshRing, -42, 9.0, 0, 0, 0, Math.PI*0.5, 1.6, 12.0, 12.0, 2, gold, gold, 0.95, 0.22);
@@ -4344,17 +4364,6 @@
             drawPBRPart(P, meshCyl, -4 + i*2.6, 10.2, sgn * 12.5, 0, 0, Math.PI*0.5, 2.8, 1.8, 1.8, 0, hull, stripe, 0.34, 0.32);
             drawPBRPart(P, meshRing, -4 + i*2.6, 11.4, sgn * 12.5, 0, 0, Math.PI*0.5, 0.40, 1.95, 1.95, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
           }
-        }
-      }
-      if (hasCiws) {
-        const ciwsYaw = -turretYaw * 0.45 + Math.sin(timeNow * 1.4) * 0.55;
-        for (const sgn of [-1, 1]) {
-          const C = m4.create(), CL = m4.create();
-          m4.fromTRS(CL, -48, 8.6, sgn * 22, 0, ciwsYaw, 0, 0.86, 0.86, 0.86);
-          m4.mul(C, P, CL);
-          drawPBRPart(C, meshCyl, 0, -0.5, 0, 0, 0, Math.PI*0.5, 2.4, 4.4, 4.4, 1, [0.34,0.38,0.34], hull, 0.88, 0.30);
-          drawPBRPart(C, meshCupola, -0.2, 0.45, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.28, 0.34);
-          for (const bz of [-0.55, 0.55]) drawPBRPart(C, meshCyl, 3.6, 1.45, bz, 0, 0, 0, 4.8, 0.46, 0.46, 1, [0.22,0.25,0.30], gold, 0.92, 0.22);
         }
       }
       if (hasReactor) {
@@ -4653,17 +4662,6 @@
           }
         }
       }
-      if (hasCiws) {
-        const ciwsYaw = -turretYaw * 0.45 + Math.sin(timeNow * 1.4) * 0.55;
-        for (const sgn of [-1, 1]) {
-          const C = m4.create(), CL = m4.create();
-          m4.fromTRS(CL, -38, 6.4, sgn * 34, 0, ciwsYaw, 0, 0.84, 0.84, 0.84);
-          m4.mul(C, P, CL);
-          drawPBRPart(C, meshCyl, 0, -0.5, 0, 0, 0, Math.PI*0.5, 2.4, 4.4, 4.4, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
-          drawPBRPart(C, meshCupola, -0.2, 0.45, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.28, 0.34);
-          for (const bz of [-0.55, 0.55]) drawPBRPart(C, meshCyl, 3.6, 1.45, bz, 0, 0, 0, 4.8, 0.46, 0.46, 1, [0.22,0.25,0.30], gold, 0.92, 0.22);
-        }
-      }
       if (hasReactor) {
         drawPBRPart(P, meshCyl, 2, 7.0, 0, 0, 0, Math.PI*0.5, 2.6, 10.6, 10.6, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
         drawPBRPart(P, meshRing, 2, 8.6, 0, 0, 0, Math.PI*0.5, 1.6, 11.2, 11.2, 2, gold, gold, 0.95, 0.22);
@@ -4713,25 +4711,6 @@
             drawPBRPart(CM, meshRing, cx, capY + 2.35, cz, 0, 0, Math.PI * 0.5, 0.38, 1.98, 1.98, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14, 0.62, 1.15]);
           }
           drawPBRPart(CM, meshBox, capX, capY + 2.55, cz, 0, 0, 0, 9.6, 0.36, 0.65, 2, gold, gold, 0.95, 0.22);
-        }
-      }
-      if (hasCiws) {
-        const ciwsYaw = -turretYaw * 0.45 + Math.sin(timeNow * 1.4) * 0.55;
-        const cx0 = nat === 'ru' ? -20 : nat === 'eu' ? -14 : -13;
-        const cy0 = nat === 'ru' ? 7.6 : nat === 'eu' ? 4.8 : 5.4;
-        const cz0 = nat === 'ru' ? 5.6 : nat === 'eu' ? 10.0 : 4.2;
-        for (const sgn of [-1, 1]) {
-          const C = m4.create(), CL = m4.create();
-          m4.fromTRS(CL, cx0, cy0, sgn * cz0, 0, ciwsYaw, 0, 0.62, 0.62, 0.62);
-          m4.mul(C, P, CL);
-          drawPBRPart(C, meshCyl, 0, -0.55, 0, 0, 0, Math.PI * 0.5, 2.2, 4.3, 4.3, 1, [0.34,0.38,0.44], hull, 0.88, 0.30);
-          drawPBRPart(C, meshCupola, -0.2, 0.45, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.28, 0.34, 0, 0, [0,0,0], 0.42, 0.42);
-          drawPBRPart(C, meshCyl, -0.35, 3.05, 0, 0, 0, Math.PI * 0.5, 2.2, 1.85, 1.85, 0, [0.88,0.90,0.93], stripe, 0.24, 0.30);
-          drawPBRPart(C, meshSphere, -0.35, 4.05, 0, 0, 0, 0, 0.92, 0.78, 0.92, 0, [0.88,0.90,0.93], stripe, 0.24, 0.30);
-          for (const bz of [-0.55, 0.55]) {
-            drawPBRPart(C, meshCyl, 3.6, 1.45, bz, 0, 0, 0, 4.8, 0.46, 0.46, 1, [0.22,0.25,0.30], gold, 0.92, 0.22);
-          }
-          drawPBRPart(C, meshBox, 4.7, 1.45, 0, 0, 0, 0, 0.48, 0.70, 1.7, 1, [0.58,0.62,0.68], gold, 0.90, 0.26);
         }
       }
       if (hasReactor) {
@@ -5465,16 +5444,36 @@
     ship.ciwsCd = 0.32 / ship.ciwsRate;
     missile.hp -= 13 * ship.ciwsRate;
 
-    const direction = Math.atan2(missile.z - ship.z, missile.x - ship.x);
-    const side = Math.sin(direction - ship.angle) < 0 ? -1 : 1;
-    const offset = ship.isTitan ? 15 : 8;
-    const x = ship.x - Math.sin(ship.angle) * offset * side;
-    const y = (ship.y3d || 0) + (ship.isTitan ? 9 : 7);
-    const z = ship.z + Math.cos(ship.angle) * offset * side;
+    const hullMatrix = m4.create();
+    m4.fromShip(hullMatrix, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
+    const dx = missile.x - ship.x, dy = missile.y - (ship.y3d || 0), dz = missile.z - ship.z;
+    const tx = dx * hullMatrix[0] + dy * hullMatrix[1] + dz * hullMatrix[2];
+    const ty = dx * hullMatrix[4] + dy * hullMatrix[5] + dz * hullMatrix[6];
+    const tz = dx * hullMatrix[8] + dy * hullMatrix[9] + dz * hullMatrix[10];
+    const mounts = CIWS_MOUNTS[ship.faction];
+    let best = Infinity;
+    for (const [index, [x, y, z]] of mounts.entries()) {
+      const score = Math.hypot(tx - x, ty - y, tz - z)
+        + (tz * z < 0 ? 40 : 0)
+        + (tx * x < 0 ? 12 : 0);
+      if (score < best) {
+        best = score;
+        ship.ciwsMount = index;
+      }
+    }
+    const mount = mounts[ship.ciwsMount];
+    const [mx, my, mz, size] = mount;
+    ship.ciwsYaw = Math.atan2(tz - mz, tx - mx);
+    ship.ciwsPitch = Math.atan2(ty - my - 1.85 * size, Math.hypot(tx - mx, tz - mz));
+    const local = m4.create(), turret = m4.create();
+    ciwsTurretMatrix(local, mount, ship.ciwsYaw, ship.ciwsPitch);
+    m4.mul(turret, hullMatrix, local);
+    const direction = Math.atan2(dz, dx);
     const flightTime = Math.max(0.07, nearest / 1650);
     for (let shot = 0; shot < 7; shot++) {
       const spread = (shot - 3) * 0.65;
       const duration = flightTime + shot * 0.026;
+      const [x, y, z] = m4.transformVec4(turret, 6, 1.25, shot % 2 === 0 ? -0.55 : 0.55, 1);
       beams.push({
         x1: x, y1: y, z1: z,
         x2: missile.x - Math.sin(direction) * spread, y2: missile.y, z2: missile.z + Math.cos(direction) * spread,
