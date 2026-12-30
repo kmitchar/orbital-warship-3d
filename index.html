@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.37</title>
+<title>轨道防线 3D · 舰体版 R6.38</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -595,34 +595,13 @@
     -webkit-backdrop-filter: blur(14px);
     pointer-events: auto;
   }
-  .wot-class-tabs {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex-shrink: 0;
-  }
-  .wot-cls-btn {
-    appearance: none;
-    height: 25px;
-    padding: 0 9px;
-    border: 1px solid rgba(175, 204, 234, 0.24);
-    border-radius: 3px;
-    background: rgba(16, 26, 40, 0.80);
-    color: #b4c8de;
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: all 0.14s ease;
-    white-space: nowrap;
-  }
-  .wot-cls-btn:hover { border-color: rgba(232, 240, 250, 0.55); color: #fff; }
-  .wot-cls-btn.active {
-    border-color: #ffb84d;
-    background: rgba(240, 168, 70, 0.22);
-    color: #ffe29e;
-  }
+  .custom-roster-list { max-height: 31vh; overflow: auto; padding-right: 3px; }
+  .custom-roster-header, .custom-roster-row { display: grid; grid-template-columns: minmax(0, 1fr) 47px 47px; gap: 5px; align-items: center; font-size: 11px; }
+  .custom-roster-header { color: #b6cde4; text-align: center; margin: 5px 0; }
+  .custom-roster-header span:first-child { text-align: left; }
+  .custom-roster-row { margin-bottom: 3px; color: #e2edf7; }
+  .custom-roster-row input { box-sizing: border-box; width: 100%; padding: 2px 2px 2px 4px; border: 1px solid #4f6680; border-radius: 3px; background: #0d1c2e; color: #e9f1fa; }
+  .custom-flagship { margin: 4px 0; font-size: 10px; color: #a7c2dc; }
   .faction-grid {
     display: flex;
     align-items: stretch;
@@ -1174,7 +1153,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.37]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.38]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1183,7 +1162,7 @@
     <div class="wot-battle-cluster">
       <button class="wot-side-pill" id="top-mode-pill" type="button" title="切换交战规模">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7l-8-4Z"/></svg>
-        <span class="mono" id="top-mode-txt">2v2</span>
+        <span class="mono" id="top-mode-txt">自定义</span>
       </button>
       <button class="launch-btn" id="launch-btn" type="button">战斗！</button>
       <button class="wot-side-pill amber" id="top-orbit-pill" type="button" title="切换作战轨道">
@@ -1215,12 +1194,10 @@
 
     <aside class="wot-float-right" id="float-right">
       <section class="wot-banner-card right">
-        <div class="section-label"><span>作战模式</span><span class="code" id="mode-code-tag">2V2</span></div>
+        <div class="section-label"><span>作战模式</span><span class="code" id="mode-code-tag">自定义</span></div>
         <div class="slot-group">
           <div class="seg-row" id="mode-row">
-            <button class="seg-btn" data-mode="1v1" type="button">1v1</button>
-            <button class="seg-btn active" data-mode="2v2" type="button">2v2</button>
-            <button class="seg-btn" data-mode="3v3" type="button">3v3</button>
+            <button class="seg-btn active" data-mode="custom" type="button">自定义</button>
             <button class="seg-btn" data-mode="7v7" type="button">标准对局 7v7</button>
             <button class="seg-btn" data-mode="ffa" type="button">混战</button>
           </div>
@@ -1228,23 +1205,12 @@
         <div class="slot-group" id="standard-match-rule" style="display:none">
           <div class="slot-title"><span>跨阵营混编 · 按队伍总权重匹配</span></div>
         </div>
-        <div class="slot-group" id="enemy-pick-group">
-          <div class="slot-title"><span>敌方阵营</span></div>
-          <div class="seg-row" id="enemy-row">
-            <button class="seg-btn active" data-enemy="auto" type="button">随</button>
-            <button class="seg-btn" data-enemy="cn" type="button">中</button>
-            <button class="seg-btn" data-enemy="us" type="button">美</button>
-            <button class="seg-btn" data-enemy="ru" type="button">俄</button>
-            <button class="seg-btn" data-enemy="eu" type="button">欧</button>
-            <button class="seg-btn" data-enemy="jp" type="button">日</button>
-          </div>
-          <div class="slot-title" style="margin-top:6px"><span>敌舰舰种</span></div>
-          <div class="seg-row" id="enemy-tier-row">
-            <button class="seg-btn active" data-etier="auto" type="button" title="优先匹配战斗权重接近的敌舰">按权重</button>
-            <button class="seg-btn" data-etier="std" type="button">驱逐舰</button>
-            <button class="seg-btn" data-etier="cruiser" type="button">巡洋舰</button>
-            <button class="seg-btn" data-etier="titan" type="button">战列舰</button>
-          </div>
+        <div class="slot-group" id="custom-roster">
+          <div class="slot-title"><span>自定义编队</span><span id="custom-roster-count"></span></div>
+          <div id="custom-flagship" class="custom-flagship"></div>
+          <div class="custom-roster-header"><span>舰体</span><span>友军</span><span>敌军</span></div>
+          <div id="custom-roster-list" class="custom-roster-list"></div>
+          <div id="custom-roster-status" class="custom-flagship" aria-live="polite"></div>
         </div>
       </section>
       <section class="wot-banner-card right orbit-card">
@@ -1305,12 +1271,6 @@
     </div>
 
     <div class="wot-carousel-bar">
-      <div class="wot-class-tabs" id="class-tabs">
-        <button class="wot-cls-btn active" data-cls="all" type="button">全部</button>
-        <button class="wot-cls-btn" data-cls="std" type="button">驱逐舰</button>
-        <button class="wot-cls-btn" data-cls="cruiser" type="button">巡洋舰</button>
-            <button class="wot-cls-btn" data-cls="titan" type="button">战列舰</button>
-      </div>
       <div class="faction-grid" id="faction-grid"></div>
       <div class="ship-filter-wrap" id="ship-filter-wrap">
         <button class="wot-filter-btn" id="carousel-filter-btn" type="button" title="筛选战舰" aria-label="筛选战舰" aria-expanded="false" aria-controls="ship-filter-panel">
@@ -5184,7 +5144,8 @@
   const config = {
     faction: 'cn', primary: 'railgun', secondaryGroupTypes: {},
     util: 'radiator', util2: 'reactor',
-    mode: '2v2', orbit: 'leo', enemyFaction: 'auto', enemyTier: 'auto', classFilter: 'all', nationFilter: 'all'
+    mode: 'custom', orbit: 'leo', classFilter: 'all', nationFilter: 'all',
+    customCounts: [{ cn: 1 }, { us: 2 }]
   };
 
   const ARENA_RADIUS = 4800;
@@ -5374,7 +5335,39 @@
     return { angle: Math.atan2(dz, dx), throttle: Math.min(0.80, distance / 350) };
   }
 
+  const CUSTOM_TEAM_LIMIT = 14;
+
+  function customRosterSize(team) {
+    return Object.values(config.customCounts[team]).reduce((sum, n) => sum + n, team === 0 ? 1 : 0);
+  }
+
+  function setCustomHullCount(team, hull, count) {
+    const entries = config.customCounts[team];
+    const available = CUSTOM_TEAM_LIMIT - customRosterSize(team) + (entries[hull] || 0);
+    entries[hull] = clamp(Math.trunc(Number(count) || 0), 0, available);
+  }
+
+  function buildCustomTeams(flagship) {
+    const teams = config.customCounts.map(counts =>
+      Object.entries(counts).flatMap(([id, count]) => Array(count).fill(FACTIONS[id])));
+    teams[0].unshift(flagship);
+    return teams;
+  }
+
+  function customDeployment(team, index, count) {
+    const frontCount = Math.min(count, 7);
+    const rear = index >= frontCount;
+    const rowCount = rear ? count - frontCount : frontCount;
+    const slot = rear ? index - frontCount : index;
+    const lane = slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? -1 : 1);
+    const direction = team === 0 ? -1 : 1;
+    const x = direction * (2370 + (rear ? 620 : 0) + Math.abs(lane) * 95);
+    const z = lane * 540 + (rear && rowCount > 1 ? 160 : 0);
+    return { x, z, angle: Math.atan2(-z * 0.24, -x) };
+  }
+
   function startBattle() {
+    if (config.mode === 'custom' && customRosterSize(1) === 0) return;
     Sound.unlock();
     ships = []; projectiles = []; missiles = []; drones = []; flares = [];
     particles = []; debris = []; beams = []; shockwaves = []; killFeed = [];
@@ -5399,7 +5392,7 @@
       const participants = nations.filter(nat => nat !== omittedNation);
       participants.forEach((nat, idx) => {
         const sp = spawns[idx], isP = nat === pNation;
-        const fid = isP ? pF : pickOpponent(pFact, [nat], config.enemyTier);
+        const fid = isP ? pF : pickOpponent(pFact, [nat], 'auto');
         const f = FACTIONS[fid];
         ships.push(createShip({
           faction: fid, team: idx, isPlayer: isP, x: sp.x, z: sp.z, angle: sp.ang,
@@ -5410,24 +5403,13 @@
         }));
       });
     } else {
-      const count = TEAM_COUNTS[config.mode];
       const standard = config.mode === '7v7';
       const deployments = standard ? standardDeployments() : null;
-      let teams;
-      if (standard) {
-        teams = pickStandardTeams(pFact);
-      } else {
-        const eligibleNations = config.enemyTier === 'cruiser' ? nations : rivalNations;
-        const enemyNations = config.enemyFaction === 'auto' ? eligibleNations : [config.enemyFaction];
-        const enemy = FACTIONS[pickOpponent(pFact, enemyNations, config.enemyTier)];
-        teams = [Array(count).fill(pFact), Array(count).fill(enemy)];
-      }
-      const spacing = teams.some(team => team.some(f => f.isTitan)) ? 440 : 350;
+      const teams = standard ? pickStandardTeams(pFact) : buildCustomTeams(pFact);
       for (const [team, lineup] of teams.entries()) {
         for (const [i, f] of lineup.entries()) {
           const isPlayer = team === 0 && i === 0;
-          const z = (i - (count - 1) / 2) * spacing;
-          const position = deployments?.[team][i] || { x: team === 0 ? -2380 : 2380, z, angle: team === 0 ? 0 : Math.PI };
+          const position = deployments ? deployments[team][i] : customDeployment(team, i, lineup.length);
           ships.push(createShip({
             ...position, faction: f.id, team, isPlayer,
             primary: isPlayer ? config.primary : f.defaultPrimary,
@@ -5453,7 +5435,8 @@
       prepCam.panZ = p.z;
       prepCam.yaw = p.angle + Math.PI - 0.34;
       prepCam.pitch = 0.34;
-      prepCam.dist = config.mode === '7v7' ? 1120 : (p.isTitan ? 720 : 520);
+      prepCam.dist = config.mode === '7v7' || (config.mode === 'custom' && Math.max(customRosterSize(0), customRosterSize(1)) > 4)
+        ? 1260 : (p.isTitan ? 720 : 520);
       prepCam.dragging = false;
       smoothCam.eye = [
         prepCam.panX + Math.cos(prepCam.yaw) * Math.cos(prepCam.pitch) * prepCam.dist,
@@ -7213,7 +7196,7 @@
       const f = FACTIONS[ts[0].faction];
       const friendly = t === playerTeam;
       const color = friendly ? FRIENDLY_MARKER : HOSTILE_MARKER;
-      if (config.mode === '7v7') {
+      if (config.mode !== 'ffa') {
         const weight = ts.reduce((sum, s) => sum + FACTIONS[s.faction].battleRating, 0) / 10;
         const dots = ts.map(s => {
           const hull = FACTIONS[s.faction];
@@ -7371,8 +7354,7 @@
       <g fill="#ffcf34">${europeanStars}</g>`),
   };
   const ORBIT_SHORT = { leo: '晨昏', polar: '极光', lunar: '月球', mars: '火星', saturn: '土星', jupiter: '木星', venus: '金星' };
-  const TEAM_COUNTS = { '1v1': 1, '2v2': 2, '3v3': 3, '7v7': 7 };
-  const MODE_LABELS = { '1v1': '1V1', '2v2': '2V2', '3v3': '3V3', '7v7': '7V7', 'ffa': '混战' };
+  const MODE_LABELS = { custom: '自定义', '7v7': '7V7', ffa: '混战' };
 
   const STATION_THUMBS = {};
   function generateStationThumbs() {
@@ -7442,6 +7424,34 @@
     resizeAll();
   }
 
+  function updateCustomRosterUI() {
+    const left = customRosterSize(0), right = customRosterSize(1);
+    document.getElementById('custom-roster-count').textContent = `${left} / 14 · ${right} / 14`;
+    document.getElementById('custom-flagship').textContent = `玩家旗舰：${FACTIONS[config.faction].shipTitle.split(' ')[0]}（计入己方）`;
+    document.getElementById('custom-roster-status').textContent = right ? '' : '请为敌方加入至少 1 艘战舰';
+    document.getElementById('launch-btn').disabled = config.mode === 'custom' && right === 0;
+    for (const input of document.querySelectorAll('#custom-roster-list input')) {
+      const team = Number(input.dataset.team), n = config.customCounts[team][input.dataset.hull] || 0;
+      input.max = CUSTOM_TEAM_LIMIT - customRosterSize(team) + n;
+      input.value = n;
+    }
+  }
+
+  const rosterList = document.getElementById('custom-roster-list');
+  rosterList.innerHTML = Object.values(FACTIONS).map(f => {
+    const name = f.shipTitle.split(' ')[0];
+    const counts = ['友军', '敌军'].map((side, team) =>
+      `<input type="number" min="0" step="1" data-team="${team}" data-hull="${f.id}" aria-label="${side} ${name} 数量">`
+    ).join('');
+    return `<div class="custom-roster-row"><span>${name}</span>${counts}</div>`;
+  }).join('');
+  rosterList.addEventListener('change', e => {
+    const { team, hull } = e.target.dataset;
+    if (team === undefined || !FACTIONS[hull]) return;
+    setCustomHullCount(Number(team), hull, e.target.value);
+    updateCustomRosterUI();
+  });
+
   function renderHangarUI() {
     const fGrid = document.getElementById('faction-grid');
     const visibleFactions = Object.values(FACTIONS).filter(f =>
@@ -7465,8 +7475,6 @@
     fGrid.scrollLeft = scrollLeft;
     document.getElementById('ship-filter-class').value = config.classFilter;
     document.getElementById('ship-filter-nation').value = config.nationFilter;
-    document.querySelectorAll('#class-tabs [data-cls]').forEach(button =>
-      button.classList.toggle('active', button.dataset.cls === config.classFilter));
     document.getElementById('carousel-filter-btn').classList.toggle('active',
       config.classFilter !== 'all' || config.nationFilter !== 'all');
     fGrid.querySelectorAll('.faction-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -7541,18 +7549,14 @@
     document.getElementById('top-orbit-txt').textContent = ORBIT_SHORT[config.orbit] || '晨昏';
     document.getElementById('orbit-alt-tag').textContent = ORBITS[config.orbit].label.split('·')[1].trim();
     const standard = config.mode === '7v7';
-    document.getElementById('enemy-pick-group').style.display = standard || config.mode === 'ffa' ? 'none' : 'block';
+    document.getElementById('custom-roster').hidden = config.mode !== 'custom';
+    updateCustomRosterUI();
     document.getElementById('standard-match-rule').style.display = standard ? 'block' : 'none';
     document.getElementById('res-kills').textContent = stats.kills;
     document.getElementById('res-dmg').textContent = Math.round(stats.damage);
     document.getElementById('res-int').textContent = stats.intercepts;
   }
 
-  document.querySelectorAll('#class-tabs .wot-cls-btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#class-tabs .wot-cls-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    applyShipFilters(b.dataset.cls, config.nationFilter);
-  }));
   document.querySelectorAll('#mode-row .seg-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#mode-row .seg-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active'); config.mode = b.dataset.mode; renderHangarUI();
@@ -7561,15 +7565,6 @@
     document.querySelectorAll('#orbit-row .seg-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active'); config.orbit = b.dataset.orbit; renderHangarUI();
   }));
-  document.querySelectorAll('#enemy-row .seg-btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#enemy-row .seg-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); config.enemyFaction = b.dataset.enemy;
-  }));
-  document.querySelectorAll('#enemy-tier-row .seg-btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#enemy-tier-row .seg-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); config.enemyTier = b.dataset.etier;
-  }));
-
   // Top bar quick-cycle pills matching WoT Blitz flank buttons
   document.getElementById('top-mode-pill').addEventListener('click', () => {
     const order = Object.keys(MODE_LABELS);
@@ -7722,6 +7717,7 @@
   glCanvas.addEventListener('contextmenu', e => e.preventDefault());
 
   window.addEventListener('keydown', e => {
+    if (state === 'hangar' && e.target instanceof HTMLInputElement) return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (state === 'playing') {
