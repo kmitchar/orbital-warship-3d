@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R5.7</title>
+<title>轨道防线 3D · 舰体版 R5.8</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R5.7]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R5.8]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3478,7 +3478,7 @@
     ru_mir: {
       main: [[83, 12.6, 0, 0.86, 8.7], [-34, 20, 0, 0.91, 16.0]],
       secondary: [[49, 12, 6.8, 0.49, 8.1], [-54, 13.5, 8.5, 0.49, 9.7]],
-      pods: [[-10, 10.9, 7.5, 0.73], [-76, 8.0, 6.0, 0.70]],
+      pods: [[-10, 10.9, 7.5, 0.73], [-66, 11.1, 6.0, 0.70]],
     },
     eu_titan: {
       main: [[24, 8.8, 0, 0.86, 4.8], [-20, 11.6, 0, 0.88, 4.8]],
@@ -4380,11 +4380,31 @@
         drawDockingPort3D(branch, 19 + length, 0, 0, diameter * 0.66, hull, gold);
       }
 
-      drawTruss3D(P, -53, 53, -72, -1, 4.6, steel);
+      // Staggered rear solar masts turn together around the main hull.
+      const panelRotation = timeNow * Math.PI * 2 / 64;
+      const solarRotor = m4.create(), solarRotorLocal = m4.create();
+      m4.fromTRS(solarRotorLocal, 0, 0, 0, panelRotation, 0, 0, 1, 1, 1);
+      m4.mul(solarRotor, P, solarRotorLocal);
+      for (const [x, side, span] of [[-80, 1, 40], [-92, -1, 35]]) {
+        const root = 23, width = 8.6;
+        drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, 2.7, 20.1, 20.1,
+          1, steel, gold, 0.78, 0.32);
+        drawPBRPart(solarRotor, meshRing, x, 0, 0, 0, 0, 0, 1.2, 19.5, 19.5,
+          2, gold, steel, 0.80, 0.31);
+        drawStrut(solarRotor, x, side * 9.6, 0, x, side * root, 0, 1.3, steel);
+        drawPBRPart(solarRotor, meshBox, x, side * (root + span * 0.5), 0, 0, 0, 0,
+          width, span, 0.32, 3, sc, sb, 0.31, 0.22, 0, dmg, [0,0,0], 1.2, span / 5.0);
+        for (const edge of [-1, 1]) {
+          drawStrut(solarRotor, x + edge * width * 0.5, side * root, 0,
+            x + edge * width * 0.5, side * (root + span), 0, 0.35, steel);
+        }
+        for (let segment = 0; segment <= 8; segment++) {
+          const y = side * (root + span * segment / 8);
+          drawStrut(solarRotor, x - width * 0.5, y, 0, x + width * 0.5, y, 0, 0.30, steel);
+        }
+      }
       drawTruss3D(P, -49, 49, 70, 0, 3.8, steel);
       for (const side of [-1, 1]) {
-        drawSupportedSolarWing(P, -72, 5.5, side * 50, 37, 11.5, side * solarTilt,
-          -72, 1.2, side * 50, sc, sb, gold, dmg);
         drawSupportedSolarWing(P, 70, 5.1, side * 46, 30, 9.5, -side * solarTilt,
           70, 1.8, side * 46, sc, sb, gold, dmg);
         for (const [x, y, zOffset, size, deck] of TITAN_TURRET_MOUNTS.ru_mir.secondary) {
@@ -4394,7 +4414,7 @@
         }
         drawTitanLaunchPods(P, ship, side, hull, stripe, gold);
       }
-      drawDishAntenna(P, -88, 8.6, 0, 3.3, -0.4, 0.55, hull, gold, 2.1);
+      drawDishAntenna(P, -58, -10.1, 5.5, 3.3, -0.4, 0.55, hull, gold, 2.1);
       for (const [row, [x, y, z, size, deck]] of TITAN_TURRET_MOUNTS.ru_mir.main.entries()) {
         drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * (row === 0 ? 1 : 0.85),
