@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.23</title>
+<title>轨道防线 3D · 舰体版 R6.24</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.23]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.24]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -6048,6 +6048,80 @@
       drawStrut(dock, x, 45, -99, x, 35, -121, 2.8, beam);
       drawPBRPart(dock, meshBox, x, 33, -130, 0.23, 0, 0, 35, 1.6, 29, 4, armor, dark, 0.38, 0.59);
     }
+
+    // Crew district: a fixed transfer hub feeds the warm-lit rotating habitat above the berth.
+    const crewX = 92, crewY = 124, crewZ = 5;
+    const cabin = [0.63, 0.69, 0.74], warm = [1.25, 0.72, 0.27];
+    drawPBRPart(dock, meshCyl, crewX, 69, crewZ, 0, 0, Math.PI * 0.5,
+      101, 17, 17, 0, cabin, beam, 0.40, 0.48);
+    for (const side of [-1, 1]) {
+      drawStrut(dock, 56, 68, side * 55, crewX, 86, crewZ, 4.8, beam);
+      drawStrut(dock, 168, 68, side * 55, crewX, 86, crewZ, 4.8, beam);
+    }
+    drawPBRPart(dock, meshOcta, crewX + 3, crewY, crewZ, 0, 0, 0, 35, 25, 25, 0,
+      cabin, beam, 0.43, 0.42);
+    drawDockingPort3D(dock, crewX + 21, crewY, crewZ, 13, cabin, brass);
+
+    const spin = time * 0.065, ringRadius = 39;
+    const habitat = m4.create(), hubLocal = m4.create();
+    m4.fromTRS(hubLocal, crewX - 5, crewY, crewZ, spin, 0, 0, 1, 1, 1);
+    m4.mul(habitat, dock, hubLocal);
+    drawPBRPart(habitat, meshRing, 0, 0, 0, 0, 0, 0, 75, 78, 78, 0,
+      cabin, beam, 0.43, 0.44, 0, 0, [0, 0, 0], 3.2, 1);
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8;
+      const y = Math.cos(a), z = Math.sin(a);
+      if (i % 4 === 0) drawStrut(habitat, 0, y * 10, z * 10, 0, y * 36, z * 36, 4.1, armor);
+      const light = i >= 6 && i <= 9 ? [0.36, 0.91, 0.48] : warm;
+      for (const face of [-1, 1]) {
+        drawPBRPart(habitat, meshBox, face * 5.05, y * ringRadius, z * ringRadius, a, 0, 0,
+          0.7, 2.3, 5.2, 7, dark, cabin, 0.4, 0.44, 0, 0, light);
+      }
+    }
+
+    // Transit pier: a pressurized passage, terminal, and ports open toward the nose-side approach.
+    drawPBRPart(dock, meshCyl, 0, 39, 108, 0, Math.PI / 2, 0, 53, 11, 11,
+      0, cabin, beam, 0.43, 0.47);
+    drawStrut(dock, -56, 39, 83, 0, 38, 126, 2.9, beam);
+    drawStrut(dock, 56, 39, 83, 0, 38, 126, 2.9, beam);
+    drawPBRPart(dock, meshOcta, 0, 39, 137, 0, 0, 0, 48, 24, 24,
+      0, cabin, armor, 0.50, 0.43);
+    drawDockingPort3D(dock, 24, 39, 137, 16, cabin, brass);
+    const terminal = m4.create(), terminalLocal = m4.create();
+    m4.fromTRS(terminalLocal, -24, 39, 137, 0, Math.PI, 0, 1, 1, 1);
+    m4.mul(terminal, dock, terminalLocal);
+    drawDockingPort3D(terminal, 0, 0, 0, 16, cabin, brass);
+    for (const x of [-14, -7, 0, 7, 14]) {
+      drawPBRPart(dock, meshBox, x, 42, 148.3, 0, 0, 0, 4.4, 2.7, 0.8,
+        7, dark, cabin, 0.35, 0.5, 0, 0, cyan);
+    }
+
+    // Lower service deck: container racks and external cranes sit clear of the approach lane.
+    for (const side of [-1, 1]) {
+      for (const x of [-106, 105]) {
+        const z = side * 89;
+        drawStrut(dock, x, -46, side * 66, x, -48, z, 4.4, beam);
+        drawPBRPart(dock, meshBox, x, -48, z, 0, 0, 0, 53, 4.3, 21, 5, dark, armor, 0.68, 0.5);
+        for (const [offset, paint] of [[-16, armor], [0, brass], [16, armor]]) {
+          drawPBRPart(dock, meshBox, x + offset, -41, z, 0, 0, 0, 12.4, 9.5, 13,
+            5, paint, beam, 0.45, 0.57);
+          drawPBRPart(dock, meshBox, x + offset, -40.7, z + side * 6.55, 0, 0, 0, 7.5, 2.2, 0.6,
+            0, cabin, dark, 0.43, 0.49);
+        }
+        drawStrut(dock, x + 18, -45, z, x + 18, -14, z, 4.3, brass);
+        drawStrut(dock, x + 18, -14, z, x - 11, -12, z, 3.4, brass);
+        drawStrut(dock, x + 18, -39, z, x + 2, -13, z, 2.0, beam);
+        drawStrut(dock, x - 11, -12, z, x - 11, -26, z, 0.85, armor);
+      }
+    }
+
+    // Utilities live on the far side, with solar blankets and an isolated comms mast.
+    const solar = [0.035, 0.15, 0.38];
+    for (const x of [-84, 84]) {
+      drawStrut(dock, x, 45, -92, x, 60, -166, 3.1, beam);
+      drawSolarWing3D(dock, x, 60, -174, 63, 36, 0.26, solar, armor, brass, 0);
+    }
+    drawDishAntenna(dock, -127, 66, -89, 12, -0.3, 0.56, cabin, brass, 5.5);
 
     // An open entry arch and striped collars frame the berth without closing it off.
     for (const side of [-1, 1]) {
