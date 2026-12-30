@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.16</title>
+<title>轨道防线 3D · 舰体版 R6.17</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.16]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.17]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3596,6 +3596,46 @@
     }
   }
 
+  const CHANGZHENG_HULL_SECTIONS = [
+    [-81, 34, 22], [-51, 30, 23], [-23, 34, 29], [9, 38, 26], [54, 54, 22], [91, 28, 21]
+  ];
+
+  function makeChangzhengSaddle(x, top, z, width) {
+    const positions = [], normals = [], uv = [], indices = [];
+    const rim = Array.from({ length: 8 }, (_, index) => {
+      const angle = index * Math.PI / 4;
+      const px = x + Math.cos(angle) * width / 2;
+      const pz = z + Math.sin(angle) * width / 2;
+      const radius = Math.max(...CHANGZHENG_HULL_SECTIONS.map(([center, length, diameter]) =>
+        Math.abs(px - center) <= length / 2 ? diameter / 2 : 0));
+      const surface = Math.sqrt(Math.max(0, radius * radius - pz * pz));
+      return [px, Math.min(surface, top) - 0.9, pz];
+    });
+    for (let index = 0; index < rim.length; index++) {
+      const a = rim[index], b = rim[(index + 1) % rim.length];
+      const normal = (index + 0.5) * Math.PI / 4;
+      const base = positions.length / 3;
+      positions.push(...a, a[0], top, a[2], b[0], top, b[2], ...b);
+      for (let vertex = 0; vertex < 4; vertex++) normals.push(Math.cos(normal), 0, Math.sin(normal));
+      uv.push(0, 0, 0, 1, 1, 1, 1, 0);
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      const cap = positions.length / 3;
+      positions.push(x, top, z, b[0], top, b[2], a[0], top, a[2]);
+      normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
+      uv.push(0.5, 0.5, 1, 1, 0, 1);
+      indices.push(cap, cap + 1, cap + 2);
+    }
+    return createVAO(positions, normals, uv, indices);
+  }
+
+  const CHANGZHENG_SADDLES = [
+    ...TITAN_TURRET_MOUNTS.cn_changzheng.main.map(([x, y, z, size]) => [x, y - 0.55, z, size * 13]),
+    ...secondaryMounts('cn_changzheng').flatMap(([x, y, z, size]) => [
+      [x, y - 0.65, z, size * 10.2], [x, y - 0.65, -z, size * 10.2]
+    ]),
+    ...CIWS_MOUNTS.cn_changzheng.map(([x, y, z, size]) => [x, y - size * 0.15, z, size * 4.8])
+  ].map(args => makeChangzhengSaddle(...args));
+
   const CHANGZHENG_NOZZLES = [
     { x: -105, z: 0, yaw: 0, length: 14, diameter: 11.2, plumeScale: 1.16 },
     ...[-1, 1].map(side => ({
@@ -4012,9 +4052,7 @@
     } else if (f.id === 'cn_changzheng') {
       const steel = [0.64, 0.69, 0.76];
       // One pressure spine with a fuller midship habitat and a slender forward section.
-      for (const [x, length, diameter] of [
-        [-81, 34, 22], [-51, 30, 23], [-23, 34, 29], [9, 38, 26], [54, 54, 22], [91, 28, 21]
-      ]) {
+      for (const [x, length, diameter] of CHANGZHENG_HULL_SECTIONS) {
         drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter,
           0, hull, steel, 0.42, 0.35, 0, dmg, [0, 0, 0], 2.5, 1.7);
         drawModuleFlanges(P, x, 0, 0, length - 2, diameter + 0.15, steel, gold, 4);
@@ -4093,17 +4131,15 @@
         }
       }
 
-      for (const [row, [x, y, z, size, deck]] of TITAN_TURRET_MOUNTS.cn_changzheng.main.entries()) {
-        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
+      for (const saddle of CHANGZHENG_SADDLES) {
+        drawPBRPart(P, saddle, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, hull, steel, 0.64, 0.38);
+      }
+      for (const [row, [x, y, z, size]] of TITAN_TURRET_MOUNTS.cn_changzheng.main.entries()) {
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * (row === 0 ? 1 : 0.85),
           stripe, gold, heatR, size, hull);
       }
       for (const mount of secondaryMounts(f.id)) {
-        const [x, y, z, size, deck] = mount;
-        for (const side of [-1, 1]) {
-          drawTitanTurretFoundation(P, x, y, side * z, size, deck, hull, stripe);
-          drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
-        }
+        for (const side of [-1, 1]) drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
       }
       drawDishAntenna(P, 12, -12.6, 2.5, 3.7, -0.44, 0.7, hull, gold, 2.0);
 
