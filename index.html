@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.7</title>
+<title>轨道防线 3D · 舰体版 R6.8</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -924,7 +924,7 @@
   .meter-bar { height: 7px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
   .meter-fill { height: 100%; width: 100%; transition: width 0.08s linear; }
 
-  .hud-abilities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 9px; }
+  .hud-abilities { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 9px; }
   .hud-abilities.titan-ab { grid-template-columns: repeat(5, 1fr); }
   .ab-box {
     border: 1px solid var(--panel-border);
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.7]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.8]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1147,9 +1147,7 @@
     <div class="wot-banner-card wot-help-popover hidden" id="help-popover">
       <div class="section-label"><span>操作控制</span><span class="code">INPUT</span></div>
       <div><kbd>WASD</kbd>RCS 推进 / 转向 / 侧移</div>
-      <div><kbd>左键</kbd>发射主炮 · <kbd>右键 / E</kbd>外挂1</div>
-      <div><kbd>F</kbd>战列舰副炮协同 · <kbd>G</kbd>战列舰外挂2</div>
-      <div><kbd>Space</kbd>释放热诱弹并应急排热</div>
+      <div><kbd>左键</kbd>主炮 · <kbd>右键</kbd>副炮 · 防空自动拦截导弹</div>
       <div><kbd>Q</kbd>阵营战术技能 · <kbd>Shift</kbd>过载推进</div>
       <div><kbd>V</kbd>追尾 / 战术视角 · <kbd>Z</kbd>惯性漂移</div>
       <div style="margin-top:4px;color:#9ab4ce;font-size:9.5px">机库内拖拽 360° 检视，滚轮自由缩放。</div>
@@ -1166,36 +1164,25 @@
     </div>
 
     <div class="wot-equip-strip" id="equip-strip">
-      <div class="wot-eq-row" id="eq-row-1">
+      <div class="wot-eq-row">
         <div class="wot-eq-group">
-          <div class="wot-eq-label" id="primary-slot-lbl">主炮 [左键]</div>
+          <div class="wot-eq-label">主炮 [左键]</div>
           <div class="wot-eq-slots" id="primary-grid"></div>
         </div>
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
-          <div class="wot-eq-label" id="missile-slot-lbl">外挂 [右键/E]</div>
-          <div class="wot-eq-slots" id="missile-grid"></div>
-        </div>
-        <div class="wot-eq-divider"></div>
-        <div class="wot-eq-group">
-          <div class="wot-eq-label" id="util-slot-lbl">模块 [被动]</div>
-          <div class="wot-eq-slots" id="util-grid"></div>
-        </div>
-      </div>
-      <div class="wot-eq-row hidden" id="eq-row-2">
-        <div class="wot-eq-group">
-          <div class="wot-eq-label titan-tag">副炮 [F/协同]</div>
+          <div class="wot-eq-label">副炮 [右键]</div>
           <div class="wot-eq-slots" id="secondary-grid"></div>
         </div>
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
-          <div class="wot-eq-label titan-tag">外挂2 [G]</div>
-          <div class="wot-eq-slots" id="missile2-grid"></div>
+          <div class="wot-eq-label">防空 [自动]</div>
+          <span>近防拦截</span>
         </div>
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
-          <div class="wot-eq-label titan-tag">模块2 [被动]</div>
-          <div class="wot-eq-slots" id="util2-grid"></div>
+          <div class="wot-eq-label">阵营技能 [Q]</div>
+          <span id="equip-special-name"></span>
         </div>
       </div>
     </div>
@@ -1251,29 +1238,21 @@
     </div>
 
     <div class="hud-abilities" id="hud-abilities">
-      <div class="ab-box ready" id="ab-missile">
-        <div class="ab-key">RMB / E</div>
-        <div class="ab-name" id="ab-missile-name">高超导弹</div>
-        <div class="ab-val" id="ab-missile-val">就绪</div>
-        <div class="ab-cd" id="ab-missile-cd" style="width:0%"></div>
+      <div class="ab-box ready" id="ab-primary">
+        <div class="ab-key">左键</div>
+        <div class="ab-name" id="ab-primary-name">主炮</div>
+        <div class="ab-val" id="ab-primary-val">就绪</div>
       </div>
-      <div class="ab-box titan-slot hidden" id="ab-secondary">
-        <div class="ab-key">F / 协同</div>
-        <div class="ab-name" id="ab-secondary-name">脉冲副炮</div>
-        <div class="ab-val" id="ab-secondary-val">自动</div>
+      <div class="ab-box ready" id="ab-secondary">
+        <div class="ab-key">右键</div>
+        <div class="ab-name" id="ab-secondary-name">副炮</div>
+        <div class="ab-val" id="ab-secondary-val">就绪</div>
         <div class="ab-cd" id="ab-secondary-cd" style="width:0%"></div>
       </div>
-      <div class="ab-box titan-slot hidden" id="ab-missile2">
-        <div class="ab-key">G</div>
-        <div class="ab-name" id="ab-missile2-name">外挂2</div>
-        <div class="ab-val" id="ab-missile2-val">就绪</div>
-        <div class="ab-cd" id="ab-missile2-cd" style="width:0%"></div>
-      </div>
-      <div class="ab-box ready" id="ab-flare">
-        <div class="ab-key">SPACE</div>
-        <div class="ab-name">诱饵排热</div>
-        <div class="ab-val" id="ab-flare-val">3/3</div>
-        <div class="ab-cd" id="ab-flare-cd" style="width:0%"></div>
+      <div class="ab-box ready" id="ab-defense">
+        <div class="ab-key">自动</div>
+        <div class="ab-name">近防拦截</div>
+        <div class="ab-val" id="ab-defense-val">待命</div>
       </div>
       <div class="ab-box ready" id="ab-special">
         <div class="ab-key">Q</div>
@@ -1287,10 +1266,8 @@
   <div class="hud-keyhint" id="hud-keyhint">
     <span><kbd>WASD</kbd>机动</span>
     <span><kbd>左键</kbd>主炮</span>
-    <span><kbd>右键/E</kbd>外挂1</span>
-    <span id="kh-titan" style="display:none"><kbd>F</kbd>副炮 <kbd>G</kbd>外挂2</span>
-    <span><kbd>Space</kbd>诱饵</span>
-    <span><kbd>Q</kbd>战术</span>
+    <span><kbd>右键</kbd>副炮</span>
+    <span><kbd>Q</kbd>阵营技能</span>
     <span><kbd>V</kbd>视角</span>
     <span><kbd>Shift</kbd>过载</span>
     <span><kbd>R</kbd>散热</span>
@@ -3530,6 +3507,13 @@
     }
   }
 
+  const DESTROYER_SECONDARY_MOUNTS = {
+    cn: [6, 4.70, 16, 0.42],
+    us: [0, 3.50, 22, 0.42],
+    ru: [8, 5.55, 16.5, 0.42],
+    eu: [-4, 3.00, 21, 0.42],
+  };
+
   function renderStation3D(ship, scale = 1, timeNow = 0) {
     const f = FACTIONS[ship.faction];
     const dmg = 1 - Math.max(0, Math.min(1, ship.hp / ship.maxHp));
@@ -3555,6 +3539,13 @@
     const secYaw = ship.secAimAngle !== undefined ? angleDiff(ship.angle, ship.secAimAngle) : turretYaw;
     const radScale = (ship.venting || hasRad) ? 1.38 : 1.0;
     const solarTilt = Math.sin(timeNow * 0.16 + (ship.id || 0)) * 0.10 + 0.15;
+    const secondaryMount = DESTROYER_SECONDARY_MOUNTS[f.id];
+    if (secondaryMount) {
+      const [x, y, z, size] = secondaryMount;
+      for (const side of [-1, 1]) {
+        drawSecondaryTurret3D(P, x, y, side * z, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, size);
+      }
+    }
 
     if (f.id === 'cn') {
       // === CHINA: TIANGONG-V Authentic T-Shaped Modular Combat Core ===
@@ -3622,8 +3613,6 @@
 
       drawDishAntenna(P, -16.5, 5.85, -1.8, 4.2, -0.6, 0.55, hull, gold, 2.2);
 
-      drawMissilePod3D(P, 6, 4.70, -16, ship.missile, stripe, gold, 0.62, hull);
-      drawMissilePod3D(P, 6, 4.70,  16, ship.missile, stripe, gold, 0.62, hull);
       drawTurret3D(P, 15.8, 6.32, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.66, hull);
 
     } else if (f.id === 'us') {
@@ -3681,8 +3670,6 @@
       for (const sgn of [-1, 1]) {
         drawPBRPart(P, meshBox, 0, 2.4, sgn * 22, 0, 0, 0, 6.8, 1.35, 6.2, 1, [0.38, 0.42, 0.48], hull, 0.86, 0.32);
       }
-      drawMissilePod3D(P, 0, 3.5, -22, ship.missile, stripe, gold, 0.62, hull);
-      drawMissilePod3D(P, 0, 3.5,  22, ship.missile, stripe, gold, 0.62, hull);
       drawTurret3D(P, 11, 6.28, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.65, hull);
 
     } else if (f.id === 'ru') {
@@ -3740,8 +3727,6 @@
       drawDishAntenna(P, -6, 6.2, -3.6, 3.8, -0.5, 0.52, hull, gold, 2.2);
       drawDishAntenna(P, -6, 6.2,  3.6, 3.8,  0.5, 0.52, hull, gold, 2.2);
 
-      drawMissilePod3D(P, 8, 5.55, -16.5, ship.missile, stripe, gold, 0.62, hull);
-      drawMissilePod3D(P, 8, 5.55,  16.5, ship.missile, stripe, gold, 0.62, hull);
       // Elevated armored dorsal barbette riser clearing spherical collar rings cleanly!
       drawPBRPart(P, meshCyl, 15.0, 6.8, 0, 0, 0, Math.PI * 0.5, 3.4, 8.8, 8.8, 1, [0.42,0.46,0.42], hull, 0.86, 0.32);
       drawTurret3D(P, 15.0, 8.45, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
@@ -3800,8 +3785,6 @@
       for (const sgn of [-1, 1]) {
         drawPBRPart(P, meshBox, -4, 1.9, sgn * 21, 0, 0, 0, 6.8, 1.4, 5.8, 1, [0.38, 0.42, 0.48], hull, 0.86, 0.32);
       }
-      drawMissilePod3D(P, -4, 3.0, -21, ship.missile, stripe, gold, 0.62, hull);
-      drawMissilePod3D(P, -4, 3.0,  21, ship.missile, stripe, gold, 0.62, hull);
       drawTurret3D(P, 16, 4.75, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
 
     } else if (f.id === 'cn_titan') {
@@ -4823,7 +4806,7 @@
       turnRate: f.turnRate, turretRate: (f.turretRate || 1.65) * turretMult, maxSpeed: f.maxSpeed * speedMult,
       heat: 0, heatCap: maxHeat, coolRate: f.coolRate * coolMult, overheated: false, venting: false,
       fuel: 100, boosting: false, thrusting: 0,
-      primary, secondary: f.isTitan ? (secondary || f.defaultSecondary || 'sec_pulse') : null,
+      primary, secondary: SECONDARY_WEAPONS[secondary]?.id || f.defaultSecondary || 'sec_pulse',
       missile, missile2: f.isTitan ? (missile2 || f.defaultMissile2 || f.defaultMissile) : null,
       util, util2: f.isTitan ? (util2 || f.defaultUtil2 || 'reactor') : null,
       ciwsRate: f.ciwsRate * ciwsMult, fcsMult,
@@ -5254,36 +5237,56 @@
     }
   }
 
-  // Titan flanking secondary battery auto-targeting nearest enemy in range (manual trigger [F] or linked fire)
+  // Player secondary fire follows the main aim. AI selects a target in range.
   function fireSecondary(ship, manual = false) {
-    if (!ship.isTitan || !ship.secondary || ship.secCd > 0 || ship.overheated || ship.venting) return;
+    if (ship.secCd > 0 || ship.overheated || ship.venting) return;
     const sw = SECONDARY_WEAPONS[ship.secondary];
     if (!sw) return;
     let tgt = null, bd = sw.range;
-    for (const s of ships) {
-      if (!s.alive || s.team === ship.team) continue;
-      const d = Math.hypot(s.x - ship.x, s.z - ship.z);
-      if (d <= bd) { bd = d; tgt = s; }
+    if (!manual) {
+      for (const s of ships) {
+        if (!s.alive || s.team === ship.team) continue;
+        const d = Math.hypot(s.x - ship.x, s.z - ship.z);
+        if (d <= bd) { bd = d; tgt = s; }
+      }
+      if (!tgt) return;
     }
-    if (!tgt && !manual) return;
     const aimAng = tgt
       ? Math.atan2(tgt.z + (sw.speed ? tgt.vz * (bd / sw.speed) * 0.65 : 0) - ship.z, tgt.x + (sw.speed ? tgt.vx * (bd / sw.speed) * 0.65 : 0) - ship.x)
       : ship.aimAngle;
     ship.secAimAngle = aimAng;
     ship.secCd = sw.cooldown;
     ship.heat = Math.min(ship.heatCap, ship.heat + sw.heat);
+    if (ship.heat >= ship.heatCap) {
+      ship.overheated = true;
+      Sound.playFlareVent();
+    }
 
     const row = batteryRow(aimAng - ship.angle);
-    const mount = TITAN_TURRET_MOUNTS[ship.faction].secondary[row];
+    const mount = ship.isTitan
+      ? TITAN_TURRET_MOUNTS[ship.faction].secondary[row]
+      : DESTROYER_SECONDARY_MOUNTS[ship.faction];
+    const sin = Math.sin(aimAng), cos = Math.cos(aimAng);
+    const damage = sw.damage * (ship.isTitan ? 0.55 : 0.33);
     const optical = sw.id === 'sec_pulse' || sw.id === 'sec_emp';
     const reach = optical ? 8.8 : 4.8 + (sw.id === 'sec_rail' ? 14.2 : 9.4) * 0.94;
     for (const side of [-1, 1]) {
       const [mx, my, mz] = titanMuzzle(ship, mount, aimAng, reach, 2, side);
       if (sw.id === 'sec_pulse') {
-        const endX = tgt ? tgt.x : mx + Math.cos(aimAng) * sw.range;
-        const endZ = tgt ? tgt.z : mz + Math.sin(aimAng) * sw.range;
+        let distance = sw.range, hit = null;
+        for (const target of ships) {
+          if (!target.alive || target.team === ship.team) continue;
+          const dx = target.x - mx, dz = target.z - mz;
+          const along = dx * cos + dz * sin;
+          if (along >= 0 && along <= distance && Math.abs(dx * sin - dz * cos) <= target.radius) {
+            distance = along;
+            hit = target;
+          }
+        }
+        const endX = mx + cos * distance;
+        const endZ = mz + sin * distance;
         beams.push({ x1: mx, y1: my, z1: mz, x2: endX, y2: 5, z2: endZ, color: [0.32, 1.38, 1.05], width: 2.8, life: 0.14, maxLife: 0.14 });
-        if (tgt) applyDamage(tgt, sw.damage * 0.55, sw.armorPen, ship, endX, 5, endZ);
+        if (hit) applyDamage(hit, damage, sw.armorPen, ship, endX, 5, endZ);
       } else {
         const a = aimAng + (Math.random() - 0.5) * (sw.spread || 0.012);
         const col = sw.id === 'sec_emp' ? [0.45, 1.25, 1.95] : sw.id === 'sec_rail' ? [1.1, 1.45, 1.9] : [1.55, 1.15, 0.52];
@@ -5291,22 +5294,9 @@
           ownerId: ship.id, team: ship.team, type: sw.id,
           x: mx, px: mx, y: my, z: mz, pz: mz,
           vx: Math.cos(a) * sw.speed, vz: Math.sin(a) * sw.speed,
-          damage: sw.damage * 0.55, armorPen: sw.armorPen, emp: sw.emp || 0,
+          damage, armorPen: sw.armorPen, emp: sw.emp || 0,
           knock: 10, life: 1.4, radius: sw.id === 'sec_flak' ? 7.5 : 4.5, color: col
         });
-      }
-    }
-    if (sw.id === 'sec_flak') {
-      // Flak burst also chips nearby incoming missiles
-      for (let i = missiles.length - 1; i >= 0; i--) {
-        const m = missiles[i];
-        if (m.team !== ship.team && Math.hypot(m.x - ship.x, m.z - ship.z) < 280) {
-          m.hp -= 14;
-          if (m.hp <= 0) {
-            spawnParticles(m.x, m.y, m.z, 7, { color: [1.6, 0.95, 0.45], size: 10, life: 0.25 });
-            missiles.splice(i, 1); if (ship.isPlayer) stats.intercepts++;
-          }
-        }
       }
     }
   }
@@ -5506,9 +5496,7 @@
         s.venting = keys.has('KeyR') && s.heat > 4;
         s.laserActive = false;
         if (mouse.down) firePrimary(s, dt);
-        if (s.isTitan && (mouse.down || keys.has('KeyF'))) fireSecondary(s, keys.has('KeyF'));
-        if (mouse.rdown || keys.has('KeyE')) fireMissiles(s, 1);
-        if (s.isTitan && keys.has('KeyG')) fireMissiles(s, 2);
+        if (mouse.rdown) fireSecondary(s, true);
       } else {
         s.aiSwitchTimer -= dt;
         if (s.aiSwitchTimer <= 0) { s.aiSwitchTimer = 2.0 + Math.random()*2.8; s.aiStrafeDir *= -1; }
@@ -5545,7 +5533,7 @@
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
           if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 980) : 1350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
-          if (s.isTitan && bd < 980 && !s.overheated && s.heat < s.heatCap*0.85) fireSecondary(s, false);
+          if (bd < 980 && !s.overheated && s.heat < s.heatCap*0.85) fireSecondary(s);
           if (s.missileCd <= 0 && bd < 1760 && Math.abs(diff) < 0.55) fireMissiles(s, 1);
           if (s.isTitan && s.missile2Cd <= 0 && bd < 1720 && Math.abs(diff) < 0.65) fireMissiles(s, 2);
           if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 250)) popFlareAndVent(s);
@@ -6275,10 +6263,6 @@
     if (!p) return;
     const isT = !!p.isTitan;
     document.getElementById('hud-ship-panel').classList.toggle('titan-hud', isT);
-    document.getElementById('hud-abilities').classList.toggle('titan-ab', isT);
-    document.getElementById('ab-secondary').classList.toggle('hidden', !isT);
-    document.getElementById('ab-missile2').classList.toggle('hidden', !isT);
-    document.getElementById('kh-titan').style.display = isT ? 'inline' : 'none';
     document.getElementById('hud-keyhint').classList.toggle('titan-kh', isT);
 
     document.getElementById('hud-callsign').textContent = `${p.callsign} · ${FACTIONS[p.faction].short}${isT ? ' [T]' : ''}`;
@@ -6296,30 +6280,16 @@
     document.getElementById('hud-fuel-txt').textContent = `${Math.round(p.fuel)}%`;
     document.getElementById('hud-fuel-bar').style.width = p.fuel + '%';
 
-    document.getElementById('ab-missile-name').textContent = MISSILES[p.missile].short;
-    document.getElementById('ab-missile-val').textContent = p.missileCd > 0 ? `${p.missileCd.toFixed(1)}s` : '就绪';
-    document.getElementById('ab-missile-cd').style.width = `${(p.missileCd/MISSILES[p.missile].cooldown)*100}%`;
-    document.getElementById('ab-missile').className = 'ab-box' + (p.missileCd <= 0 ? ' ready' : '');
-
-    if (isT && p.secondary && SECONDARY_WEAPONS[p.secondary]) {
-      const sw = SECONDARY_WEAPONS[p.secondary];
-      document.getElementById('ab-secondary-name').textContent = SHORT_LABELS[p.secondary] || sw.name;
-      document.getElementById('ab-secondary-val').textContent = p.secCd > 0 ? `${p.secCd.toFixed(1)}s` : '协同';
-      document.getElementById('ab-secondary-cd').style.width = `${(p.secCd/sw.cooldown)*100}%`;
-      document.getElementById('ab-secondary').className = 'ab-box titan-slot' + (p.secCd <= 0 ? ' ready' : '');
-    }
-    if (isT && p.missile2 && MISSILES[p.missile2]) {
-      const m2 = MISSILES[p.missile2];
-      document.getElementById('ab-missile2-name').textContent = m2.short;
-      document.getElementById('ab-missile2-val').textContent = p.missile2Cd > 0 ? `${p.missile2Cd.toFixed(1)}s` : '就绪';
-      document.getElementById('ab-missile2-cd').style.width = `${(p.missile2Cd/m2.cooldown)*100}%`;
-      document.getElementById('ab-missile2').className = 'ab-box titan-slot' + (p.missile2Cd <= 0 ? ' ready' : '');
-    }
-
-    const maxFlares = isT ? 4 : 3;
-    document.getElementById('ab-flare-val').textContent = `${p.flareCharges}/${maxFlares}`;
-    document.getElementById('ab-flare-cd').style.width = p.flareCharges < maxFlares ? `${(p.flareRegen/14)*100}%` : '0%';
-    document.getElementById('ab-flare').className = 'ab-box' + (p.flareCharges > 0 ? ' ready' : '');
+    const weaponLocked = p.venting || p.overheated;
+    document.getElementById('ab-primary-name').textContent = SHORT_LABELS[p.primary] || PRIMARY_WEAPONS[p.primary].name;
+    document.getElementById('ab-primary-val').textContent = weaponLocked ? '热控锁定' : p.fireCd > 0 ? `${p.fireCd.toFixed(1)}s` : '就绪';
+    document.getElementById('ab-primary').classList.toggle('ready', !weaponLocked && p.fireCd <= 0);
+    const sw = SECONDARY_WEAPONS[p.secondary];
+    document.getElementById('ab-secondary-name').textContent = SHORT_LABELS[p.secondary] || sw.name;
+    document.getElementById('ab-secondary-val').textContent = weaponLocked ? '热控锁定' : p.secCd > 0 ? `${p.secCd.toFixed(1)}s` : '就绪';
+    document.getElementById('ab-secondary-cd').style.width = `${(p.secCd / sw.cooldown) * 100}%`;
+    document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && p.secCd <= 0);
+    document.getElementById('ab-defense-val').textContent = p.ciwsCd > 0 ? '拦截中' : '待命';
 
     document.getElementById('ab-special-name').textContent = FACTIONS[p.faction].specialName;
     document.getElementById('ab-special-val').textContent = p.specialCd > 0 ? `${p.specialCd.toFixed(1)}s` : '就绪';
@@ -6328,7 +6298,7 @@
 
     const warn = document.getElementById('hud-warning');
     const incoming = missiles.some(ms => ms.team !== p.team && !ms.decoyed && Math.hypot(ms.x-p.x, ms.z-p.z) < 420);
-    if (incoming) { warn.textContent = '⚠ 导弹逼近 · 按 SPACE 释放热诱弹'; warn.classList.add('show'); }
+    if (incoming) { warn.textContent = '⚠ 导弹逼近 · 近防系统自动拦截'; warn.classList.add('show'); }
     else if (p.empTimer > 0) { warn.textContent = '⚠ 受到 EMP 干扰 · 散热效率下降'; warn.classList.add('show'); }
     else if (Math.hypot(p.x, p.z) > ARENA_RADIUS - 140) { warn.textContent = '⚠ 接近轨道禁飞边界 · 请向中心机动'; warn.classList.add('show'); }
     else warn.classList.remove('show');
@@ -6517,8 +6487,8 @@
       config.primary = f.defaultPrimary;
       config.missile = f.defaultMissile;
       config.util = f.defaultUtil;
+      config.secondary = f.defaultSecondary || 'sec_pulse';
       if (f.isTitan) {
-        config.secondary = f.defaultSecondary || 'sec_pulse';
         config.missile2 = f.defaultMissile2 || f.defaultMissile;
         config.util2 = f.defaultUtil2 || 'reactor';
       }
@@ -6540,10 +6510,7 @@
     document.getElementById('showcase-name').textContent = f.shipTitle;
     document.getElementById('special-desc').innerHTML = f.specialDesc;
 
-    document.getElementById('equip-strip').classList.toggle('titan-mode', isT);
-    document.getElementById('eq-row-2').classList.toggle('hidden', !isT);
-    document.getElementById('missile-slot-lbl').textContent = isT ? '外挂1 [右键/E]' : '外挂 [右键/E]';
-    document.getElementById('util-slot-lbl').textContent = isT ? '模块1 [被动]' : '模块 [被动]';
+    document.getElementById('equip-special-name').textContent = f.specialName;
 
     document.getElementById('stats-container').innerHTML = [
       { label: '结构', val: clamp(Math.round(f.stats.hull*hpM),30,100), col: f.color },
@@ -6566,11 +6533,7 @@
       }));
     };
     bindOpt('primary-grid', PRIMARY_WEAPONS, 'primary', 'data-primary');
-    bindOpt('missile-grid', MISSILES, 'missile', 'data-missile');
-    bindOpt('util-grid', UTILITIES, 'util', 'data-util');
     bindOpt('secondary-grid', SECONDARY_WEAPONS, 'secondary', 'data-secondary');
-    bindOpt('missile2-grid', MISSILES, 'missile2', 'data-missile2');
-    bindOpt('util2-grid', UTILITIES, 'util2', 'data-util2');
 
     document.getElementById('hangar-orbit-tag').textContent = ORBITS[config.orbit].label;
     document.getElementById('top-mode-txt').textContent = MODE_LABELS[config.mode] || config.mode;
@@ -6718,14 +6681,11 @@
   glCanvas.addEventListener('contextmenu', e => e.preventDefault());
 
   window.addEventListener('keydown', e => {
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (state === 'playing') {
       const p = ships.find(s => s.isPlayer && s.alive);
-      if (e.code === 'Space' && p) popFlareAndVent(p);
       if (e.code === 'KeyQ' && p) triggerSpecial(p);
-      if (e.code === 'KeyF' && p && p.isTitan) fireSecondary(p, true);
-      if (e.code === 'KeyG' && p && p.isTitan) fireMissiles(p, 2);
       if (e.code === 'KeyZ' && p) p.driftMode = !p.driftMode;
       if (e.code === 'KeyV') toggleCamMode();
     }
