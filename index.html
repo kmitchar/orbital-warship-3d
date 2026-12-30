@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.20</title>
+<title>轨道防线 3D · 舰体版 R6.21</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.20]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.21]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1154,7 +1154,7 @@
       <div class="section-label"><span>操作控制</span><span class="code">INPUT</span></div>
       <div><kbd>WASD</kbd>RCS 推进 / 转向 / 侧移</div>
       <div><kbd>左键</kbd>主炮 · <kbd>右键</kbd>副炮 · 防空自动拦截导弹</div>
-      <div><kbd>Q</kbd>阵营战术技能 · <kbd>Shift</kbd>过载推进</div>
+      <div><kbd>Q</kbd>阵营战术技能 · <kbd>Shift</kbd>加力燃烧室</div>
       <div><kbd>V</kbd>追尾 / 战术视角 · <kbd>Z</kbd>惯性漂移</div>
       <div style="margin-top:4px;color:#9ab4ce;font-size:9.5px">机库内拖拽 360° 检视，滚轮自由缩放。</div>
     </div>
@@ -1239,8 +1239,8 @@
       <div class="meter-bar"><div class="meter-fill" id="hud-heat-bar" style="background:#4da3ff"></div></div>
     </div>
     <div class="meter" style="margin-bottom:0">
-      <div class="meter-label"><span>过载推进剂</span><span class="mono" id="hud-fuel-txt">100%</span></div>
-      <div class="meter-bar"><div class="meter-fill" id="hud-fuel-bar" style="background:#e8c468"></div></div>
+      <div class="meter-label"><span>加力燃烧室 [Shift]</span><span class="mono" id="hud-boost-txt">就绪</span></div>
+      <div class="meter-bar"><div class="meter-fill" id="hud-boost-bar" style="background:#e8c468"></div></div>
     </div>
 
     <div class="hud-abilities" id="hud-abilities">
@@ -1274,7 +1274,7 @@
     <span><kbd>右键</kbd>副炮</span>
     <span><kbd>Q</kbd>阵营技能</span>
     <span><kbd>V</kbd>视角</span>
-    <span><kbd>Shift</kbd>过载</span>
+    <span><kbd>Shift</kbd>加力</span>
     <span><kbd>R</kbd>散热</span>
     <span><kbd>Z</kbd>漂移</span>
   </div>
@@ -4955,7 +4955,7 @@
       thrust: f.thrust * speedMult, strafe: f.strafe * speedMult,
       turnRate: f.turnRate, turretRate: (f.turretRate || 1.65) * turretMult, maxSpeed: f.maxSpeed * speedMult,
       heat: 0, heatCap: maxHeat, coolRate: f.coolRate * coolMult, overheated: false, venting: false,
-      fuel: 100, boosting: false, thrusting: 0,
+      boostUntil: 0, boostReadyAt: 0, boosting: false, thrusting: 0,
       primary,
       secondaryGroups: ((isPlayer && config.secondaryGroupTypes[faction]) || secondaryTypes(faction))
         .map(type => ({ type, cooldown: 0 })),
@@ -5710,6 +5710,23 @@
     }
   }
 
+  const AFTERBURNER = { duration: 2.4, cooldown: 12, thrust: 1.85, maxSpeed: 1.55 };
+  const FRIENDLY_MARKER = '#70b8ff';
+  const HOSTILE_MARKER = '#ff625f';
+
+  function activateAfterburner(ship, now) {
+    if (now < ship.boostReadyAt) return false;
+    ship.boostUntil = now + AFTERBURNER.duration;
+    ship.boostReadyAt = ship.boostUntil + AFTERBURNER.cooldown;
+    return true;
+  }
+
+  function afterburnerStatus(ship, now) {
+    const active = Math.max(0, ship.boostUntil - now);
+    const cooldown = Math.max(0, ship.boostReadyAt - now);
+    return { active, cooldown: active > 0 ? 0 : cooldown };
+  }
+
   function updateSim(dt) {
     time += dt;
     if (state !== 'playing') return;
@@ -5757,12 +5774,14 @@
         s.angVel = lerp(s.angVel || 0, wantAngVel, Math.min(1, dt * 4.0));
         s.angle += s.angVel * dt;
 
-        const fwd = (keys.has('KeyW')||keys.has('ArrowUp')?1:0) - (keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+        let fwd = (keys.has('KeyW')||keys.has('ArrowUp')?1:0) - (keys.has('KeyS')||keys.has('ArrowDown')?1:0);
         const str = (keys.has('KeyD')||keys.has('ArrowRight')?1:0) - (keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
-        s.boosting = (keys.has('ShiftLeft')||keys.has('ShiftRight')) && s.fuel > 2 && (fwd !== 0 || str !== 0);
-        const bm = s.boosting ? 1.55 : 1.0;
-        if (s.boosting) { s.fuel = Math.max(0, s.fuel - 34*dt); s.heat = Math.min(s.heatCap, s.heat + 7*dt); }
-        else s.fuel = Math.min(100, s.fuel + 17*dt);
+        s.boosting = matchTime < s.boostUntil;
+        const bm = s.boosting ? AFTERBURNER.thrust / Math.max(1, Math.hypot(fwd, str)) : 1;
+        if (s.boosting) {
+          if (!fwd && !str) fwd = 1;
+          s.heat = Math.min(s.heatCap, s.heat + 7 * dt);
+        }
 
         const fx = Math.cos(s.angle), fz = Math.sin(s.angle), sx = -fz, sz = fx;
         s.vx += (fx*fwd*s.thrust + sx*str*s.strafe)*bm*dt;
@@ -5823,7 +5842,7 @@
       s.pitch = lerp(s.pitch, targetPitch, Math.min(1, dt * 5));
       s.y3d = Math.sin(time * 1.1 + s.id) * 2.2;
 
-      const sp = Math.hypot(s.vx, s.vz), ms = s.boosting ? s.maxSpeed*1.42 : s.maxSpeed;
+      const sp = Math.hypot(s.vx, s.vz), ms = s.boosting ? s.maxSpeed * AFTERBURNER.maxSpeed : s.maxSpeed;
       if (sp > ms) { s.vx = s.vx/sp*ms; s.vz = s.vz/sp*ms; }
       s.x += s.vx * dt; s.z += s.vz * dt;
       const dO = Math.hypot(s.x, s.z);
@@ -6379,6 +6398,7 @@
       const proj = worldToScreen(s.x, 36, s.z);
       const f = FACTIONS[s.faction];
       const isFriend = s.team === player.team;
+      const marker = isFriend ? FRIENDLY_MARKER : HOSTILE_MARKER;
 
       if (!proj || proj[0] < 24 || proj[0] > viewW - 24 || proj[1] < 24 || proj[1] > viewH - 24) {
         if (isFriend) continue;
@@ -6393,12 +6413,12 @@
         const km = Math.round(Math.hypot(s.x-player.x, s.z-player.z)*0.12);
         hctx.save();
         hctx.translate(ix, iy); hctx.rotate(ang);
-        hctx.fillStyle = f.color;
+        hctx.fillStyle = marker;
         hctx.beginPath(); hctx.moveTo(9,0); hctx.lineTo(-6,-6); hctx.lineTo(-3,0); hctx.lineTo(-6,6); hctx.closePath(); hctx.fill();
         hctx.restore();
         hctx.save();
         hctx.font = '700 10px ui-monospace, Menlo, monospace';
-        hctx.fillStyle = f.color; hctx.textAlign = 'center';
+        hctx.fillStyle = marker; hctx.textAlign = 'center';
         hctx.fillText(`${f.code} ${km}km`, ix - c*38, iy - sn*22 + 3);
         hctx.restore();
         continue;
@@ -6409,12 +6429,12 @@
       hctx.save();
       hctx.font = '700 10.5px ui-monospace, Menlo, monospace';
       hctx.textAlign = 'center';
-      hctx.fillStyle = s.isPlayer ? '#f0a846' : isFriend ? '#7de0b4' : f.color;
+      hctx.fillStyle = marker;
       const kmTxt = s.isPlayer ? '' : ` ${Math.round(Math.hypot(s.x-player.x, s.z-player.z)*0.12)}km`;
       hctx.fillText(s.callsign + kmTxt, px, py - 8);
       hctx.fillStyle = 'rgba(5,10,18,0.75)';
       hctx.fillRect(px - bw/2, py - 4, bw, 4);
-      hctx.fillStyle = s.isPlayer ? '#3fb984' : isFriend ? '#5bd0a0' : f.color;
+      hctx.fillStyle = marker;
       hctx.fillRect(px - bw/2, py - 4, bw * clamp(s.hp/s.maxHp, 0, 1), 4);
       if (s.overheated) {
         hctx.fillStyle = '#ff6b4a'; hctx.font = '700 10px sans-serif';
@@ -6544,7 +6564,7 @@
     for (const ms of missiles) { rctx.fillStyle = '#ffd166'; rctx.fillRect(c+ms.x*sc-2, c+ms.z*sc-2, 4, 4); }
     for (const s of ships) {
       if (!s.alive) continue;
-      rctx.fillStyle = s.isPlayer ? '#3fb984' : s.team === player.team ? '#73e2b2' : config.mode === '7v7' ? '#ff9b86' : FACTIONS[s.faction].color;
+      rctx.fillStyle = s.team === player.team ? FRIENDLY_MARKER : HOSTILE_MARKER;
       rctx.beginPath(); rctx.arc(c+s.x*sc, c+s.z*sc, s.isPlayer ? 6 : 5, 0, Math.PI*2); rctx.fill();
     }
   }
@@ -6555,21 +6575,23 @@
   function renderHudScoreHeader() {
     const el = document.getElementById('hud-score-strip');
     const teams = [...new Set(ships.map(s => s.team))];
+    const playerTeam = ships.find(s => s.isPlayer)?.team;
     const parts = teams.map(t => {
       const ts = ships.filter(s => s.team === t);
       const f = FACTIONS[ts[0].faction];
+      const friendly = t === playerTeam;
+      const color = friendly ? FRIENDLY_MARKER : HOSTILE_MARKER;
       if (config.mode === '7v7') {
         const weight = ts.reduce((sum, s) => sum + FACTIONS[s.faction].battleRating, 0) / 10;
         const dots = ts.map(s => {
           const hull = FACTIONS[s.faction];
-          return `<span class="pip-dot ${s.alive ? '' : 'dead'}" style="--f-color:${hull.color}" title="${hull.name} · ${formatBattleRating(hull)}"></span>`;
+          return `<span class="pip-dot ${s.alive ? '' : 'dead'}" title="${hull.name} · ${formatBattleRating(hull)}"></span>`;
         }).join('');
-        const side = t === 0 ? '己方' : '敌方';
-        const color = t === 0 ? '#77bbff' : '#ff9b86';
+        const side = friendly ? '己方' : '敌方';
         return `<div class="faction-pip-group" style="--f-color:${color}"><span>${side} · ${weight.toFixed(1)}</span><div class="pip-dots">${dots}</div></div>`;
       }
       const dots = ts.map(s => `<span class="pip-dot ${s.alive ? '' : 'dead'}"></span>`).join('');
-      return `<div class="faction-pip-group" style="--f-color:${f.color}"><span>${f.code}</span><div class="pip-dots">${dots}</div></div>`;
+      return `<div class="faction-pip-group" style="--f-color:${color}"><span>${f.code}</span><div class="pip-dots">${dots}</div></div>`;
     });
     const mm = String(Math.floor(matchTime/60)).padStart(2,'0'), ss = String(Math.floor(matchTime%60)).padStart(2,'0');
     el.innerHTML = `${parts.slice(0, Math.ceil(parts.length/2)).join('')}<span class="hud-timer" id="hud-clock">${mm}:${ss}</span>${parts.slice(Math.ceil(parts.length/2)).join('')}`;
@@ -6596,8 +6618,13 @@
     document.getElementById('hud-heat-txt').textContent = p.overheated ? '过热锁定!' : `${Math.round(heatPct)}%`;
     const tb = document.getElementById('hud-heat-bar');
     tb.style.width = heatPct + '%'; tb.style.background = p.overheated || heatPct > 80 ? '#ff5945' : heatPct > 48 ? '#f0a846' : '#4da3ff';
-    document.getElementById('hud-fuel-txt').textContent = `${Math.round(p.fuel)}%`;
-    document.getElementById('hud-fuel-bar').style.width = p.fuel + '%';
+    const boost = afterburnerStatus(p, matchTime);
+    const boostBar = document.getElementById('hud-boost-bar');
+    document.getElementById('hud-boost-txt').textContent = boost.active > 0 ? `加力 ${boost.active.toFixed(1)}s`
+      : boost.cooldown > 0 ? `冷却 ${boost.cooldown.toFixed(1)}s` : '就绪';
+    const boostProgress = boost.active > 0 ? boost.active / AFTERBURNER.duration : 1 - boost.cooldown / AFTERBURNER.cooldown;
+    boostBar.style.width = `${clamp(boostProgress, 0, 1) * 100}%`;
+    boostBar.style.background = boost.active > 0 ? '#ffac57' : FRIENDLY_MARKER;
 
     const weaponLocked = p.venting || p.overheated;
     document.getElementById('ab-primary-name').textContent = SHORT_LABELS[p.primary] || PRIMARY_WEAPONS[p.primary].name;
@@ -7017,6 +7044,7 @@
     if (state === 'playing') {
       const p = ships.find(s => s.isPlayer && s.alive);
       if (e.code === 'KeyQ' && p) triggerSpecial(p);
+      if (!e.repeat && p && (e.code === 'ShiftLeft' || e.code === 'ShiftRight')) activateAfterburner(p, matchTime);
       if (e.code === 'KeyZ' && p) p.driftMode = !p.driftMode;
       if (e.code === 'KeyV') toggleCamMode();
     }
