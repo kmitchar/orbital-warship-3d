@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.33</title>
+<title>轨道防线 3D · 舰体版 R6.34</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1166,7 +1166,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.33]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.34]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4165,15 +4165,31 @@
 
     } else if (f.id === 'jp_cruiser') {
       const alloy = [0.53, 0.61, 0.71];
+      const ceramicWhite = [0.9, 0.91, 0.91], vermilion = [0.72, 0.075, 0.13];
       // A low pressure spine sits under the swept shoulders and open rear lattice.
-      drawPBRPart(P, meshOcta, 1, 0, 0, 0, 0, 0, 90, 16.5, 20, 0, hull, shade, 0.53, 0.38);
+      drawPBRPart(P, meshOcta, 1, 0, 0, 0, 0, 0, 90, 16.5, 20, 0, ceramicWhite, shade, 0.32, 0.42);
       drawPBRPart(P, meshTaper, 49, 0, 0, 0, 0, 0, 19, 15.8, 19, 5, shade, hull, 0.63, 0.40);
-      drawPBRPart(P, meshOcta, 8, 4.7, 0, 0, 0, 0, 58, 8.5, 17, 0, hull, stripe, 0.56, 0.32);
+      drawPBRPart(P, meshOcta, 8, 4.7, 0, 0, 0, 0, 58, 8.5, 17, 0, ceramicWhite, stripe, 0.32, 0.42);
       drawPBRPart(P, meshRing, 52, 0, 0, 0, 0, 0, 0.85, 11.8, 14.8, 6, stripe, hull, 0.48, 0.36);
       drawDockingPort3D(P, 58, 0, 0, 8.8, hull, gold);
+      // Thin enamel bands follow the same eight facets as the pressure shells.
+      for (const [x, width] of [[-39, 3.5], [-34.7, 0.8]]) {
+        drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, width, 16.62, 20.12,
+          6, vermilion, hull, 0.15, 0.43);
+      }
       for (const side of [-1, 1]) {
         drawPBRPart(P, meshOcta, 15, 0.5, side * 12, 0, -side * 0.23, 0, 42, 12.2, 12.6,
-          0, hull, stripe, 0.55, 0.33);
+          0, ceramicWhite, stripe, 0.36, 0.4);
+        // Roundels sit flush on the two upper facets of the raised spine.
+        const slope = (Math.SQRT2 - 1) * 0.5;
+        const badgeZ = side * 3.1, badgeY = 8.95 - slope * Math.abs(badgeZ);
+        const tilt = side * Math.atan(slope);
+        drawPBRPart(P, meshCyl, 13.5, badgeY + 0.055, badgeZ, tilt, 0, Math.PI / 2,
+          0.09, 4.9, 4.9, 6, [0.98, 0.98, 0.97], hull, 0.1, 0.4);
+        drawPBRPart(P, meshCyl, 13.5, badgeY + 0.115, badgeZ, tilt, 0, Math.PI / 2,
+          0.075, 3.28, 3.28, 6, vermilion, hull, 0.1, 0.4);
+        drawPBRPart(P, meshOcta, -39, 0, side * 13, 0, 0, 0, 3.8, 10.63, 12.63,
+          6, vermilion, hull, 0.15, 0.43);
         drawPBRPart(P, meshOcta, -27, 0, side * 13, 0, 0, 0, 34, 10.5, 12.5, 0, hull, shade, 0.56, 0.37);
         drawPBRPart(P, meshOcta, -7, -0.4, side * 24, 0, -side * 0.38, 0, 24, 8.3, 8.8, 5, shade, hull, 0.62, 0.34);
         drawPBRPart(P, meshOcta, -6, -0.3, side * 12, 0, 0, 0, 14, 9.2, 10.5,
