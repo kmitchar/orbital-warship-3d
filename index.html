@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.5</title>
+<title>轨道防线 3D · 舰体版 R6.6</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.5]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.6]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3501,7 +3501,8 @@
     },
     ru_mir: {
       main: [[90, 13.1, 0, 0.86, 7.5], [-32, 22.1, 0, 0.91, 16.5]],
-      secondary: [[56, 14.2, 6.8, 0.49, 6.0], [-8, 20.7, 7.4, 0.49, 7.0]],
+      // The pair nearest the drum covers the forward hemisphere.
+      secondary: [[-6, 11.7, 7.4, 0.49, 8.4], [56, 12.1, 6.8, 0.49, 6.0]],
       pods: [[38, 13.2, 7.0, 0.73, 6.5], [-60, 15.7, 6.0, 0.70, 9.0]],
     },
     eu_titan: {
@@ -4457,11 +4458,9 @@
       for (const side of [-1, 1]) {
         drawSupportedSolarWing(P, 70, 5.1, side * 46, 30, 9.5, -side * solarTilt,
           70, 1.8, side * 46, sc, sb, gold, dmg);
-        for (const [x, y, zOffset, size, deck] of TITAN_TURRET_MOUNTS.ru_mir.secondary) {
+        for (const [row, [x, y, zOffset, size, deck]] of TITAN_TURRET_MOUNTS.ru_mir.secondary.entries()) {
           drawMirSaddle(x, y, side * zOffset, size, deck);
-          const isAftMount = x < 0;
-          const aimsAft = Math.cos(secYaw) < 0;
-          const mountYaw = aimsAft === isAftMount ? secYaw : (isAftMount ? Math.PI : 0);
+          const mountYaw = row === batteryRow(secYaw) ? secYaw : 0;
           drawSecondaryTurret3D(P, x, y, side * zOffset, mountYaw, ship.secondary || 'sec_rail',
             stripe, gold, hull, size);
         }
@@ -5147,12 +5146,16 @@
     ];
   }
 
+  function batteryRow(relativeYaw) {
+    return Math.cos(relativeYaw) >= 0 ? 0 : 1;
+  }
+
   function primaryMuzzle(ship) {
     const mounts = TITAN_TURRET_MOUNTS[ship.faction];
     if (!mounts) {
       return [ship.x + Math.cos(ship.aimAngle) * 32, 7.5, ship.z + Math.sin(ship.aimAngle) * 32];
     }
-    const row = Math.cos(ship.aimAngle - ship.angle) >= 0 ? 0 : 1;
+    const row = batteryRow(ship.aimAngle - ship.angle);
     const optical = ship.primary === 'laser' || ship.primary === 'plasma_beam';
     const recoil = optical ? 0 : ship.recoil * (row === 0 ? 1 : 0.85) * 3.2;
     return titanMuzzle(ship, mounts.main[row], ship.aimAngle, PRIMARY_MUZZLE_REACH[ship.primary] - recoil, 2.65);
@@ -5241,7 +5244,7 @@
     ship.secCd = sw.cooldown;
     ship.heat = Math.min(ship.heatCap, ship.heat + sw.heat);
 
-    const row = Math.cos(aimAng - ship.angle) >= 0 ? 0 : 1;
+    const row = batteryRow(aimAng - ship.angle);
     const mount = TITAN_TURRET_MOUNTS[ship.faction].secondary[row];
     const optical = sw.id === 'sec_pulse' || sw.id === 'sec_emp';
     const reach = optical ? 8.8 : 4.8 + (sw.id === 'sec_rail' ? 14.2 : 9.4) * 0.94;
