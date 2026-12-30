@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.14</title>
+<title>轨道防线 3D · 舰体版 R6.15</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.14]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.15]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4047,9 +4047,9 @@
       // Axially separated hoops counter-rotate. Each carries two opposing solar blades.
       const rotor = m4.create(), local = m4.create(), wing = m4.create();
       const segments = 18;
-      for (const [ringX, radius, rate, phase, wingSpan, collar] of [
-        [-56, 25, 1, Math.PI / 4, 16, stripe],
-        [-71, 20, -0.75, -Math.PI / 4, 12, gold]
+      for (const [ringX, radius, rate, phase, wingSpan, wingWidth, panelCount, collar] of [
+        [-56, 25, 1, Math.PI / 4, 24, 12.8, 3, stripe],
+        [-71, 20, -0.75, -Math.PI / 4, 19, 12, 2, gold]
       ]) {
         const spin = phase + rate * timeNow * Math.PI * 2 / 52;
         m4.fromTRS(local, ringX, 0, 0, spin, 0, 0, 1, 1, 1);
@@ -4069,12 +4069,21 @@
           const center = radius + 3 + wingSpan / 2;
           m4.fromTRS(local, 0, y * center, z * center, angle, 0, 0, 1, 1, 1);
           m4.mul(wing, rotor, local);
-          drawStrut(wing, 0, -wingSpan / 2 - 3, 0, 0, 0, 0, 1.2, steel);
-          drawPBRPart(wing, meshBox, 0, 0, 0, 0, 0, 0, 11, wingSpan, 0.36, 3, sc, sb, 0.32, 0.26,
-            0, dmg, [0, 0, 0], 1.4, wingSpan / 5);
+          const halfWidth = wingWidth * 0.5, halfSpan = wingSpan * 0.5;
+          const pitch = wingSpan / panelCount, gap = 0.65;
+          drawStrut(wing, 0, -halfSpan - 3, -0.4, 0, halfSpan, -0.4, 0.9, steel);
+          for (let panel = 0; panel < panelCount; panel++) {
+            const centerY = -halfSpan + (panel + 0.5) * pitch;
+            drawPBRPart(wing, meshBox, 0, centerY, 0, 0, 0, 0,
+              wingWidth, pitch - gap, 0.36, 3, sc, sb, 0.32, 0.26, 0, dmg, [0, 0, 0], 1.5, pitch / 5);
+            if (panel > 0) {
+              const joinY = -halfSpan + panel * pitch;
+              drawStrut(wing, -halfWidth, joinY, 0, halfWidth, joinY, 0, 0.38, steel);
+            }
+          }
           for (const edge of [-1, 1]) {
-            drawStrut(wing, edge * 5.5, -wingSpan / 2, 0, edge * 5.5, wingSpan / 2, 0, 0.46, steel);
-            drawStrut(wing, -5.5, edge * wingSpan / 2, 0, 5.5, edge * wingSpan / 2, 0, 0.46, collar);
+            drawStrut(wing, edge * halfWidth, -halfSpan, 0, edge * halfWidth, halfSpan, 0, 0.46, steel);
+            drawStrut(wing, -halfWidth, edge * halfSpan, 0, halfWidth, edge * halfSpan, 0, 0.46, collar);
           }
         }
       }
