@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.25</title>
+<title>轨道防线 3D · 舰体版 R6.26</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.25]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.26]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1153,7 +1153,7 @@
     <div class="wot-banner-card wot-help-popover hidden" id="help-popover">
       <div class="section-label"><span>操作控制</span><span class="code">INPUT</span></div>
       <div><kbd>WASD</kbd>RCS 推进 / 转向 / 侧移</div>
-      <div><kbd>左键</kbd>主炮 · <kbd>右键</kbd>副炮 · 防空自动拦截导弹</div>
+      <div><kbd>左键</kbd>主炮 · <kbd>右键</kbd>副炮 · 区域防空自动拦截射程内的敌方导弹</div>
       <div><kbd>Q</kbd>阵营战术技能 · <kbd>Shift</kbd>加力燃烧室</div>
       <div><kbd>V</kbd>追尾 / 战术视角 · <kbd>Z</kbd>惯性漂移</div>
       <div style="margin-top:4px;color:#9ab4ce;font-size:9.5px">机库内拖拽 360° 检视，滚轮自由缩放。</div>
@@ -1183,7 +1183,7 @@
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
           <div class="wot-eq-label">防空 [自动]</div>
-          <span>近防拦截</span>
+          <span>区域防空</span>
         </div>
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
@@ -1256,7 +1256,7 @@
       </div>
       <div class="ab-box ready" id="ab-defense">
         <div class="ab-key">自动</div>
-        <div class="ab-name">近防拦截</div>
+        <div class="ab-name">区域防空</div>
         <div class="ab-val" id="ab-defense-val">待命</div>
       </div>
       <div class="ab-box ready" id="ab-special">
@@ -5651,7 +5651,8 @@
     let nearest = ship.isTitan ? 242 : 200;
     let target = -1;
     for (const [index, missile] of missiles.entries()) {
-      if (missile.team === ship.team || missile.fuse > 0 || missile.decoyed) continue;
+      // Cover nearby allied ships and intercept hostile missiles regardless of their guidance state.
+      if (missile.team === ship.team) continue;
       const distance = Math.hypot(missile.x - ship.x, missile.z - ship.z);
       if (distance < nearest) {
         nearest = distance;
