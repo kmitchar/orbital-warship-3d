@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.22</title>
+<title>轨道防线 3D · 舰体版 R6.23</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.22]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.23]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5998,18 +5998,10 @@
    * ================================================================ */
   const smoothCam = { eye: [-1515, 145, 0], target: [-1090, -10, 0], angle: 0 };
 
-  function drawOrbitalDryDock(eye, fov, aspect) {
-    const distance = Math.hypot(eye[0], eye[1], eye[2]);
-    const depth = 410;
-    const viewHeight = (distance + depth) * Math.tan(fov * 0.5);
-    const across = viewHeight * Math.min(aspect * 0.48, 0.94);
-    const rise = viewHeight * 0.46;
-    // Keep the background berth behind the preview when the showcase camera orbits.
+  function drawOrbitalDryDock() {
+    // Fixed berth in hangar world space. Camera motion only changes its projection.
     const dock = m4.create();
-    const origin = [0, 1, 2].map(i =>
-      -viewMat[i * 4 + 2] * depth + viewMat[i * 4] * across + viewMat[i * 4 + 1] * rise
-    );
-    m4.fromTRS(dock, ...origin, 0, -hangarYaw + 0.40, -0.08, 1, 1, 1);
+    m4.fromTRS(dock, -540, -175, -770, 0, -0.34, -0.08, 1, 1, 1);
 
     const beam = [0.25, 0.32, 0.41], armor = [0.34, 0.40, 0.48];
     const dark = [0.13, 0.19, 0.25], brass = [0.62, 0.39, 0.14];
@@ -6227,7 +6219,7 @@
       };
       if (hangarView === 'ship') {
         gl.uniform1i(locPBR.uScarCount, 0);
-        drawOrbitalDryDock(eye, fov, aspect);
+        drawOrbitalDryDock();
       }
       renderStation3D(preview, 1.38, time);
     } else {
