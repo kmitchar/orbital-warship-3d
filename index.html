@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R5.0</title>
+<title>轨道防线 3D · 舰体版 R5.1</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1062,7 +1062,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R5.0]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R5.1]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1422,7 +1422,7 @@
       color: '#e86152', stripeRGB: [0.73, 0.13, 0.09], goldRGB: [0.96, 0.61, 0.23],
       hullRGB: [0.73, 0.76, 0.81], shadeRGB: [0.39, 0.43, 0.49],
       solarRGB: [0.034, 0.17, 0.44], solarBusRGB: [0.78, 0.52, 0.22],
-      role: '长主脊与宽肩装甲舱由开放式桁架连接。双主炮与两舷副炮分层布置，三组推进器沿舰尾错列。',
+      role: '核心筒外设双环舷架与四组径向太阳翼，开放式桁架连接两侧装甲舱。',
       specialName: '穿甲齐鸣',
       specialDesc: '<strong>[Q] 穿甲齐鸣：</strong>双主炮同步齐射 6 发高初速穿甲弹。',
       hp: 3320, armor: 0.21, thrust: 262, strafe: 193, turnRate: 0.48, turretRate: 2.16, maxSpeed: 216,
@@ -3910,8 +3910,34 @@
       drawPBRPart(P, meshCyl, 68, 0, 0, 0, 0, 0, 5, 13.5, 13.5, 8, shade, gold, 0.34, 0.23);
       drawDockingPort3D(P, 71.5, 0, 0, 11, hull, gold);
 
-      // Open structural bays separate the armor shoulders from the centerline.
       const steel = [0.64, 0.69, 0.76];
+      // The annular truss surrounds the midship pressure module.
+      const ringX = 4, ringRadius = 47, ringSegments = 24;
+      for (let i = 0; i < ringSegments; i++) {
+        const a = i * Math.PI * 2 / ringSegments;
+        const b = (i + 1) * Math.PI * 2 / ringSegments;
+        const y = ringRadius * Math.cos(a), z = ringRadius * Math.sin(a);
+        const nextY = ringRadius * Math.cos(b), nextZ = ringRadius * Math.sin(b);
+        for (const x of [ringX - 3, ringX + 3]) {
+          drawStrut(P, x, y, z, x, nextY, nextZ, 1.10, steel);
+        }
+        drawStrut(P, ringX - 3, y, z, ringX + 3, y, z, 0.82, steel);
+        drawStrut(P, ringX - 3, y, z, ringX + 3, nextY, nextZ, 0.64, steel);
+      }
+      for (let i = 0; i < 4; i++) {
+        const angle = Math.PI / 4 + i * Math.PI / 2;
+        const y = Math.cos(angle), z = Math.sin(angle);
+        for (const x of [ringX - 3, ringX + 3]) {
+          drawStrut(P, x, y * 9, z * 9, x, y * ringRadius, z * ringRadius, 1.36, steel);
+          drawStrut(P, x, y * ringRadius, z * ringRadius, ringX, y * 58, z * 58, 0.84, steel);
+        }
+        // Solar blankets rotate about their local radial-boom hinges.
+        const wing = m4.create(), hinge = m4.create();
+        m4.fromTRS(hinge, ringX, y * 58, z * 58, angle, 0, 0, 1, 1, 1);
+        m4.mul(wing, P, hinge);
+        drawSolarWing3D(wing, 0, 0, 0, 25, 10, solarTilt * 0.35, sc, sb, gold, dmg);
+      }
+      // Open structural bays separate the armor shoulders from the centerline.
       drawTruss3D(P, -49, 49, 15, 0, 4.6, steel);
       drawTruss3D(P, -68, 68, -21, 0, 5.4, steel);
       for (const side of [-1, 1]) {
