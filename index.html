@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.38</title>
+<title>轨道防线 3D · 舰体版 R6.39</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -121,7 +121,19 @@
   .wot-prank { font-size: 10.5px; color: #a9c0d8; letter-spacing: 0.06em; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 
   /* Iconic Centered Orange BATTLE! Cluster */
+  .battle-option-panel {
+    position: absolute; top: calc(100% + 8px); z-index: 30;
+    box-sizing: border-box; width: min(290px, calc(100vw - 24px)); max-height: 64vh;
+    overflow: auto; background: #111d2d; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65); pointer-events: auto;
+  }
+  .battle-option-panel.mode-panel { left: 0; }
+  .battle-option-panel.orbit-panel { right: 0; }
+  .battle-option-panel[hidden] { display: none; }
+  @media (max-width: 640px) {
+    .battle-option-panel.mode-panel, .battle-option-panel.orbit-panel { left: 50%; right: auto; transform: translateX(-50%); }
+  }
   .wot-battle-cluster {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1129,10 +1141,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>
       <span>参数</span>
     </button>
-    <button class="wot-rail-btn active" id="rail-scenario-btn" type="button" title="作战想定">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2.2"/></svg>
-      <span>想定</span>
-    </button>
     <button class="wot-rail-btn" id="rail-view-btn" type="button" title="切换武器特写">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
       <span>特写</span>
@@ -1153,22 +1161,54 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.38]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.39]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
 
     <!-- Centered Iconic Orange BATTLE! Cluster -->
     <div class="wot-battle-cluster">
-      <button class="wot-side-pill" id="top-mode-pill" type="button" title="切换交战规模">
+      <button class="wot-side-pill" id="top-mode-pill" type="button" title="作战模式" aria-expanded="false" aria-controls="top-mode-panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7l-8-4Z"/></svg>
         <span class="mono" id="top-mode-txt">自定义</span>
       </button>
       <button class="launch-btn" id="launch-btn" type="button">战斗！</button>
-      <button class="wot-side-pill amber" id="top-orbit-pill" type="button" title="切换作战轨道">
+      <button class="wot-side-pill amber" id="top-orbit-pill" type="button" title="轨道环境" aria-expanded="false" aria-controls="top-orbit-panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"/></svg>
         <span id="top-orbit-txt">晨昏</span>
       </button>
+      <section class="wot-banner-card right battle-option-panel mode-panel" id="top-mode-panel" hidden>
+        <div class="section-label"><span>作战模式</span><span class="code" id="mode-code-tag">自定义</span></div>
+        <div class="slot-group">
+          <div class="seg-row" id="mode-row">
+            <button class="seg-btn active" data-mode="custom" type="button">自定义</button>
+            <button class="seg-btn" data-mode="7v7" type="button">标准对局 7v7</button>
+            <button class="seg-btn" data-mode="ffa" type="button">混战</button>
+          </div>
+        </div>
+        <div class="slot-group" id="standard-match-rule" style="display:none">
+          <div class="slot-title"><span>跨阵营混编 · 按队伍总权重匹配</span></div>
+        </div>
+        <div class="slot-group" id="custom-roster">
+          <div class="slot-title"><span>自定义编队</span><span id="custom-roster-count"></span></div>
+          <div id="custom-flagship" class="custom-flagship"></div>
+          <div class="custom-roster-header"><span>舰体</span><span>友军</span><span>敌军</span></div>
+          <div id="custom-roster-list" class="custom-roster-list"></div>
+          <div id="custom-roster-status" class="custom-flagship" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="wot-banner-card right orbit-card battle-option-panel orbit-panel" id="top-orbit-panel" hidden>
+        <div class="section-label"><span>轨道环境</span><span class="code" id="orbit-alt-tag">408KM</span></div>
+        <div class="seg-row" id="orbit-row">
+          <button class="seg-btn active" data-orbit="leo" type="button">近地晨昏</button>
+          <button class="seg-btn" data-orbit="polar" type="button">极地极光</button>
+          <button class="seg-btn" data-orbit="lunar" type="button">月球轨道</button>
+          <button class="seg-btn" data-orbit="mars" type="button">火星轨道</button>
+          <button class="seg-btn" data-orbit="saturn" type="button">土星轨道</button>
+          <button class="seg-btn" data-orbit="jupiter" type="button">木星轨道</button>
+          <button class="seg-btn" data-orbit="venus" type="button">金星轨道</button>
+        </div>
+      </section>
     </div>
 
     <!-- Right Resource / Telemetry Strip + Accent Mute Button -->
@@ -1192,40 +1232,7 @@
       </section>
     </aside>
 
-    <aside class="wot-float-right" id="float-right">
-      <section class="wot-banner-card right">
-        <div class="section-label"><span>作战模式</span><span class="code" id="mode-code-tag">自定义</span></div>
-        <div class="slot-group">
-          <div class="seg-row" id="mode-row">
-            <button class="seg-btn active" data-mode="custom" type="button">自定义</button>
-            <button class="seg-btn" data-mode="7v7" type="button">标准对局 7v7</button>
-            <button class="seg-btn" data-mode="ffa" type="button">混战</button>
-          </div>
-        </div>
-        <div class="slot-group" id="standard-match-rule" style="display:none">
-          <div class="slot-title"><span>跨阵营混编 · 按队伍总权重匹配</span></div>
-        </div>
-        <div class="slot-group" id="custom-roster">
-          <div class="slot-title"><span>自定义编队</span><span id="custom-roster-count"></span></div>
-          <div id="custom-flagship" class="custom-flagship"></div>
-          <div class="custom-roster-header"><span>舰体</span><span>友军</span><span>敌军</span></div>
-          <div id="custom-roster-list" class="custom-roster-list"></div>
-          <div id="custom-roster-status" class="custom-flagship" aria-live="polite"></div>
-        </div>
-      </section>
-      <section class="wot-banner-card right orbit-card">
-        <div class="section-label"><span>轨道环境</span><span class="code" id="orbit-alt-tag">408KM</span></div>
-        <div class="seg-row" id="orbit-row">
-          <button class="seg-btn active" data-orbit="leo" type="button">近地晨昏</button>
-          <button class="seg-btn" data-orbit="polar" type="button">极地极光</button>
-          <button class="seg-btn" data-orbit="lunar" type="button">月球轨道</button>
-          <button class="seg-btn" data-orbit="mars" type="button">火星轨道</button>
-          <button class="seg-btn" data-orbit="saturn" type="button">土星轨道</button>
-          <button class="seg-btn" data-orbit="jupiter" type="button">木星轨道</button>
-          <button class="seg-btn" data-orbit="venus" type="button">金星轨道</button>
-        </div>
-      </section>
-    </aside>
+
 
     <div class="wot-banner-card wot-help-popover hidden" id="help-popover">
       <div class="section-label"><span>操作控制</span><span class="code">INPUT</span></div>
@@ -7560,23 +7567,41 @@
   document.querySelectorAll('#mode-row .seg-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#mode-row .seg-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active'); config.mode = b.dataset.mode; renderHangarUI();
+    if (config.mode !== 'custom') {
+      setBattleMenu(null);
+      document.getElementById('top-mode-pill').focus();
+    }
   }));
   document.querySelectorAll('#orbit-row .seg-btn').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#orbit-row .seg-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active'); config.orbit = b.dataset.orbit; renderHangarUI();
+    setBattleMenu(null);
+    document.getElementById('top-orbit-pill').focus();
   }));
-  // Top bar quick-cycle pills matching WoT Blitz flank buttons
-  document.getElementById('top-mode-pill').addEventListener('click', () => {
-    const order = Object.keys(MODE_LABELS);
-    config.mode = order[(order.indexOf(config.mode) + 1) % order.length];
-    document.querySelectorAll('#mode-row .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.mode === config.mode));
-    renderHangarUI();
+  const battleMenus = ['mode', 'orbit'].map(name => ({
+    name, button: document.getElementById(`top-${name}-pill`),
+    panel: document.getElementById(`top-${name}-panel`)
+  }));
+  function setBattleMenu(name) {
+    for (const menu of battleMenus) {
+      const open = menu.name === name;
+      menu.panel.hidden = !open;
+      menu.button.setAttribute('aria-expanded', String(open));
+    }
+  }
+  for (const menu of battleMenus) {
+    menu.button.addEventListener('click', () => setBattleMenu(menu.panel.hidden ? menu.name : null));
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!battleMenus.some(menu => menu.button.contains(e.target) || menu.panel.contains(e.target))) setBattleMenu(null);
   });
-  document.getElementById('top-orbit-pill').addEventListener('click', () => {
-    const order = Object.keys(ORBITS);
-    config.orbit = order[(order.indexOf(config.orbit) + 1) % order.length];
-    document.querySelectorAll('#orbit-row .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.orbit === config.orbit));
-    renderHangarUI();
+  document.addEventListener('keydown', e => {
+    if (state !== 'hangar' || e.code !== 'Escape') return;
+    const open = battleMenus.find(menu => !menu.panel.hidden);
+    if (open) {
+      setBattleMenu(null);
+      open.button.focus();
+    }
   });
 
   // Left vertical rail & carousel filter toggles
@@ -7585,13 +7610,7 @@
     const col = el.classList.toggle('collapsed');
     document.getElementById('rail-stats-btn').classList.toggle('active', !col);
   };
-  const toggleRightScenario = () => {
-    const el = document.getElementById('float-right');
-    const col = el.classList.toggle('collapsed');
-    document.getElementById('rail-scenario-btn').classList.toggle('active', !col);
-  };
   document.getElementById('rail-stats-btn').addEventListener('click', toggleLeftStats);
-  document.getElementById('rail-scenario-btn').addEventListener('click', toggleRightScenario);
   const filterButton = document.getElementById('carousel-filter-btn');
   const filterPanel = document.getElementById('ship-filter-panel');
   function setShipFilterOpen(open) {
