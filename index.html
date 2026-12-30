@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.35</title>
+<title>轨道防线 3D · 舰体版 R6.36</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1166,7 +1166,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.35]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.36]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -7659,6 +7659,16 @@
     if (e.button === 0) mouse.down = false;
     if (e.button === 2) mouse.rdown = false;
   });
+  const shipCarousel = document.getElementById('faction-grid');
+  shipCarousel.addEventListener('wheel', e => {
+    // Keep browser zoom shortcuts and leave native horizontal trackpad scrolling alone.
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    if (shipCarousel.scrollWidth <= shipCarousel.clientWidth) return;
+    const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? shipCarousel.clientWidth : 1;
+    e.preventDefault();
+    shipCarousel.scrollLeft += e.deltaY * unit;
+  }, { passive: false });
+
   glCanvas.addEventListener('wheel', e => {
     if (state === 'hangar') {
       e.preventDefault();
