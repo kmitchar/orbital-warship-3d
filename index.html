@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.34</title>
+<title>轨道防线 3D · 舰体版 R6.35</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1166,7 +1166,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.34]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.35]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1437,7 +1437,7 @@
    * ================================================================ */
   const FACTIONS = {
     cn: {
-      id: 'cn', battleRating: 38, nation: 'cn', isTitan: false, short: '中', code: 'CN',
+      id: 'cn', battleRating: 38, nation: 'cn', shipClass: 'std', isTitan: false, short: '中', code: 'CN',
       agency: 'CNSA · ORBITAL COMBAT CORE', hullCode: 'CN-TG5',
       name: '中国 · 天宫-V', shipTitle: '天宫-V 武装核心站', callsign: 'TIANGONG',
       color: '#e05248', stripeRGB: [0.76, 0.10, 0.08], goldRGB: [1.0, 0.62, 0.14],
@@ -1452,7 +1452,7 @@
       stats: { hull: 78, fire: 76, mob: 78, therm: 86 }
     },
     us: {
-      id: 'us', battleRating: 33, nation: 'us', isTitan: false, short: '美', code: 'US',
+      id: 'us', battleRating: 33, nation: 'us', shipClass: 'std', isTitan: false, short: '美', code: 'US',
       agency: 'USSF / NASA · INTEGRATED TRUSS', hullCode: 'US-ISS9',
       name: '美国 · 自由-IX', shipTitle: '自由-IX 桁架巡洋站', callsign: 'LIBERTY',
       color: '#4d94f0', stripeRGB: [0.10, 0.30, 0.70], goldRGB: [1.0, 0.60, 0.14],
@@ -1467,7 +1467,7 @@
       stats: { hull: 72, fire: 80, mob: 74, therm: 74 }
     },
     ru: {
-      id: 'ru', battleRating: 34, nation: 'ru', isTitan: false, short: '俄', code: 'RU',
+      id: 'ru', battleRating: 34, nation: 'ru', shipClass: 'std', isTitan: false, short: '俄', code: 'RU',
       agency: 'ROSCOSMOS · BASTION MODULE', hullCode: 'RU-ZV8',
       name: '俄罗斯 · 星辰-M', shipTitle: '星辰-M 轨道堡垒', callsign: 'ZVEZDA',
       color: '#d9943d', stripeRGB: [0.76, 0.32, 0.08], goldRGB: [0.92, 0.54, 0.18],
@@ -1482,7 +1482,7 @@
       stats: { hull: 84, fire: 74, mob: 52, therm: 66 }
     },
     eu: {
-      id: 'eu', battleRating: 38, nation: 'eu', isTitan: false, short: '欧', code: 'EU',
+      id: 'eu', battleRating: 38, nation: 'eu', shipClass: 'std', isTitan: false, short: '欧', code: 'EU',
       agency: 'ESA · COLUMBUS PRECISION RIG', hullCode: 'EU-CLX',
       name: '欧洲 · 哥伦布-X', shipTitle: '哥伦布-X 精密实验舰', callsign: 'COLUMBUS',
       color: '#3aa9c9', stripeRGB: [0.08, 0.34, 0.68], goldRGB: [0.88, 0.78, 0.54],
@@ -7306,10 +7306,6 @@
     armor: '惠普尔', radiator: '散热翼', capacitor: '电容组', ciws: '近防阵', reactor: '反应堆', fcs_array: '火控阵'
   };
 
-  const ROLE_TAGS = {
-    cn: '均衡', us: '火力', ru: '堡垒', eu: '游击', jp_cruiser: '巡洋舰',
-    cn_titan: '战列舰', cn_changzheng: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', ru_mir: '战列舰', eu_titan: '战列舰'
-  };
   const TIER_TAGS = {
     cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I',
     cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
@@ -7442,7 +7438,7 @@
         ${STATION_THUMBS[f.id] ? `<img class="f-thumb" src="${STATION_THUMBS[f.id]}" alt="${f.shipTitle}" />` : ''}
         <div class="f-card-top">
           <span class="f-tier"><i></i>${f.code}·${TIER_TAGS[f.id]}</span>
-          <span class="f-role-tag">${ROLE_TAGS[f.id]}</span>
+          <span class="f-role-tag">${SHIP_CLASS_NAMES[shipClass(f)]}</span>
         </div>
         <div class="f-card-bot">
           <span class="f-name">${f.shipTitle.split(' ')[0]}</span>
