@@ -3812,12 +3812,20 @@
         for (const bx of [-44, -22, 6, 46]) {
           drawPBRPart(P, meshBox, bx, 3.2, 0, 0, 0, 0, 3.4, 1.4, 36, 1, [0.70,0.74,0.80], gold, 0.86, 0.30);
         }
-        // 8 Enormous Copper-Gold SAW Solar Sails (4 per side along x=-10 truss!)
-        drawSolarWing3D(P, -10, 1.8, sgn * 52, 54, 14.2, solarTilt, sc, sb, gold, dmg);
-        drawSolarWing3D(P, -10, 1.8, sgn * 72, 52, 13.6, solarTilt, sc, sb, gold, dmg);
-        drawSolarWing3D(P, -10, 1.8, sgn * 92, 46, 12.6, -solarTilt, sc, sb, gold, dmg);
-        // Forward auxiliary SAW wings on x=+30 truss
-        drawSolarWing3D(P,  30, 1.5, sgn * 48, 34, 10.6, -solarTilt, sc, sb, gold, dmg);
+        // Raise the hinges above the truss so the tilted wings clear its longerons.
+        const arraySteel = [0.78, 0.82, 0.87];
+        for (const [x, y, z, span, width, tilt, halfTruss] of [
+          [-10, 6.0, 55, 46, 14.2, solarTilt, 2.98],
+          [-10, 6.0, 74, 52, 13.6, solarTilt, 2.98],
+          [-10, 6.0, 93, 46, 12.6, -solarTilt, 2.98],
+          [ 30, 5.0, 48, 21, 10.6, -solarTilt, 2.50]
+        ]) {
+          const hingeZ = sgn * z;
+          for (const side of [-1, 1]) {
+            drawStrut(P, x + side * halfTruss, halfTruss, hingeZ, x, y, hingeZ, 0.72, arraySteel);
+          }
+          drawSolarWing3D(P, x, y, hingeZ, span, width, tilt, sc, sb, gold, dmg);
+        }
         // Giant white ammonia radiator sheets extending aft from x=-34
         drawPBRPart(P, meshBox, -36, 0, sgn * 42, 0, 0, 0, 18, 0.65, 24 * radScale, 4, [0.92,0.94,0.98], hull, 0.24, 0.32, heatR, 0, [0,0,0], 1.8, 1.8);
         drawStrut(P, -36, 0, sgn * 30, -10, 0, sgn * 30, 1.2, [0.70,0.74,0.80]);
