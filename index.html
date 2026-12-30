@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.9</title>
+<title>轨道防线 3D · 舰体版 R6.10</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.9]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.10]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5445,6 +5445,50 @@
     return [(c[0]/c[3] * 0.5 + 0.5) * viewW, (0.5 - c[1]/c[3] * 0.5) * viewH, c[3]];
   }
 
+  function updateCloseInDefense(ship) {
+    if (ship.ciwsCd > 0) return;
+    let nearest = ship.isTitan ? 230 : 190;
+    let target = -1;
+    for (const [index, missile] of missiles.entries()) {
+      if (missile.team === ship.team || missile.fuse > 0 || missile.decoyed) continue;
+      const distance = Math.hypot(missile.x - ship.x, missile.z - ship.z);
+      if (distance < nearest) {
+        nearest = distance;
+        target = index;
+      }
+    }
+    if (target < 0) return;
+    const missile = missiles[target];
+    ship.ciwsCd = 0.32 / ship.ciwsRate;
+    missile.hp -= 13 * ship.ciwsRate;
+
+    const direction = Math.atan2(missile.z - ship.z, missile.x - ship.x);
+    const side = Math.sin(direction - ship.angle) < 0 ? -1 : 1;
+    const offset = ship.isTitan ? 15 : 8;
+    const x = ship.x - Math.sin(ship.angle) * offset * side;
+    const y = (ship.y3d || 0) + (ship.isTitan ? 9 : 7);
+    const z = ship.z + Math.cos(ship.angle) * offset * side;
+    spawnParticles(x, y, z, 2, { speedMin: 10, speedMax: 35, color: [2.1, 1.6, 0.85], size: 7, life: 0.11 });
+    for (let shot = 0; shot < 3; shot++) {
+      const spread = (shot - 1) * 3;
+      const duration = 0.19 + shot * 0.045;
+      beams.push({
+        x1: x, y1: y, z1: z,
+        x2: missile.x - Math.sin(direction) * spread, y2: missile.y, z2: missile.z + Math.cos(direction) * spread,
+        color: [2.25, 1.43, 0.48], width: 2.15,
+        tracerTime: 0.19, life: duration, maxLife: duration
+      });
+    }
+    const destroyed = missile.hp <= 0;
+    spawnParticles(missile.x, missile.y, missile.z, destroyed ? 11 : 3, {
+      color: [1.85, 0.94, 0.34], size: destroyed ? 12 : 5, life: destroyed ? 0.32 : 0.13
+    });
+    if (destroyed) {
+      missiles.splice(target, 1);
+      if (ship.isPlayer) stats.intercepts++;
+    }
+  }
+
   function updateSim(dt) {
     time += dt;
     if (state !== 'playing') return;
@@ -5568,20 +5612,7 @@
       s.heat = Math.max(0, s.heat - s.coolRate * empSlow * (s.venting ? 2.6 : 1.0) * dt);
       if (s.overheated && s.heat <= s.heatCap * 0.35) s.overheated = false;
 
-      // Passive CIWS interception
-      if (s.ciwsCd <= 0) {
-        for (let i = missiles.length - 1; i >= 0; i--) {
-          const m = missiles[i];
-          if (m.team === s.team || m.fuse > 0) continue;
-          if (Math.hypot(m.x - s.x, m.z - s.z) < (s.isTitan ? 215 : 175)) {
-            s.ciwsCd = 0.32 / s.ciwsRate;
-            m.hp -= 12 * s.ciwsRate;
-            beams.push({ x1: s.x, y1: 6, z1: s.z, x2: m.x, y2: m.y, z2: m.z, color: [1.5, 1.3, 0.7], width: 1.5, life: 0.08, maxLife: 0.08 });
-            if (m.hp <= 0) { spawnParticles(m.x, m.y, m.z, 7, { color: [1.6, 0.9, 0.4], size: 10, life: 0.28 }); missiles.splice(i, 1); if (s.isPlayer) stats.intercepts++; }
-            break;
-          }
-        }
-      }
+      updateCloseInDefense(s);
     }
 
     // Ship collision separation
@@ -6037,6 +6068,21 @@
       }
       // Beams
       for (const b of beams) {
+        if (b.tracerTime) {
+          const t = 1 - b.life / b.tracerTime;
+          if (t <= 0) continue;
+          const head = Math.min(t * 1.35, 1);
+          const tail = Math.max(t * 1.35 - 0.26, 0);
+          if (tail >= head) continue;
+          const dx = b.x2 - b.x1, dy = b.y2 - b.y1, dz = b.z2 - b.z1;
+          const center = (head + tail) * 0.5;
+          const dist = Math.hypot(dx, dy, dz) * (head - tail);
+          const mesh = m4.create();
+          m4.fromTRS(mesh, b.x1 + dx * center, b.y1 + dy * center, b.z1 + dz * center,
+            0, -Math.atan2(dz, dx), Math.atan2(dy, Math.hypot(dx, dz)), dist, b.width, b.width);
+          drawFxMesh(meshCyl, mesh, b.color, 0.92, 1);
+          continue;
+        }
         const a = Math.max(0, b.life / b.maxLife);
         const dist = Math.hypot(b.x2 - b.x1, b.z2 - b.z1);
         const ang = Math.atan2(b.z2 - b.z1, b.x2 - b.x1);
