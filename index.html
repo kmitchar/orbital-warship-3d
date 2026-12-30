@@ -3338,13 +3338,48 @@
     }
   }
 
-  // Mounts are ordered bow to stern. Secondary mounts are mirrored on both sides.
+  // Mounts are ordered bow to stern. Side batteries are mirrored.
+  // Each turret entry ends with the height where its foundation meets the hull.
   const TITAN_TURRET_MOUNTS = {
-    cn_titan: { main: [[30,19,0,0.86], [-14,22,0,0.88]], secondary: [[26,8.5,21,0.48], [-36,9.2,21,0.48]] },
-    us_titan: { main: [[30,12.4,0,0.86], [-16,15.4,0,0.88]], secondary: [[36,8.3,27,0.48], [-26,9.1,27,0.48]] },
-    ru_titan: { main: [[22,12,0,0.88], [-16,17,0,0.9]], secondary: [[28,8.2,34,0.5], [-28,11.6,22,0.48]] },
-    eu_titan: { main: [[24,8.8,0,0.86], [-20,12.8,0,0.88]], secondary: [[26,8.5,35,0.48], [-20,8.5,35,0.48]] },
+    cn_titan: {
+      main: [[30, 22.2, 0, 0.86, 16.4], [-14, 24.8, 0, 0.88, 16.4]],
+      secondary: [[32, 10.4, 22, 0.48, 4.9], [-36, 8.4, 20, 0.48, 4.9]],
+      pods: [[7, 7.7, 24, 0.74], [-16, 7.6, 16, 0.72]],
+    },
+    us_titan: {
+      main: [[30, 14.7, 0, 0.86, 8], [-16, 18.8, 0, 0.88, 8]],
+      secondary: [[40, 9.6, 30, 0.48, 4.5], [-27, 8.5, 26, 0.48, 4.5]],
+      pods: [[12, 7.6, 29, 0.74], [-10, 7.6, 23, 0.72]],
+    },
+    ru_titan: {
+      main: [[22, 11.4, 0, 0.88, 7], [-15, 16.5, 0, 0.9, 7]],
+      secondary: [[29, 8.3, 34, 0.5, 4.5], [-11, 15.4, 22, 0.48, 6.2]],
+      pods: [[11, 7.2, 38, 0.78], [-5, 7.9, 30, 0.72]],
+    },
+    eu_titan: {
+      main: [[24, 8.8, 0, 0.86, 4.8], [-20, 11.6, 0, 0.88, 4.8]],
+      secondary: [[38, 8.4, 34, 0.48, 4.5], [-16, 10.4, 36, 0.48, 4.5]],
+      pods: [[9, 7.4, 38, 0.76], [-32, 7.3, 30, 0.74]],
+    },
   };
+
+  function drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe) {
+    const height = y - deck;
+    const diameter = 13 * size;
+    drawPBRPart(P, meshOcta, x, deck + 0.45, z, 0, 0, Math.PI / 2,
+      1.5, diameter * 1.26, diameter * 1.26, 0, hull, stripe, 0.48, 0.36);
+    drawPBRPart(P, meshTaper, x, deck + height * 0.5, z, 0, 0, Math.PI / 2,
+      height, diameter * 1.24, diameter * 1.24, 0, hull, stripe, 0.53, 0.34);
+    drawPBRPart(P, meshCyl, x, y - 0.52, z, 0, 0, Math.PI / 2,
+      0.82, diameter * 0.94, diameter * 0.94, 1, [0.46, 0.50, 0.55], hull, 0.78, 0.29);
+  }
+
+  function drawTitanLaunchPods(P, ship, side, hull, stripe, gold) {
+    for (const [slot, [x, y, z, size]] of TITAN_TURRET_MOUNTS[ship.faction].pods.entries()) {
+      const missile = slot === 0 ? ship.missile : ship.missile2 || ship.missile;
+      drawMissilePod3D(P, x, y, side * z, missile, stripe, gold, size, hull);
+    }
+  }
 
   function renderStation3D(ship, scale = 1, timeNow = 0) {
     const f = FACTIONS[ship.faction];
@@ -3696,43 +3731,42 @@
 
       // Paired stepped observation towers rise from the shoulder silos.
       for (const side of [-1, 1]) {
-        const z = side * 20;
-        drawStrut(P, 42, 4, z, 49, 13, z, 2.2, hull);
-        drawStrut(P, 55, 3, z, 49, 13, z, 1.8, hull);
+        const z = side * 36;
+        drawStrut(P, 42, 4, side * 23, 49, 13, z, 2.2, hull);
+        drawStrut(P, 55, 3, side * 23, 49, 13, z, 1.8, hull);
         drawPBRPart(P, meshBox, 49, 12.4, z, 0, 0, 0, 15, 3.6, 11, 0, hull, stripe, 0.42, 0.32);
         drawPBRPart(P, meshBox, 49, 15.0, z, 0, 0, 0, 17, 1.3, 12, 6, stripe, gold, 0.40, 0.30);
         drawPBRPart(P, meshBox, 49, 16.3, z, 0, 0, 0, 12, 2.4, 8.6, 8, [0.07, 0.19, 0.31], gold, 0.86, 0.14);
         drawPBRPart(P, meshBox, 49, 17.9, z, 0, 0, 0, 14, 1.0, 10, 2, gold, gold, 0.82, 0.27);
       }
-      drawStrut(P, 49, 12.4, -20, 49, 12.4, 20, 1.8, [0.76, 0.80, 0.86]);
+      drawStrut(P, 49, 13.5, -36, 49, 13.5, 36, 1.8, [0.76, 0.80, 0.86]);
 
       // Weapons: 4 Secondary Turrets + 4 Missile Pods on lower silos + Twin Super-Firing Main Turrets on upper spine!
       for (const sgn of [-1, 1]) {
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.cn_titan.secondary[0];
-          drawPBRPart(P, meshBox, x, 6.4, sgn * z, 0, 0, 0, 11.5, 3.8, 9.2, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.secondary[0];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, size);
         }
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.cn_titan.secondary[1];
-          drawPBRPart(P, meshBox, x, 6.75, sgn * z, 0, 0, 0, 11.0, 4.5, 9.2, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.secondary[1];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_pulse', stripe, gold, hull, size);
         }
-        drawMissilePod3D(P,  6, 6.3, sgn * 20, ship.missile, stripe, gold, 0.74, hull);
-        drawMissilePod3D(P, -16, 6.3, sgn * 20, ship.missile2 || ship.missile, stripe, gold, 0.72, hull);
+        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
       }
       // Sculpted dorsal barbette saddles on elevated upper central silo
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.cn_titan.main[0];
-        drawPBRPart(P, meshBox, x, 17.6, 0, 0, 0, 0, 14.0, 2.4, 11.0, 1, [0.36,0.40,0.46], stripe, 0.86, 0.30);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.main[0];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
       }
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.cn_titan.main[1];
-        drawPBRPart(P, meshBox, x, 19.1, 0, 0, 0, 0, 14.0, 5.4, 11.0, 1, [0.36,0.40,0.46], stripe, 0.86, 0.30);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.main[1];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
-      drawDishAntenna(P, -28, 18.6, 0, 5.4, -0.45, 0.52, hull, gold, 3.0);
+      drawDishAntenna(P, -43, 5.6, -20, 4.3, -0.45, 0.52, hull, gold, 2.5);
 
       // Hull-anchored Utility Hardpoints (zero floating!)
       if (hasArmor) {
@@ -3869,27 +3903,32 @@
       // Weapons: 4 Secondary Turrets + 4 Missile Pods anchored flush on silos/trusses + Twin Main Turrets!
       for (const sgn of [-1, 1]) {
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.us_titan.secondary[0];
-          drawPBRPart(P, meshBox, x, 6.1, sgn * z, 0, 0, 0, 11.2, 4, 9.0, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.secondary[0];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_flak', stripe, gold, hull, size);
         }
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.us_titan.secondary[1];
-          drawPBRPart(P, meshBox, x, 6.5, sgn * z, 0, 0, 0, 11.0, 4.8, 9.0, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.secondary[1];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_flak', stripe, gold, hull, size);
         }
-        drawMissilePod3D(P,  12, 6.0, sgn * 26, ship.missile, stripe, gold, 0.74, hull);
-        drawMissilePod3D(P, -10, 6.0, sgn * 26, ship.missile2 || ship.missile, stripe, gold, 0.72, hull);
+        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
       }
-      // Twin Main Turret Bridge Saddles across the twin inner upper lab silos
+      // Open diagonal braces carry the centerline mounts into both upper labs.
+      for (const [x, , , , deck] of TITAN_TURRET_MOUNTS.us_titan.main) {
+        for (const side of [-1, 1]) {
+          drawStrut(P, x - 2.5, 7.7, side * 9.5, x, deck + 2.6, side * 3.4, 1.9, hull);
+          drawStrut(P, x + 2.5, 7.7, side * 9.5, x, deck + 2.6, side * 3.4, 1.4, hull);
+        }
+      }
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.us_titan.main[0];
-        drawPBRPart(P, meshBox, x, 10.4, 0, 0, 0, 0, 14.0, 3.6, 22.0, 1, [0.36,0.40,0.46], stripe, 0.86, 0.30);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.main[0];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
       }
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.us_titan.main[1];
-        drawPBRPart(P, meshBox, x, 11.9, 0, 0, 0, 0, 14.0, 6.6, 22.0, 1, [0.36,0.40,0.46], stripe, 0.86, 0.30);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.main[1];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
       drawDishAntenna(P, -10, 4.2, -38, 4.6, 0.35, 0.58, hull, gold, 2.8);
@@ -4024,32 +4063,29 @@
       // Weapons: 4 Secondary Turrets + 4 Missile Pods + Super-Firing Twin Heavy Main Turrets!
       for (const sgn of [-1, 1]) {
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.ru_titan.secondary[0];
-          drawPBRPart(P, meshBox, x, 6, sgn * z, 0, 0, 0, 10.8, 4.2, 8.6, 1, [0.38,0.42,0.38], hull, 0.84, 0.34);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.secondary[0];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, size);
         }
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.ru_titan.secondary[1];
-          drawPBRPart(P, meshBox, x, 8.8, sgn * z, 0, 0, 0, 10.8, 5.4, 8.6, 1, [0.38,0.42,0.38], hull, 0.84, 0.34);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.secondary[1];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_rail', stripe, gold, hull, size);
         }
-        drawMissilePod3D(P, 10, 5.8, sgn * 34, ship.missile, stripe, gold, 0.78, hull);
-        drawMissilePod3D(P, -2, 5.8, sgn * 34, ship.missile2 || ship.missile, stripe, gold, 0.72, hull);
+        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
       }
-      // Oops fix line above immediately: place missile2 cleanly on port/starboard rear outboard silos (z=±34, x=-2)!
-      // (Replaced below via Python assertion)
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.ru_titan.main[0];
-        drawPBRPart(P, meshCyl, x, 9.15, 0, 0, 0, Math.PI*0.5, 5.5, 10.8, 10.8, 1, [0.42,0.46,0.42], hull, 0.86, 0.32);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.main[0];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
       }
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.ru_titan.main[1];
-        drawPBRPart(P, meshBox, x, 11.5, 0, 0, 0, 0, 18.0, 11, 14.0, 5, shade, stripe, 0.80, 0.36);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.main[1];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
-      drawDishAntenna(P, -2, 8.2, -5.0, 4.4, -0.5, 0.52, hull, gold, 2.8);
-      drawDishAntenna(P, -2, 8.2,  5.0, 4.4,  0.5, 0.52, hull, gold, 2.8);
+      drawDishAntenna(P, 5, 5.9, -6.2, 3.6, -0.5, 0.52, hull, gold, 2.3);
+      drawDishAntenna(P, 5, 5.9,  6.2, 3.6,  0.5, 0.52, hull, gold, 2.3);
 
       // Utility Hardpoints anchored flush onto RU bundled nuclear silos
       if (hasArmor) {
@@ -4181,33 +4217,29 @@
       // Weapons: 4 Secondary Turrets on outboard silos + 4 Missile Pods on truss bridge saddles + Twin Main Turrets!
       for (const sgn of [-1, 1]) {
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.eu_titan.secondary[0];
-          drawPBRPart(P, meshBox, x, 6.15, sgn * z, 0, 0, 0, 10.6, 4.5, 8.6, 1, [0.36,0.40,0.46], hull, 0.86, 0.30);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.secondary[0];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_emp', stripe, gold, hull, size);
         }
         {
-          const [x, y, z, size] = TITAN_TURRET_MOUNTS.eu_titan.secondary[1];
-          drawPBRPart(P, meshBox, x, 6.15, sgn * z, 0, 0, 0, 10.6, 4.5, 8.6, 1, [0.36,0.40,0.46], hull, 0.86, 0.30);
+          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.secondary[1];
+          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
           drawSecondaryTurret3D(P, x, y, sgn * z, secYaw, ship.secondary || 'sec_emp', stripe, gold, hull, size);
         }
-        // Solid steel truss saddles bridging open gaps at z = ±17.5
-        drawPBRPart(P, meshBox,   2, 2.2, sgn * 17.5, 0, 0, 0, 9.2, 1.8, 7.6, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
-        drawPBRPart(P, meshBox, -32, 2.4, sgn * 17.5, 0, 0, 0, 9.2, 1.8, 7.6, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
-        drawMissilePod3D(P,   2, 3.4, sgn * 17.5, ship.missile, stripe, gold, 0.76, hull);
-        drawMissilePod3D(P, -32, 3.6, sgn * 17.5, ship.missile2 || ship.missile, stripe, gold, 0.74, hull);
+        drawTitanLaunchPods(P, ship, sgn, hull, stripe, gold);
       }
       // Sculpted dorsal barbette saddles on center spine
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.eu_titan.main[0];
-        drawPBRPart(P, meshBox, x, 6.4, 0, 0, 0, 0, 15.0, 4.4, 11.6, 1, [0.30,0.35,0.42], stripe, 0.86, 0.28);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.main[0];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
       }
       {
-        const [x, y, z, size] = TITAN_TURRET_MOUNTS.eu_titan.main[1];
-        drawPBRPart(P, meshBox, x, 8.3, 0, 0, 0, 0, 15.0, 8.2, 11.6, 1, [0.30,0.35,0.42], stripe, 0.86, 0.28);
+        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.main[1];
+        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
-      drawDishAntenna(P, -36, 7.4, 0, 5.4, 0.25, 0.48, hull, gold, 3.0);
+      drawDishAntenna(P, -42, 5.2, 0, 4.0, 0.25, 0.48, hull, gold, 2.2);
 
       // Utility Hardpoints anchored flush onto EU trimaran hulls
       if (hasArmor) {
