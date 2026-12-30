@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.15</title>
+<title>轨道防线 3D · 舰体版 R6.16</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1065,7 +1065,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.15]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.16]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3596,7 +3596,12 @@
     }
   }
 
-  const CHANGZHENG_NOZZLES = { x: -104, length: 11, diameter: 7.4, lanes: [-7.6, 0, 7.6] };
+  const CHANGZHENG_NOZZLES = [
+    { x: -105, z: 0, yaw: 0, length: 14, diameter: 11.2, plumeScale: 1.16 },
+    ...[-1, 1].map(side => ({
+      x: -101.5, z: side * 8.2, yaw: side * 0.19, length: 9, diameter: 5.8, plumeScale: 0.66
+    }))
+  ];
   const MIR_NOZZLES = { x: -101, length: 10, diameter: 6.4, lanes: [-6.4, 0, 6.4] };
 
   function renderStation3D(ship, scale = 1, timeNow = 0) {
@@ -4102,12 +4107,29 @@
       }
       drawDishAntenna(P, 12, -12.6, 2.5, 3.7, -0.44, 0.7, hull, gold, 2.0);
 
-      const aft = CHANGZHENG_NOZZLES;
       drawPBRPart(P, meshTaper, -98, 0, 0, 0, 0, Math.PI, 9, 22, 22, 5, shade, steel, 0.72, 0.35);
-      for (const z of aft.lanes) {
-        drawPBRPart(P, meshCyl, -99, 0, z, 0, 0, 0, 6, 4.9, 4.9, 1, steel, gold, 0.84, 0.33);
-        drawPBRPart(P, meshNozzle, aft.x, 0, z, 0, 0, 0, aft.length, aft.diameter, aft.diameter,
+      const engine = m4.create(), engineLocal = m4.create();
+      for (const { x, z, yaw, length, diameter } of CHANGZHENG_NOZZLES) {
+        m4.fromTRS(engineLocal, x, 0, z, 0, yaw, 0, 1, 1, 1);
+        m4.mul(engine, P, engineLocal);
+        drawPBRPart(engine, meshCyl, length * 0.36, 0, 0, 0, 0, 0,
+          length * 0.62, diameter * 0.69, diameter * 0.69, 1, steel, gold, 0.84, 0.33);
+        drawPBRPart(engine, meshNozzle, 0, 0, 0, 0, 0, 0, length, diameter, diameter,
           5, shade, gold, 0.82, 0.36);
+        drawPBRPart(engine, meshRing, -length * 0.46, 0, 0, 0, 0, 0,
+          0.9, diameter * 1.06, diameter * 1.06, 2, gold, steel, 0.84, 0.32);
+        if (yaw === 0) {
+          // The extended center bell sits inside an open, braced exhaust collar.
+          const radius = diameter * 0.58;
+          drawPBRPart(engine, meshRing, -length * 0.35, 0, 0, 0, 0, 0,
+            1.35, radius * 2, radius * 2, 6, stripe, steel, 0.63, 0.33);
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3;
+            const sy = Math.cos(a), sz = Math.sin(a);
+            drawStrut(engine, length * 0.24, sy * 3.7, sz * 3.7,
+              -length * 0.35, sy * radius, sz * radius, 0.7, steel);
+          }
+        }
       }
     } else if (f.id === 'us_titan') {
       // === USA TITAN: ZEUS-T Open-Frame Box-Truss Spine & Quad-Silo ISS-2050 Construction Dock (204m solar span!) ===
@@ -6042,8 +6064,10 @@
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
         cn_titan: [[67.2, -26, 6.2], [67.2, -20, 6.2], [67.2, -14, 6.2], [67.2, 14, 6.2], [67.2, 20, 6.2], [67.2, 26, 6.2]],
-        cn_changzheng: CHANGZHENG_NOZZLES.lanes.map(z => [
-          -CHANGZHENG_NOZZLES.x + CHANGZHENG_NOZZLES.length * 0.5, z, CHANGZHENG_NOZZLES.diameter * 0.83
+        cn_changzheng: CHANGZHENG_NOZZLES.map(({ x, z, yaw, length, diameter, plumeScale }) => [
+          -x + Math.cos(yaw) * length * 0.5,
+          z + Math.sin(yaw) * length * 0.5,
+          diameter * 0.83, yaw, plumeScale
         ]),
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
         ru_titan: [[67.05, -26.5, 6.6], [67.05, -17.5, 6.6], [67.05, -4.5, 6.6], [67.05, 4.5, 6.6], [67.05, 17.5, 6.6], [67.05, 26.5, 6.6]],
@@ -6051,10 +6075,13 @@
         eu_titan: [[56.4, -4.5, 5.9], [56.4, 4.5, 5.9], [63.8, -37.8, 5.5], [63.8, -30.2, 5.5], [63.8, 30.2, 5.5], [63.8, 37.8, 5.5]]
       };
       const nozzles = PLUME_CFG[s.faction] || PLUME_CFG.cn;
-      for (const [backD, off, baseD] of nozzles) {
+      for (const [backD, off, baseD, yaw = 0, plumeScale = 1] of nozzles) {
         // The broad end starts just inside the nozzle lip.
-        const exit = -backD + 0.18;
-        m4.fromTRS(local, exit - len * 0.5, 0, off, 0, Math.PI, 0, len, baseD, baseD);
+        const cos = Math.cos(yaw), sin = Math.sin(yaw);
+        const jetLength = len * plumeScale;
+        const exitX = -backD + cos * 0.18, exitZ = off - sin * 0.18;
+        m4.fromTRS(local, exitX - cos * jetLength * 0.5, 0, exitZ + sin * jetLength * 0.5,
+          0, Math.PI + yaw, 0, jetLength, baseD, baseD);
         m4.mul(pm, scaled, local);
         drawFxMesh(meshCone, pm, col, s.boosting ? 1.0 : 0.66, 3);
         if (s.faction === 'ru_mir' || s.faction === 'cn_changzheng') {
@@ -6062,8 +6089,9 @@
             const age = (time * (2.1 + thrust * 0.7) + i / 7 + off * 0.038 + 1) % 1;
             const angle = i * 2.39996 + off * 0.7;
             const spread = baseD * (0.09 + age * 0.21);
-            const [x, y, z] = m4.transformVec4(scaled, exit - age * len * 1.15,
-              Math.cos(angle) * spread, off + Math.sin(angle) * spread, 1);
+            const travel = age * jetLength * 1.15, drift = Math.sin(angle) * spread;
+            const [x, y, z] = m4.transformVec4(scaled, exitX - cos * travel + sin * drift,
+              Math.cos(angle) * spread, exitZ + sin * travel + cos * drift, 1);
             drawFxMesh(meshQuad, billboardMat(x, y, z, scale * (1.1 + age * 1.4)),
               col, 0.76 * (1 - age) ** 1.5, 0);
           }
