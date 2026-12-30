@@ -3686,6 +3686,18 @@
       drawHandrail(P, 8, 17.6, -4.4, 26, gold, -1.2, 0.8, 5);
       drawHandrail(P, 8, 17.6,  4.4, 26, gold, -1.2, -0.8, 5);
 
+      // Paired stepped observation towers rise from the shoulder silos.
+      for (const side of [-1, 1]) {
+        const z = side * 20;
+        drawStrut(P, 42, 4, z, 49, 13, z, 2.2, hull);
+        drawStrut(P, 55, 3, z, 49, 13, z, 1.8, hull);
+        drawPBRPart(P, meshBox, 49, 12.4, z, 0, 0, 0, 15, 3.6, 11, 0, hull, stripe, 0.42, 0.32);
+        drawPBRPart(P, meshBox, 49, 15.0, z, 0, 0, 0, 17, 1.3, 12, 6, stripe, gold, 0.40, 0.30);
+        drawPBRPart(P, meshBox, 49, 16.3, z, 0, 0, 0, 12, 2.4, 8.6, 8, [0.07, 0.19, 0.31], gold, 0.86, 0.14);
+        drawPBRPart(P, meshBox, 49, 17.9, z, 0, 0, 0, 14, 1.0, 10, 2, gold, gold, 0.82, 0.27);
+      }
+      drawStrut(P, 49, 12.4, -20, 49, 12.4, 20, 1.8, [0.76, 0.80, 0.86]);
+
       // Weapons: 4 Secondary Turrets + 4 Missile Pods on lower silos + Twin Super-Firing Main Turrets on upper spine!
       for (const sgn of [-1, 1]) {
         drawPBRPart(P, meshBox,  28, 5.6, sgn * 20, 0, 0, 0, 11.5, 2.2, 9.2, 1, [0.38,0.42,0.48], hull, 0.86, 0.30);
@@ -3810,6 +3822,22 @@
         }
         drawPBRPart(P, meshTaper, 48.2, 5.2, iz, 0, 0, 0, 4.8, 10.0, 10.0, 0, hull, stripe, 0.30, 0.34);
       }
+      // One-sided shipyard crane and an exposed cradle below the open bay.
+      const gantrySteel = [0.73, 0.77, 0.83];
+      drawStrut(P, 16, 4, 28, 16, 25, 35, 2.3, gantrySteel);
+      drawStrut(P, 30, 1, 25, 16, 25, 35, 1.6, gantrySteel);
+      drawStrut(P, 16, 25, 35, 16, 25, 56, 1.5, gantrySteel);
+      drawStrut(P, 16, 19, 35, 16, 25, 56, 1.1, gantrySteel);
+      drawPBRPart(P, meshBox, 16, 25, 47, 0, 0, 0, 4, 2.8, 5.6, 2, gold, stripe, 0.85, 0.31);
+      drawStrut(P, 16, 24, 47, 16, 16, 47, 0.48, shade);
+      drawPBRPart(P, meshBox, 16, 15.8, 47, 0, 0, 0, 3.2, 1.8, 3.4, 6, stripe, gold, 0.76, 0.30);
+      for (const x of [-17, 7]) {
+        for (const side of [-1, 1]) {
+          drawStrut(P, x, 0, side * 18, x, -10, side * 12, 1.6, gantrySteel);
+        }
+        drawStrut(P, x, -10, -12, x, -10, 12, 1.5, gantrySteel);
+      }
+
       // Signature Forward NASA Cupola Control Node + PMA Docking Adapter
       drawPBRPart(P, meshBox, 52, 4.4, 0, 0, 0, 0, 14, 7.6, 22, 0, hull, stripe, 0.30, 0.34);
       drawPBRPart(P, meshCyl, 54, 9.2, 0, 0, 0, Math.PI * 0.5, 3.2, 9.6, 9.6, 5, [0.32,0.36,0.42], stripe, 0.80, 0.34);
@@ -3913,6 +3941,22 @@
           drawPBRPart(P, meshSphere, tx, 11.8, tz, 0, 0, 0, 5.2, 5.2, 5.2, 2, gold, gold, 0.94, 0.26);
         }
         drawStrut(P, tx, 11.8, -22, tx, 11.8, 22, 1.4, [0.58,0.62,0.56]);
+      }
+
+      // Angular armor ribs cradle the three propulsion drums and frame the gold tanks.
+      const ribSteel = [0.44, 0.48, 0.43];
+      for (const x of [-53, -37, -20]) {
+        for (const side of [-1, 1]) {
+          drawStrut(P, x, -3, side * 28, x, 6, side * 31, 2.5, ribSteel);
+          drawStrut(P, x, 6, side * 31, x, 15, side * 24, 2.1, ribSteel);
+          drawPBRPart(P, meshBox, x, 6, side * 31, 0, 0, 0, 6.4, 4.8, 3.8, 5, ribSteel, stripe, 0.75, 0.40);
+        }
+      }
+      for (const side of [-1, 1]) {
+        drawStrut(P, -53, 15, side * 24, -20, 15, side * 24, 1.55, ribSteel);
+        drawStrut(P, -53, 6, side * 31, -20, 6, side * 31, 1.9, ribSteel);
+        drawStrut(P, -44, 11.8, side * 22, -44, 15, side * 24, 0.9, ribSteel);
+        drawStrut(P, -30, 11.8, side * 22, -30, 15, side * 24, 0.9, ribSteel);
       }
 
       // Central Armored Cylindrical Citadel Spine (x = -12 .. +34)
@@ -4021,13 +4065,25 @@
         drawStrut(P,   2, 0, sgn * 8,  32, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
         drawStrut(P,  32, 0, sgn * 8,   2, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
         // Swept cobalt-blue ESA solar wings mounted along outer rear truss booms!
-        drawSolarWing3D(P, -32, 1.6, sgn * 58, 48, 12.6, sgn * 0.22 + solarTilt * 0.5, sc, sb, gold, dmg);
-        drawSolarWing3D(P, -32, 1.6, sgn * 80, 40, 11.4, sgn * 0.22 + solarTilt * 0.5, sc, sb, gold, dmg);
+        drawStrut(P, -32, 0, sgn * 48, -48, 0, sgn * 79, 1.55, [0.76, 0.80, 0.86]);
+        drawStrut(P, -32, 0, sgn * 66, -48, 0, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
+        drawSolarWing3D(P, -35, 1.6, sgn * 58, 46, 12.6, sgn * 0.22 + solarTilt * 0.5, sc, sb, gold, dmg);
+        drawSolarWing3D(P, -48, 1.6, sgn * 79, 36, 11.4, sgn * 0.30 + solarTilt * 0.5, sc, sb, gold, dmg);
         // Swept aft white ammonia radiator sheets angled gracefully
         drawPBRPart(P, meshBox, -52, 0, sgn * 18.5, 0, -sgn * 0.24, 0, 20, 0.60, 16 * radScale, 4, [0.91,0.94,0.98], hull, 0.26, 0.32, heatR, 0, [0,0,0], 1.8, 1.4);
         drawStrut(P, -50, 0, sgn * 10, -32, 0, sgn * 20, 1.0, [0.70,0.74,0.80]);
       }
       drawPBRPart(P, meshCyl, -52, 0, 0, 0, Math.PI * 0.5, 0, 62 * radScale, 0.95, 0.95, 1, [0.76,0.80,0.86], hull, 0.86, 0.30);
+
+      // Twin outboard optical pods form a fork around the long central lance.
+      for (const side of [-1, 1]) {
+        const z = side * 41;
+        drawStrut(P, 44, 0, side * 34, 60, 2.6, z, 1.8, hull);
+        drawStrut(P, 34, 0, side * 36, 57, 2.6, z, 1.25, hull);
+        drawPBRPart(P, meshCyl, 61, 2.6, z, 0, 0, 0, 14, 5.4, 5.4, 0, hull, stripe, 0.58, 0.26);
+        drawPBRPart(P, meshRing, 68.1, 2.6, z, 0, 0, 0, 1.8, 5.4, 5.4, 6, stripe, gold, 0.69, 0.24);
+        drawPBRPart(P, meshCyl, 68.3, 2.6, z, 0, 0, 0, 0.55, 3.8, 3.8, 8, [0.06, 0.23, 0.35], gold, 0.90, 0.10, 0, 0, [0.06, 0.24, 0.32]);
+      }
 
       // Center Spine Pressurized Silo (x = -46 .. +70, long sleek observatory lance nose!)
       drawPBRPart(P, meshCyl, 12, 0, 0, 0, 0, 0, 116, 12.6, 12.6, 0, hull, stripe, 0.38, 0.26, 0, dmg, [0,0,0], 4.2, 2.0);
