@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R4.3</title>
+<title>轨道防线 3D · 舰体版 R4.4</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -513,7 +513,7 @@
   }
   .wot-eq-label.titan-tag { color: #ffd47d; }
   .wot-eq-label.titan-tag::after {
-    content: '泰坦';
+    content: '战列舰';
     font-size: 7.5px;
     padding: 0 3px;
     border-radius: 2px;
@@ -1060,7 +1060,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R4.3]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R4.4]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1119,11 +1119,11 @@
             <button class="seg-btn" data-enemy="ru" type="button">俄</button>
             <button class="seg-btn" data-enemy="eu" type="button">欧</button>
           </div>
-          <div class="slot-title" style="margin-top:6px"><span>敌舰级位</span></div>
+          <div class="slot-title" style="margin-top:6px"><span>敌舰舰种</span></div>
           <div class="seg-row" id="enemy-tier-row">
             <button class="seg-btn active" data-etier="auto" type="button">自动</button>
-            <button class="seg-btn" data-etier="std" type="button">标准</button>
-            <button class="seg-btn" data-etier="titan" type="button">泰坦</button>
+            <button class="seg-btn" data-etier="std" type="button">驱逐舰</button>
+            <button class="seg-btn" data-etier="titan" type="button">战列舰</button>
           </div>
         </div>
       </section>
@@ -1141,7 +1141,7 @@
       <div class="section-label"><span>操作控制</span><span class="code">INPUT</span></div>
       <div><kbd>WASD</kbd>RCS 推进 / 转向 / 侧移</div>
       <div><kbd>左键</kbd>发射主炮 · <kbd>右键 / E</kbd>外挂1</div>
-      <div><kbd>F</kbd>泰坦副炮协同 · <kbd>G</kbd>泰坦外挂2</div>
+      <div><kbd>F</kbd>战列舰副炮协同 · <kbd>G</kbd>战列舰外挂2</div>
       <div><kbd>Space</kbd>释放热诱弹并应急排热</div>
       <div><kbd>Q</kbd>阵营战术技能 · <kbd>Shift</kbd>过载推进</div>
       <div><kbd>V</kbd>追尾 / 战术视角 · <kbd>Z</kbd>惯性漂移</div>
@@ -1196,8 +1196,8 @@
     <div class="wot-carousel-bar">
       <div class="wot-class-tabs" id="class-tabs">
         <button class="wot-cls-btn active" data-cls="all" type="button">全部</button>
-        <button class="wot-cls-btn" data-cls="std" type="button">标准</button>
-        <button class="wot-cls-btn" data-cls="titan" type="button">泰坦</button>
+        <button class="wot-cls-btn" data-cls="std" type="button">驱逐舰</button>
+        <button class="wot-cls-btn" data-cls="titan" type="button">战列舰</button>
       </div>
       <div class="faction-grid" id="faction-grid"></div>
       <button class="wot-filter-btn active" id="carousel-filter-btn" type="button" title="显示/隐藏作战想定">
@@ -1400,7 +1400,7 @@
       solarRGB: [0.02, 0.15, 0.56], solarBusRGB: [0.94, 0.66, 0.22],
       role: '双层错落“丰”字舷架宫殿群：下层双联天和重型加压筒仓、上层高耸核心指挥筒与双巨型横向桁架六翼阵。',
       specialName: '重炮齐鸣',
-      specialDesc: '<strong>[Q] 昆仑·穿甲齐鸣：</strong>从双主炮塔同步齐射 6 发重型钨芯穿甲弹（高穿甲、低散布），压制敌方泰坦。',
+      specialDesc: '<strong>[Q] 昆仑·穿甲齐鸣：</strong>从双主炮塔同步齐射 6 发重型钨芯穿甲弹（高穿甲、低散布），压制敌方战列舰。',
       hp: 3450, armor: 0.22, thrust: 248, strafe: 185, turnRate: 0.44, turretRate: 2.10, maxSpeed: 205,
       heatCap: 148, coolRate: 28, ciwsRate: 1.35, radius: 76, specialMaxCd: 13,
       defaultPrimary: 'gauss_twin', defaultSecondary: 'sec_pulse',
@@ -1466,7 +1466,7 @@
     autocannon: { id: 'autocannon', name: '三联速射电磁炮', desc: '高射速 · 火力压制', cooldown: 0.15, heat: 4.1, damage: 24, speed: 2050, armorPen: 0.15, recoil: 11, spread: 0.022, salvo: 1 },
     heavy_cannon: { id: 'heavy_cannon', name: '重型无后坐加农', desc: '高单发 · 击退强', cooldown: 0.94, heat: 16.5, damage: 102, speed: 1850, armorPen: 0.46, recoil: 95, spread: 0.005, salvo: 1 },
     laser: { id: 'laser', name: '光纤连续激光', desc: '瞬间命中 · 易积热', cooldown: 0.05, heat: 2.1, dps: 96, range: 980, armorPen: 0.25 },
-    gauss_twin: { id: 'gauss_twin', name: '重型双联高斯炮', desc: '极速穿甲 · 泰坦重炮', cooldown: 0.62, heat: 12.8, damage: 116, speed: 2820, armorPen: 0.54, recoil: 46, spread: 0.0024, salvo: 2 },
+    gauss_twin: { id: 'gauss_twin', name: '重型双联高斯炮', desc: '极速穿甲 · 战列舰重炮', cooldown: 0.62, heat: 12.8, damage: 116, speed: 2820, armorPen: 0.54, recoil: 46, spread: 0.0024, salvo: 2 },
     plasma_beam: { id: 'plasma_beam', name: '高能重粒子光矛', desc: '远程持续 · 强融甲', cooldown: 0.05, heat: 2.85, dps: 146, range: 1180, armorPen: 0.38 }
   };
 
@@ -5908,7 +5908,7 @@
 
   const ROLE_TAGS = {
     cn: '均衡', us: '火力', ru: '堡垒', eu: '游击',
-    cn_titan: '泰坦', us_titan: '泰坦', ru_titan: '泰坦', eu_titan: '泰坦'
+    cn_titan: '战列舰', us_titan: '战列舰', ru_titan: '战列舰', eu_titan: '战列舰'
   };
   const TIER_TAGS = {
     cn: 'V', us: 'IX', ru: 'M', eu: 'X',
@@ -6075,7 +6075,7 @@
     const hcM = u1.heatCapMult * (u2 ? u2.heatCapMult : 1);
 
     document.getElementById('hull-code').textContent = f.hullCode;
-    document.getElementById('showcase-agency').textContent = f.agency;
+    document.getElementById('showcase-agency').textContent = `${f.agency} · ${isT ? '战列舰' : '驱逐舰'}`;
     document.getElementById('showcase-name').textContent = f.shipTitle;
     document.getElementById('special-desc').innerHTML = f.specialDesc;
 
