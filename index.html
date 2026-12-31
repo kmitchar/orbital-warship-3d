@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.68</title>
+<title>轨道防线 3D · 舰体版 R6.69</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.68]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.69]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -6307,7 +6307,7 @@
   }
 
   const CARRIER_LAUNCH_Z = 29;
-  const CARRIER_SORTIE = { range: 6800, weaponRange: 900, cooldown: 18, size: 5, duration: 22, aircraftHp: 40 };
+  const CARRIER_SORTIE = { range: 6800, weaponRange: 900, cooldown: 16, size: 5, duration: 22, aircraftHp: 80 };
   function launchCarrierWing(ship, target) {
     if (ship.fireCd > 0 || !target?.alive || target.team === ship.team ||
         Math.hypot(target.x - ship.x, target.z - ship.z) > CARRIER_SORTIE.range) return;
@@ -6712,7 +6712,7 @@
       turret.time -= elapsed;
     } else {
       turret.cooldown = 0.32 / ship.ciwsRate;
-      target.hp -= 17.5 * ship.ciwsRate;
+      target.hp -= 16 * ship.ciwsRate;
     }
     const [x, y, z, size] = turret.mount;
     turret.yaw = Math.atan2(tz - z, tx - x);
