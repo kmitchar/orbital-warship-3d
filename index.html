@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.74</title>
+<title>轨道防线 3D · 舰体版 R6.75</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.74]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.75]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1499,6 +1499,19 @@
       heatCap: 122, coolRate: 26, ciwsRate: 1.25,
       defaultPrimary: 'laser', defaultMissile: 'darts2', defaultUtil: 'ciws',
       stats: { hull: 68, fire: 74, mob: 94, therm: 95 }
+    },
+    ru_carrier: {
+      id: 'ru_carrier', nation: 'ru', shipClass: 'carrier', battleRating: 59, short: '俄', code: 'RU',
+      agency: 'ROSCOSMOS · ORBITAL CARRIER', hullCode: 'RU-CV1',
+      name: '俄罗斯 · 冻原级', shipTitle: '冻原级 重型轨道航母',
+      color: '#8c9ebb', stripeRGB: [0.21, 0.32, 0.53], goldRGB: [0.74, 0.49, 0.24],
+      hullRGB: [0.53, 0.56, 0.59], shadeRGB: [0.22, 0.25, 0.28],
+      solarRGB: [0.08, 0.16, 0.31], solarBusRGB: [0.57, 0.59, 0.61],
+      role: '宽肩装甲机库、外露发动机组与低位指挥舱，依靠舰载机和自动防空作战。',
+      specialName: '', specialDesc: '<strong>[左键] 舰载机出击：</strong>对 6800 公里内选定的敌舰派出五架攻击机，机载武器射程 900 公里，舰载机可被防空武器击落。',
+      hp: 7400, armor: 0.16, thrust: 221, strafe: 155, turnRate: 0.40, turretRate: 2.1, maxSpeed: 190,
+      heatCap: 135, coolRate: 27, ciwsRate: 1.32, radius: 79, defaultPrimary: null, defaultUtil: 'radiator',
+      stats: { hull: 85, fire: 79, mob: 53, therm: 87 }
     },
     us_carrier: {
       id: 'us_carrier', nation: 'us', shipClass: 'carrier', battleRating: 59, short: '美', code: 'US',
@@ -3958,6 +3971,7 @@
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
     cn_cruiser: [[17, 9.1, 6.7, 0.68], [-55, 8.2, 4.1, 0.67]],
+    ru_carrier: [[17, 12.1, 15.5, 0.72], [-34, 8.1, 15.5, 0.72]],
     us_carrier: [[46, 5.4, 16, 0.68], [-45, 5.4, 16, 0.68]],
     cn_carrier: [[46, 8.2, 7.5, 0.68], [-57, 8.5, 8.7, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
@@ -4521,6 +4535,62 @@
             -85.5, cy * 6.05, engineZ + sz * 6.05, 0.92, hull);
         }
 
+      }
+    } else if (f.id === 'ru_carrier') {
+      const steel = [0.47, 0.51, 0.57], dark = [0.10, 0.13, 0.16];
+      const oxide = [0.48, 0.12, 0.095], white = [0.86, 0.88, 0.89];
+      const blue = [0.24, 0.54, 0.93];
+      drawPBRPart(P, meshOcta, -24, 0, 0, 0, 0, 0, 66, 27, 37,
+        0, hull, steel, 0.58, 0.49, 0, dmg);
+      drawPBRPart(P, meshCyl, 23, 0, 0, 0, 0, 0, 42, 15.8, 15.8, 0, hull, steel, 0.54, 0.43, 0, dmg);
+      for (const x of [-50, -16]) {
+        drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, 5.3, 28, 38, 1, dark, steel, 0.74, 0.4);
+      }
+      for (const [x, color] of [[-48, white], [-44, stripe], [-40, oxide]]) {
+        drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, 2.8, 28.2, 38.3, 1, color, steel, 0.52, 0.48);
+      }
+      drawPBRPart(P, meshCupola, 6, 8.0, 0, 0, 0, 0, 30, 8, 16,
+        0, shade, steel, 0.59, 0.42, 0, dmg);
+      drawPBRPart(P, meshOcta, 5, 14.9, 0, 0, 0, 0, 15, 3.3, 10.5, 5, dark, steel, 0.63, 0.31);
+      drawPBRPart(P, meshBox, 12.5, 14.9, 0, 0, 0, 0, 0.28, 1.28, 6.6,
+        7, dark, steel, 0.55, 0.35, 0, 0, blue);
+      drawDishAntenna(P, -15, 13.2, 0, 4, 0.42, -0.2, steel, gold);
+
+      // Oversized shoulder magazines enclose three-sided armor around the launch bores.
+      for (const side of [-1, 1]) {
+        const z = side * RU_CARRIER_LAUNCH_Z;
+        drawPBRPart(P, meshTianzhouHangar, 37, -CARRIER_HANGAR_CENTER_Y * 1.48, z, 0, 0, 0, 1, 1.48, 1.53,
+          0, hull, steel, 0.59, 0.45, 0, dmg);
+        for (const [x, diameter, color] of [[42.7, 17.8, dark], [43.7, 14, oxide]]) {
+          drawPBRPart(P, meshRing, x, 0, z, 0, 0, 0, 4.2, diameter, diameter, 1, color, steel, 0.72, 0.43);
+        }
+        for (const x of [2, 16, 30]) {
+          drawPBRPart(P, meshBox, x, 0, z + side * 10.7, 0, 0, 0, 8.4, 4.5, 1.28,
+            5, dark, steel, 0.6, 0.47);
+          drawPBRPart(P, meshBox, x, 0.7, z + side * 11.45, 0, 0, 0, 5.5, 0.42, 0.32,
+            7, steel, oxide, 0.53, 0.42, 0, 0, [1.0, 0.42, 0.14]);
+        }
+        for (const x of [9, 27]) {
+          drawPBRPart(P, meshOcta, x, -2.2, side * 9.3, 0, Math.PI / 2, 0, 13, 10.8, 10.1,
+            0, hull, steel, 0.61, 0.46, 0, dmg);
+        }
+        for (const offset of [-3.0, 3.0]) {
+          drawStrut(P, 3, -4.0, z + offset, 43.5, -4.0, z + offset, 1, steel);
+        }
+        for (const [x, y, baseZ] of [[17, 10.8, 15.5], [-34, 6.5, 15.5]]) {
+          drawPBRPart(P, meshCyl, x, y, side * baseZ, 0, 0, Math.PI / 2, 3.2, 7.6, 7.6,
+            1, dark, steel, 0.76, 0.39);
+        }
+      }
+      for (const z of [-13.5, 0, 13.5]) {
+        drawPBRPart(P, meshOcta, -59, 0, z, 0, 0, 0, 22, 12.5, 12.5,
+          0, hull, steel, 0.68, 0.45, 0, dmg);
+        drawPBRPart(P, meshNozzle, -73, 0, z, 0, 0, 0, 12, 12, 12,
+          5, dark, oxide, 0.83, 0.43);
+        for (const [x, diameter, color] of [[-68, 12.4, oxide], [-71, 11.6, steel], [-78.5, 11.9, gold]]) {
+          drawPBRPart(P, meshRing, x, 0, z, 0, 0, 0, 3, diameter, diameter,
+            1, color, steel, 0.77, 0.4);
+        }
       }
     } else if (f.id === 'us_carrier') {
       const steel = [0.64, 0.71, 0.78], dark = [0.09, 0.13, 0.18];
@@ -6427,6 +6497,7 @@
   }
 
   const CARRIER_LAUNCH_Z = 29;
+  const RU_CARRIER_LAUNCH_Z = 15.5;
   const CN_CARRIER_PODS = { '-1': { x: 29, y: -27 }, 1: { x: 29, y: 27 } };
   const CARRIER_SORTIE = { range: 6800, weaponRange: 900, cooldown: 16, size: 5, duration: 22, aircraftHp: 80 };
   function launchCarrierWing(ship, target) {
@@ -6437,6 +6508,7 @@
       const side = i % 2 === 0 ? -1 : 1;
       const pod = ship.faction === 'cn_carrier' ? CN_CARRIER_PODS[side] : null;
       const mount = pod ? [pod.x + 6 + i * 2, pod.y, 0, 1] :
+        ship.faction === 'ru_carrier' ? [45 + i * 2, 0, RU_CARRIER_LAUNCH_Z, 1] :
         [56 + i * 2, CARRIER_HANGAR_CENTER_Y, CARRIER_LAUNCH_Z, 1];
       const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 0, 0, side);
       drones.push({ ownerId: ship.id, team: ship.team, x, y, z, wingTarget: target, heading: ship.angle, hp: CARRIER_SORTIE.aircraftHp,
@@ -7726,6 +7798,7 @@
         us: [[30.45, -4.4, 4.4], [30.45, 4.4, 4.4]],
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
+        ru_carrier: [[79, -13.5, 9.8], [79, 0, 9.8], [79, 13.5, 9.8]],
         us_carrier: [[71, -9, 7.8], [71, 9, 7.8]],
         cn_carrier: [[88, -9.4, 9.7], [88, 9.4, 9.7]],
         cn_cruiser: TIANHENG_ENGINES.lanes.map(z => [-TIANHENG_ENGINES.x + TIANHENG_ENGINES.length / 2, z, TIANHENG_ENGINES.diameter * 0.83]),
@@ -8216,7 +8289,7 @@
   };
 
   const TIER_TAGS = {
-    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', us_carrier: 'CV-I', cn_carrier: 'CV-I', cn_cruiser: 'CA-I',
+    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', ru_carrier: 'CV-I', us_carrier: 'CV-I', cn_carrier: 'CV-I', cn_cruiser: 'CA-I',
     cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
