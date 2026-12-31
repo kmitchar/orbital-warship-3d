@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.86</title>
+<title>轨道防线 3D · 舰体版 R6.87</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.86]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.87]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3244,6 +3244,52 @@
   }
 
   const meshCarrierTurretShoulder = makeCarrierTurretShoulder();
+  function makeTitanArmorHull(stations) {
+    const positions = [], normals = [], uv = [], indices = [];
+    const rings = stations.map(([x, width, top, bottom]) => [
+      [x, top, -width * 0.60], [x, top, width * 0.60],
+      [x, top - (top - bottom) * 0.21, width],
+      [x, bottom + (top - bottom) * 0.36, width * 0.88],
+      [x, bottom, width * 0.54], [x, bottom, -width * 0.54],
+      [x, bottom + (top - bottom) * 0.36, -width * 0.88],
+      [x, top - (top - bottom) * 0.21, -width],
+    ]);
+    const firstX = stations[0][0], span = stations[stations.length - 1][0] - firstX;
+    function triangle(a, b, c, v0, v1, v2) {
+      const ab = b.map((value, i) => value - a[i]), ac = c.map((value, i) => value - a[i]);
+      const normal = [ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0]];
+      const length = Math.hypot(...normal), first = positions.length / 3;
+      for (const [point, v] of [[a, v0], [b, v1], [c, v2]]) {
+        positions.push(...point);
+        normals.push(...normal.map(value => value / length));
+        uv.push((point[0] - firstX) / span, v);
+      }
+      indices.push(first, first + 1, first + 2);
+    }
+    for (let k = 1; k < rings.length; k++) {
+      const a = rings[k - 1], b = rings[k];
+      for (let i = 0; i < a.length; i++) {
+        const j = (i + 1) % a.length, v0 = i / 8, v1 = (i + 1) / 8;
+        triangle(a[i], a[j], b[j], v0, v1, v1);
+        triangle(a[i], b[j], b[i], v0, v1, v0);
+      }
+    }
+    for (const ring of [[...rings[0]].reverse(), rings[rings.length - 1]]) {
+      for (let i = 1; i < ring.length - 1; i++) triangle(ring[0], ring[i], ring[i + 1], 0, i / 8, (i + 1) / 8);
+    }
+    return createVAO(positions, normals, uv, indices);
+  }
+  const meshZeusArmorHull = makeTitanArmorHull([
+    [-58, 14, 4, -8], [-49, 22, 8.2, -14], [-31, 24, 8.7, -16],
+    [-8, 20, 8.5, -14], [19, 22, 8.2, -12], [33, 26, 7.9, -10],
+    [46, 19, 7.1, -8], [59, 9.5, 5.3, -4.3], [63, 5.5, 4.4, -2.8],
+  ]);
+  const meshAthenaArmorHull = makeTitanArmorHull([
+    [-48, 9, 3.6, -6], [-36, 17, 4.6, -9.4], [-16, 21, 4.7, -10.6],
+    [9, 24, 4.7, -10], [26, 22, 4.6, -8.6], [42, 16, 4.45, -7.0],
+    [59, 9, 4, -5.0], [70, 6, 3.7, -3.8], [77, 4.5, 3.1, -3.1],
+  ]);
+
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -5309,11 +5355,12 @@
     } else if (f.id === 'us_titan') {
       // One deep dock hull carries short transverse equipment platforms.
       const girder = [0.48, 0.54, 0.62];
-      drawPBRPart(P, meshOcta, -9, -2, 0, 0, 0, 0, 88, 21, 36,
-        0, hull, stripe, 0.52, 0.42, 0, dmg);
-      drawPBRPart(P, meshTaper, 37, -0.8, 0, 0, 0, 0, 24, 15.4, 35,
-        0, hull, stripe, 0.54, 0.41, 0, dmg);
-      drawPBRPart(P, meshOcta, -29, -9.3, 0, 0, 0, 0, 39, 12.4, 22, 5, shade, girder, 0.67, 0.44);
+      drawPBRPart(P, meshZeusArmorHull, 0, 0, 0, 0, 0, 0, 1, 1, 1,
+        0, hull, stripe, 0.54, 0.43, 0, dmg, [0,0,0], 4.5, 2.1);
+      for (const side of [-1, 1]) {
+        drawStrut(P, -44, 4.2, side * 21.1, -28, 4.4, side * 23.4, 0.62, gold);
+        drawStrut(P, 20, 3.9, side * 22.2, 33, 3.8, side * 25.4, 0.62, gold);
+      }
       drawTruss3D(P, -102, 102, -10, 0, 6.2, girder);
       for (const [x, width, length] of [[-39, 65, 12], [-9, 62, 11], [36, 73, 15]]) {
         drawPBRPart(P, meshOcta, x, -0.7, 0, 0, Math.PI / 2, 0, width, 10.9, length,
@@ -5365,11 +5412,6 @@
         drawPBRPart(P, meshNozzle, -66.2, 0, noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, [0.22,0.25,0.30], gold, 0.88, 0.30);
       }
 
-      // Low armored mount beds grow directly out of the central deck.
-      for (const x of [-16, 6, 30]) {
-        drawPBRPart(P, meshOcta, x, 6.35, 0, 0, 0, 0, 15.4, 4.3, 24,
-          0, hull, stripe, 0.58, 0.4, 0, dmg);
-      }
       // A low glazed operations cabin sits directly behind the docking collar.
       drawPBRPart(P, meshCupola, 51.5, 5.15, 0, 0, 0, 0, 12.4, 4.4, 10.0, 0, hull, stripe, 0.56, 0.38);
       drawPBRPart(P, meshOcta, 51.5, 8.1, 0, 0, 0, 0, 8.0, 1.5, 7,
@@ -5766,23 +5808,19 @@
         drawPBRPart(P, meshCyl, 68.3, 2.6, z, 0, 0, 0, 0.55, 3.8, 3.8, 8, [0.06, 0.23, 0.35], gold, 0.90, 0.10, 0, 0, [0.06, 0.24, 0.32]);
       }
 
-      // Center Spine Pressurized Silo (x = -46 .. +70, long sleek observatory lance nose!)
-      drawPBRPart(P, meshOcta, 12, -2.8, 0, 0, 0, 0, 116, 15, 28, 0, hull, stripe, 0.38, 0.26, 0, dmg, [0,0,0], 4.2, 2.0);
-      for (const x of [-38, -10, 16, 42]) {
-        drawPBRPart(P, meshOcta, x, -2.8, 0, 0, 0, 0, 2.2, 15.4, 28.5,
-          1, hull, stripe, 0.68, 0.36);
+      drawPBRPart(P, meshAthenaArmorHull, 0, 0, 0, 0, 0, 0, 1, 1, 1,
+        0, hull, stripe, 0.52, 0.36, 0, dmg, [0,0,0], 4.6, 1.9);
+      for (const side of [-1, 1]) {
+        drawStrut(P, 7, 1.35, side * 23.8, 25, 1.35, side * 22.0, 0.68, stripe);
+        drawStrut(P, 25, 1.35, side * 22.0, 42, 1.35, side * 16.2, 0.68, stripe);
+        drawStrut(P, 42, 1.35, side * 16.2, 61, 1.24, side * 8.55, 0.62, stripe);
       }
-      drawPBRPart(P, meshTaper, 62, -1.2, 0, 0, 0, 0, 19, 13, 28, 0, hull, stripe, 0.55, 0.38);
-      drawPBRPart(P, meshCyl, 34, 0, 0, 0, 0, 0, 6.8, 13.4, 13.4, 6, stripe, gold, 0.32, 0.28);
-      drawPBRPart(P, meshCyl, -14, 0, 0, 0, 0, 0, 6.0, 13.4, 13.4, 6, stripe, gold, 0.32, 0.28);
-      drawPBRPart(P, meshTaper, 73.5, 0, 0, 0, 0, 0, 7.6, 12.0, 12.0, 0, hull, stripe, 0.40, 0.26);
-      drawPBRPart(P, meshCyl, 64, 0, 0, 0, 0, 0, 3.6, 13.0, 13.0, 8, [0.06, 0.20, 0.36], gold, 0.94, 0.05);
       drawDockingPort3D(P, 77.4, 0, 0, 8.2, hull, gold);
       drawPBRPart(P, meshCyl, 82.6, 0, 0, 0, 0, 0, 7.0, 1.8, 1.8, 1, [0.80,0.84,0.90], gold, 0.92, 0.20);
       drawPBRPart(P, meshSphere, 86.2, 0, 0, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.35, 1.15, 1.75]);
-      drawPBRPart(P, meshCupola, 51, 5.25, 0, 0, 0, 0, 16.5, 4.3, 9.1, 0, hull, stripe, 0.57, 0.38);
+      drawPBRPart(P, meshCupola, 51, 3.65, 0, 0, 0, 0, 16.5, 4.3, 9.1, 0, hull, stripe, 0.57, 0.38);
       for (const side of [-1, 1]) {
-        drawPBRPart(P, meshBox, 51, 7.1, side * 3.91, side * 0.25, 0, 0, 6.2, 0.73, 0.44,
+        drawPBRPart(P, meshBox, 51, 5.5, side * 3.91, side * 0.25, 0, 0, 6.2, 0.73, 0.44,
           7, shade, stripe, 0.59, 0.34, 0, 0, [0.13, 0.48, 0.82]);
       }
       // Center spine aft bulkhead + 2 bell nozzles (flush at backD = 56.4!)
