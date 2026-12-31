@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.79</title>
+<title>轨道防线 3D · 舰体版 R6.80</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.79]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.80]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4552,6 +4552,39 @@
       }
       for (const [x, color] of [[-48, white], [-44, stripe], [-40, oxide]]) {
         drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, 2.8, 28.2, 38.3, 1, color, steel, 0.52, 0.48);
+      }
+      // Stepped armored modules hug the pressure spine and leave both launch bores unobstructed.
+      for (const [x, length, height, width] of [[-5.5, 15, 21.4, 22.4], [11, 15, 23.8, 24], [28.5, 18, 20.8, 22.2]]) {
+        drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, length, height, width,
+          0, hull, steel, 0.59, 0.44, 0, dmg, [0, 0, 0], 1.4, 1.2);
+      }
+      for (const [x, height, width] of [[2.2, 22.5, 23.6], [19, 22.9, 24.2], [37.4, 20.5, 22.5]]) {
+        drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, 2, height, width,
+          1, dark, steel, 0.73, 0.46);
+      }
+      drawPBRPart(P, meshTaper, 40.5, 0, 0, 0, 0, 0, 6.5, 20.1, 21.4,
+        0, hull, steel, 0.61, 0.43, 0, dmg);
+      drawPBRPart(P, meshCyl, 43.5, 0, 0, 0, 0, 0, 1.35, 16.5, 16.5,
+        1, dark, steel, 0.78, 0.42);
+      drawPBRPart(P, meshCyl, 44.2, 0, 0, 0, 0, 0, 0.7, 11.9, 11.9,
+        5, shade, steel, 0.69, 0.43);
+      drawPBRPart(P, meshRing, 44.7, 0, 0, 0, 0, 0, 2.2, 10.3, 10.3,
+        1, oxide, steel, 0.76, 0.41);
+      for (const side of [-1, 1]) {
+        // Recessed service grilles follow the central armor's beveled shoulder.
+        for (const [x, z] of [[-6, 10.15], [11, 10.95], [29, 10.01]]) {
+          drawPBRPart(P, meshBox, x, 2.05, side * z, side * 0.45, 0, 0, 8.2, 2.15, 0.91,
+            5, dark, steel, 0.58, 0.51);
+          for (const offset of [-2.6, -1.3, 0, 1.3, 2.6]) {
+            drawPBRPart(P, meshBox, x + offset, 2.16, side * (z + 0.43), side * 0.45, 0, 0,
+              0.32, 1.63, 0.32, 1, steel, dark, 0.72, 0.43);
+          }
+        }
+        drawStrut(P, -40, -1.9, side * 17.71, -22, -1.9, side * 17.71, 0.78, dark);
+        for (const x of [-36, -28]) {
+          drawPBRPart(P, meshBox, x, -1.9, side * 17.95, -side * 0.5, 0, 0, 4.8, 1.28, 0.54,
+            5, steel, oxide, 0.64, 0.43);
+        }
       }
       // Armored command casemate with a wide visor and an integrated communications pedestal.
       drawPBRPart(P, meshCupola, 4, 7.55, 0, 0, 0, 0, 31, 7.5, 17,
