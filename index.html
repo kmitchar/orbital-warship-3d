@@ -5007,9 +5007,9 @@
         drawPBRPart(P, meshOcta, -6, -0.3, side * 12, 0, 0, 0, 14, 9.2, 10.5,
           0, hull, shade, 0.54, 0.38);
         // Tapered armor roots seat the outer pods into both the spine and the aft saddle.
-        drawPBRPart(P, meshTaper, 6.5, -0.6, side * 17.8, 0, -side * 0.72, 0, 17.9, 6.6, 8.3,
+        drawPBRPart(P, meshTaper, 6.5, -0.6, side * 17.8, 0, side * 0.72, 0, 17.9, 6.6, 8.3,
           0, ceramicWhite, alloy, 0.48, 0.4, 0, dmg);
-        drawPBRPart(P, meshTaper, -16.1, -0.75, side * 18.6, 0, Math.PI + side * 0.68, 0, 17.8, 6.2, 7.8,
+        drawPBRPart(P, meshTaper, -16.1, -0.75, side * 18.6, 0, Math.PI - side * 0.68, 0, 17.8, 6.2, 7.8,
           5, shade, alloy, 0.63, 0.42, 0, dmg);
         drawStrut(P, 10, 2.3, side * 14, 2, 1.0, side * 21, 0.55, vermilion);
         drawStrut(P, -39, -1, side * 13, -29, -2, side * 35, 1.8, alloy);
