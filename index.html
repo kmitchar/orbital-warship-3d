@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.63</title>
+<title>轨道防线 3D · 舰体版 R6.64</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.63]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.64]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3128,15 +3128,17 @@
     return createVAO(P, N, U, I);
   }
 
+  const CARRIER_HANGAR_CENTER_Y = -2.4;
+
   function makeCarrierHangarThroat() {
     const positions = [], normals = [], uv = [], indices = [];
     const slices = 32;
     function point(x, i, inner) {
       const angle = i * Math.PI * 2 / slices;
-      if (inner) return [x, 0.25 + 4.35 * Math.cos(angle), 4.35 * Math.sin(angle)];
+      if (inner) return [x, CARRIER_HANGAR_CENTER_Y + 4.35 * Math.cos(angle), 4.35 * Math.sin(angle)];
       const corner = Math.floor(i / 4) * Math.PI / 4;
       const radius = Math.cos(Math.PI / 8) / Math.cos(angle - corner - Math.PI / 8);
-      return [x, -2.4 + 8 * radius * Math.cos(angle), 7.4 * radius * Math.sin(angle)];
+      return [x, CARRIER_HANGAR_CENTER_Y + 8 * radius * Math.cos(angle), 7.4 * radius * Math.sin(angle)];
     }
     function quad(a, b, c, d) {
       const u = b.map((v, j) => v - a[j]), v = c.map((n, j) => n - a[j]);
@@ -4394,7 +4396,7 @@
             5, shade, steel, 0.67, 0.39);
         }
 
-        drawPBRPart(P, meshOcta, -27.25, -2.4, z, 0, 0, 0, 42.5, 16, 14.8, 0, hull, steel, 0.55, 0.4, 0, dmg);
+        drawPBRPart(P, meshOcta, -27.25, CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 42.5, 16, 14.8, 0, hull, steel, 0.55, 0.4, 0, dmg);
         for (const x of [-47]) {
           drawPBRPart(P, meshOcta, x, -2.4, z, 0, 0, 0, 3.8, 17.2, 16, 1, steel, stripe, 0.74, 0.35);
         }
@@ -4407,20 +4409,24 @@
 
         drawPBRPart(P, meshCarrierHangarThroat, 0, 0, z, 0, 0, 0, 1, 1, 1,
           5, hull, steel, 0.55, 0.42, 0, dmg);
-        const portalY = 0.25;
-        drawPBRPart(P, meshRing, 6.5, portalY, z, 0, 0, 0, 1.65, 9.35, 9.35,
+        drawPBRPart(P, meshRing, 6.5, CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 1.65, 9.35, 9.35,
           1, steel, amber, 0.72, 0.34);
         for (const offset of [-3.1, 3.1]) {
-          drawPBRPart(P, meshBox, 1.5, 2.3, z + offset, 0, 0, 0, 7.4, 0.22, 0.38,
+          drawPBRPart(P, meshBox, 1.5, -0.15, z + offset, 0, 0, 0, 7.4, 0.22, 0.38,
             7, dark, amber, 0.52, 0.4, 0, 0, [1.0, 0.72, 0.37]);
         }
 
-        // Pressurized passage and collars physically overlap both module bulkheads.
-        drawPBRPart(P, meshCyl, -24, -2.4, side * 17.8, 0, Math.PI / 2, 0,
-          12.8, 7.3, 7.3, 0, hull, steel, 0.55, 0.38);
-        for (const collar of [12.9, 21.5]) {
-          drawPBRPart(P, meshRing, -24, -2.4, side * collar, 0, Math.PI / 2, 0,
-            1.45, 7.4, 7.4, 1, steel, amber, 0.74, 0.33);
+        // The transfer module seats inside both hulls, with wider armored shoulders at its roots.
+        const passageY = CARRIER_HANGAR_CENTER_Y;
+        drawPBRPart(P, meshCyl, -24, passageY, side * 17.3, 0, Math.PI / 2, 0,
+          15, 11.6, 11.6, 0, hull, steel, 0.55, 0.38);
+        for (const [station, yaw] of [[12.4, -side * Math.PI / 2], [22.3, side * Math.PI / 2]]) {
+          drawPBRPart(P, meshTaper, -24, passageY, side * station, 0, yaw, 0,
+            5.4, 15.6, 15.6, 0, hull, steel, 0.62, 0.37);
+        }
+        for (const collar of [14.7, 20.1]) {
+          drawPBRPart(P, meshRing, -24, passageY, side * collar, 0, Math.PI / 2, 0,
+            1.35, 11.65, 11.65, 1, steel, amber, 0.74, 0.33);
         }
         for (const x of [-35, -15]) {
           drawPBRPart(P, meshBox, x, 4.95, z, 0, 0, 0, 16.2, 1.75, 6.2,
@@ -4436,12 +4442,12 @@
         // Twin launch rails run through three capture gantries with an open centerline.
         for (const rail of [-1, 1]) {
           const railZ = z + rail * 4.6;
-          drawPBRPart(P, meshBox, 28, 1.0, railZ, 0, 0, 0, 50, 1.35, 2.15,
+          drawPBRPart(P, meshBox, 30.25, 1.0, railZ, 0, 0, 0, 45.5, 1.35, 2.15,
             5, dark, steel, 0.65, 0.35);
           for (const offset of [-0.83, 0.83]) {
-            drawStrut(P, 3, 1.76, railZ + offset, 53, 1.76, railZ + offset, 0.28, steel);
+            drawStrut(P, 7.5, 1.76, railZ + offset, 53, 1.76, railZ + offset, 0.28, steel);
           }
-          for (const x of [8, 14, 20, 26, 32, 38, 44, 50]) {
+          for (const x of [10, 16, 22, 28, 34, 40, 46, 50]) {
             drawPBRPart(P, meshBox, x, 1.71, railZ, 0, 0, 0, 3.8, 0.18, 0.48,
               7, dark, steel, 0.51, 0.4, 0, 0, cyan);
           }
