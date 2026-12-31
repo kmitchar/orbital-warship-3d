@@ -3165,7 +3165,7 @@
     return createVAO(positions, normals, uv, indices);
   }
 
-  const meshCarrierHangar = makeCarrierHangarThroat();
+  const meshCarrierHangar = makeCarrierHangar();
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -4404,7 +4404,7 @@
           }
         }
 
-        drawPBRPart(P, meshCarrierHangarThroat, 0, 0, z, 0, 0, 0, 1, 1, 1,
+        drawPBRPart(P, meshCarrierHangar, 0, 0, z, 0, 0, 0, 1, 1, 1,
           5, hull, steel, 0.55, 0.42, 0, dmg);
         for (const x of [-48.5, 6.5]) {
           drawPBRPart(P, meshRing, x, CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 1.65, 9.35, 9.35,
