@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.82</title>
+<title>轨道防线 3D · 舰体版 R6.83</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.82]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.83]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -7639,6 +7639,32 @@
     drawFxMesh(meshQuad, matrix, [0.52, 0.34, 1.80], alpha, 4);
   }
 
+  function drawAxialMuzzleParticles(x, y, z, yaw, progress, clock, firing) {
+    const forwardX = Math.cos(yaw), forwardZ = Math.sin(yaw);
+    const ramp = progress * progress * (3 - 2 * progress);
+    const intensity = firing ? (1 - progress) ** 2 : 0.14 + 0.86 * ramp;
+    if (intensity < 0.02) return;
+    drawFxMesh(meshQuad, billboardMat(x, y, z, firing ? 34 + 26 * progress : 9 + 19 * ramp),
+      [0.50, 0.58, 2.12], intensity * 0.8, 0);
+    drawFxMesh(meshQuad, billboardMat(x, y, z, firing ? 14 + 13 * progress : 4 + 7 * ramp),
+      [1.30, 1.50, 2.40], intensity * 0.9, 0);
+    const count = firing ? 22 : 10 + Math.floor(ramp * 12);
+    for (let index = 0; index < count; index++) {
+      const seed = (index * 0.61803398875) % 1;
+      const phase = firing ? progress : (clock * (1.12 + seed * 0.55) + seed) % 1;
+      const angle = index * 2.399963 + (firing ? phase * 1.4 : phase * 2.7);
+      const radius = firing ? 3 + phase * (16 + seed * 29) : 2.4 + (1 - phase) * (9 + 11 * seed);
+      const along = firing ? 1.5 + phase * (14 + 37 * seed) : 1.6 + (1 - phase) ** 2 * (7 + 20 * seed);
+      const side = Math.sin(angle) * radius;
+      const alpha = firing ? intensity * (0.52 + 0.40 * seed) :
+        intensity * Math.sin(Math.PI * phase) * (0.55 + 0.35 * seed);
+      drawFxMesh(meshQuad, billboardMat(x + forwardX * along - forwardZ * side,
+        y + Math.cos(angle) * radius, z + forwardZ * along + forwardX * side,
+        firing ? 0.65 + seed * 1.55 : 0.7 + seed * 1.1 + ramp * 0.65),
+        index % 5 === 0 ? [1.52, 1.64, 2.32] : [0.40, 0.80, 2.24], alpha, 0);
+    }
+  }
+
   function renderScene3D(dt = 0.016) {
     const o = ORBITS[config.orbit];
     curBounce = o.bounce;
@@ -7980,7 +8006,7 @@
         if (preview.axialTimer > 0) {
           const charge = 1 - preview.axialTimer / AXIAL_CHARGE;
           drawAxialRibbon(x, y, z, x2, z2, 3.2 + charge * 2.1, charge * 0.52, eye);
-          drawFxMesh(meshQuad, billboardMat(x, y, z, 12 + 15 * charge), [0.65, 0.5, 1.8], charge * 0.8, 0);
+          drawAxialMuzzleParticles(x, y, z, preview.angle, charge, time, false);
         } else if (hangarAxial.phase === 'fire') {
           const age = (performance.now() - hangarAxial.startedAt) / 1000 - HANGAR_AXIAL_APPROACH - AXIAL_CHARGE;
           const fade = clamp(1 - age / HANGAR_AXIAL_BEAM, 0, 1);
@@ -7988,7 +8014,7 @@
           if (fade > 0) {
             drawAxialRibbon(x, y, z, lerp(x, x2, reach), lerp(z, z2, reach),
               13 + 26 * fade, Math.min(1, fade * 1.6), eye);
-            drawFxMesh(meshQuad, billboardMat(x, y, z, 14 + 34 * fade), [0.88, 0.73, 2.25], fade, 0);
+            drawAxialMuzzleParticles(x, y, z, preview.angle, 1 - fade, time, true);
           }
         }
       }
@@ -7996,14 +8022,14 @@
       for (const s of ships) {
         if (!s.alive) continue;
         if (s.thrusting > 0.05) drawPlumes(s, 1);
-        if (s.axialTimer > 0 && s.axialTimer < AXIAL_CHARGE * 0.72) {
+        if (s.axialTimer > 0) {
           const mat = m4.create();
           m4.fromShip(mat, s.x, s.y3d || 0, s.z, s.angle, s.pitch || 0, s.roll || 0);
           const [x, y, z] = m4.transformVec4(mat, AXIAL_PORTS[s.faction][0] + 1.5, 0, 0, 1);
           const charge = 1 - s.axialTimer / AXIAL_CHARGE;
           drawAxialRibbon(x, y, z, x + Math.cos(s.angle) * AXIAL_RANGE, z + Math.sin(s.angle) * AXIAL_RANGE,
-            3.2 + charge * 2.1, 0.18 + charge * 0.34, eye);
-          drawFxMesh(meshQuad, billboardMat(x, y, z, 9 + 11 * charge), [0.65, 0.5, 1.8], charge * 0.7, 0);
+            3.2 + charge * 2.1, charge * charge * 0.52, eye);
+          drawAxialMuzzleParticles(x, y, z, s.angle, charge, time, false);
         }
         if (s.shieldTimer > 0) {
           const sm = m4.create();
@@ -8059,8 +8085,8 @@
         if (b.axial) {
           const fade = b.life / b.maxLife;
           drawAxialRibbon(b.x1, b.y1, b.z1, b.x2, b.z2, 20 + 29 * fade, Math.min(1, fade * 1.6), eye);
-          drawFxMesh(meshQuad, billboardMat(b.x1, b.y1, b.z1, 13 + 42 * fade),
-            [0.88, 0.73, 2.25], fade, 0);
+          drawAxialMuzzleParticles(b.x1, b.y1, b.z1,
+            Math.atan2(b.z2 - b.z1, b.x2 - b.x1), 1 - fade, time, true);
           continue;
         }
         if (b.tracerTime) {
