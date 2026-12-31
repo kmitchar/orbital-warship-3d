@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.39</title>
+<title>轨道防线 3D · 舰体版 R6.40</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1161,7 +1161,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.39]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.40]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1357,6 +1357,8 @@
         <div class="ab-name">激光轴炮</div>
         <div class="ab-val" id="ab-axial-val">就绪</div>
       </div>
+      <div class="ab-box" id="ab-extinguish"><div class="ab-key">F</div><div class="ab-name">灭火</div><div class="ab-val" id="ab-extinguish-val">2 次</div></div>
+      <div class="ab-box" id="ab-repair"><div class="ab-key">T</div><div class="ab-name">损管</div><div class="ab-val" id="ab-repair-val">2 次</div></div>
       <div class="ab-box ready" id="ab-special">
         <div class="ab-key">Q</div>
         <div class="ab-name" id="ab-special-name">穿甲协同</div>
@@ -1371,6 +1373,7 @@
     <span><kbd>左键</kbd>主炮</span>
     <span><kbd>右键</kbd>副炮</span>
     <span><kbd>Q</kbd>阵营技能</span>
+    <span><kbd>F</kbd>灭火 <kbd>T</kbd>损管</span>
     <span><kbd>V</kbd>视角</span>
     <span><kbd>Shift</kbd>加力</span>
     <span><kbd>R</kbd>散热</span>
@@ -5220,6 +5223,8 @@
       specialCd: 0, specialMaxCd: f.specialMaxCd || (f.nation === 'ru' ? 20 : f.nation === 'eu' ? 12 : f.nation === 'us' ? 16 : 11),
       shieldTimer: 0, empTimer: 0, ciwsCd: 0, recoil: 0, alive: true, driftMode: false,
       aiStrafeDir: Math.random() < 0.5 ? 1 : -1, aiSwitchTimer: 1.5 + Math.random() * 2.5,
+      fireTime: 0, fireAttacker: null, fireFxCd: 0,
+      extinguishCharges: 2, extinguishCd: 0, repairCharges: 2, repairCd: 0,
       shed60: false, shed30: false, hullScars: [], lastHullImpact: -Infinity, laserActive: false, laserEndX: 0, laserEndZ: 0
     };
   }
@@ -5538,12 +5543,57 @@
     target.hullScars.push({ x, nx, nz, at: time, size: target.isTitan ? 12 : 8 });
   }
 
-  function applyDamage(target, amount, armorPen, attacker, hx, hy, hz) {
+  const HULL_FIRE = { duration: 10, fractionPerSecond: 0.0055 };
+  const CONSUMABLES = { extinguish: { cooldown: 18 }, repair: { cooldown: 32, fraction: 0.15 } };
+
+  function useConsumable(ship, type) {
+    if (!ship.alive || ship[type + 'Charges'] <= 0 || ship[type + 'Cd'] > 0) return false;
+    if (type === 'extinguish') {
+      if (ship.fireTime <= 0) return false;
+      ship.fireTime = 0;
+      ship.fireAttacker = null;
+    } else {
+      if (ship.hp >= ship.maxHp) return false;
+      ship.hp = Math.min(ship.maxHp, ship.hp + ship.maxHp * CONSUMABLES.repair.fraction);
+    }
+    ship[type + 'Charges']--;
+    ship[type + 'Cd'] = CONSUMABLES[type].cooldown;
+    return true;
+  }
+
+  function updateHullFire(ship, dt) {
+    ship.extinguishCd = Math.max(0, ship.extinguishCd - dt);
+    ship.repairCd = Math.max(0, ship.repairCd - dt);
+    if (!ship.isPlayer && ship.fireTime > 0 && ship.fireTime <= HULL_FIRE.duration - 2.5) useConsumable(ship, 'extinguish');
+    if (ship.fireTime > 0) {
+      const burn = Math.min(ship.fireTime, dt);
+      ship.fireTime = Math.max(0, ship.fireTime - dt);
+      applyDamage(ship, ship.maxHp * HULL_FIRE.fractionPerSecond * burn, 0, ship.fireAttacker, undefined, undefined, undefined, true);
+      if (ship.fireTime <= 0 || !ship.alive) ship.fireAttacker = null;
+      ship.fireFxCd -= dt;
+      if (ship.alive && ship.fireFxCd <= 0) {
+        ship.fireFxCd = 0.15;
+        spawnParticles(ship.x, (ship.y3d || 0) + (ship.isTitan ? 14 : 8), ship.z, 3, {
+          speedMin: 10, speedMax: 42, color: [1.9, 0.61, 0.13], size: 10, life: 0.45
+        });
+      }
+    }
+    if (!ship.isPlayer && ship.hp < ship.maxHp * 0.55) useConsumable(ship, 'repair');
+  }
+
+  function applyDamage(target, amount, armorPen, attacker, hx, hy, hz, burning = false) {
     if (!target.alive) return;
-    let dmg = amount * (1 - target.armor * (1 - (armorPen || 0)));
-    if (target.shieldTimer > 0) dmg *= 0.60;
+    let dmg = burning ? amount : amount * (1 - target.armor * (1 - (armorPen || 0)));
+    if (!burning && target.shieldTimer > 0) dmg *= 0.60;
     target.hp -= dmg;
-    if (attacker && attacker.isPlayer) { stats.damage += Math.round(dmg); if (target.team !== attacker.team) hitFlash = 1.0; }
+    // Scale ignition chance by damage so rapid-fire and beam ticks do not roll a full chance every frame.
+    if (!burning && dmg > 0 && target.hp > 0 && target.fireTime <= 0 && target.shieldTimer <= 0 &&
+        Math.random() < -Math.expm1(-2.4 * dmg / target.maxHp)) {
+      target.fireTime = HULL_FIRE.duration;
+      target.fireFxCd = 0;
+      target.fireAttacker = attacker || null;
+    }
+    if (attacker && attacker.isPlayer) { stats.damage += Math.round(dmg); if (!burning && target.team !== attacker.team) hitFlash = 1.0; }
     if (dmg > 0 && Number.isFinite(hx) && Number.isFinite(hz) && time - target.lastHullImpact >= 0.12) {
       target.lastHullImpact = time;
       const shielded = target.shieldTimer > 0;
@@ -5553,7 +5603,7 @@
         size: shielded ? 6 : 8, life: 0.28
       });
     }
-    if (target.isPlayer || (attacker && attacker.isPlayer)) Sound.playHit(target.isPlayer ? 0.09 : 0.05);
+    if (!burning && (target.isPlayer || (attacker && attacker.isPlayer))) Sound.playHit(target.isPlayer ? 0.09 : 0.05);
 
     const ratio = target.hp / target.maxHp, f = FACTIONS[target.faction];
     if (!target.shed60 && ratio < 0.6) { target.shed60 = true; spawnDebris(target.x, 2, target.z, 5, f.solarRGB, false); }
@@ -6166,6 +6216,8 @@
     matchTime += dt;
 
     for (const s of ships) {
+      if (!s.alive) continue;
+      updateHullFire(s, dt);
       if (!s.alive) continue;
       s.fireCd = Math.max(0, s.fireCd - dt);
       for (const group of s.secondaryGroups) group.cooldown = Math.max(0, group.cooldown - dt);
@@ -7271,9 +7323,17 @@
     document.getElementById('ab-special-cd').style.width = `${(p.specialCd/p.specialMaxCd)*100}%`;
     document.getElementById('ab-special').className = 'ab-box' + (p.shieldTimer > 0 ? ' active' : p.specialCd <= 0 ? ' ready' : '');
 
+    for (const type of Object.keys(CONSUMABLES)) {
+      const charges = p[type + 'Charges'], cd = p[type + 'Cd'];
+      const usable = type === 'extinguish' ? p.fireTime > 0 : p.hp < p.maxHp;
+      document.getElementById('ab-' + type).classList.toggle('ready', charges > 0 && cd <= 0 && usable);
+      document.getElementById('ab-' + type + '-val').textContent = charges > 0 && cd > 0
+        ? `${charges} 次 · ${Math.ceil(cd)}s` : `${charges} 次`;
+    }
     const warn = document.getElementById('hud-warning');
     const incoming = missiles.some(ms => ms.team !== p.team && !ms.decoyed && Math.hypot(ms.x-p.x, ms.z-p.z) < 420);
-    if (incoming) { warn.textContent = '⚠ 导弹逼近 · 近防系统自动拦截'; warn.classList.add('show'); }
+    if (p.fireTime > 0) { warn.textContent = `⚠ 舰体起火 · ${p.fireTime.toFixed(1)}s${p.extinguishCharges > 0 && p.extinguishCd <= 0 ? ' · F 灭火' : ''}`; warn.classList.add('show'); }
+    else if (incoming) { warn.textContent = '⚠ 导弹逼近 · 近防系统自动拦截'; warn.classList.add('show'); }
     else if (p.empTimer > 0) { warn.textContent = '⚠ 受到 EMP 干扰 · 散热效率下降'; warn.classList.add('show'); }
     else if (Math.hypot(p.x, p.z) > ARENA_RADIUS - 140) { warn.textContent = '⚠ 接近轨道禁飞边界 · 请向中心机动'; warn.classList.add('show'); }
     else warn.classList.remove('show');
@@ -7745,6 +7805,8 @@
         if (e.code === 'KeyR' && p) { prepCam.panX = p.x; prepCam.panZ = p.z; }
       } else {
         if (e.code === 'KeyQ' && p) triggerSpecial(p);
+        if (!e.repeat && p && e.code === 'KeyF') useConsumable(p, 'extinguish');
+        if (!e.repeat && p && e.code === 'KeyT') useConsumable(p, 'repair');
         if (e.code === 'KeyX' && !e.repeat && p) chargeAxialLaser(p);
         if (!e.repeat && p && (e.code === 'ShiftLeft' || e.code === 'ShiftRight')) activateAfterburner(p, matchTime);
         if (e.code === 'KeyZ' && p) p.driftMode = !p.driftMode;
