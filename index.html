@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.64</title>
+<title>轨道防线 3D · 舰体版 R6.65</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.64]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.65]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3130,7 +3130,7 @@
 
   const CARRIER_HANGAR_CENTER_Y = -2.4;
 
-  function makeCarrierHangarThroat() {
+  function makeCarrierHangar() {
     const positions = [], normals = [], uv = [], indices = [];
     const slices = 32;
     function point(x, i, inner) {
@@ -3153,18 +3153,19 @@
     }
     for (let i = 0; i < slices; i++) {
       const j = i + 1;
-      const a = point(-6.05, i, false), b = point(-6.05, j, false);
+      const a = point(-48.5, i, false), b = point(-48.5, j, false);
       const c = point(6.5, i, false), d = point(6.5, j, false);
-      const e = point(-6.05, i, true), f = point(-6.05, j, true);
+      const e = point(-48.5, i, true), f = point(-48.5, j, true);
       const g = point(6.5, i, true), h = point(6.5, j, true);
       quad(a, b, d, c);
       quad(e, g, h, f);
       quad(c, d, h, g);
+      quad(a, e, f, b);
     }
     return createVAO(positions, normals, uv, indices);
   }
 
-  const meshCarrierHangarThroat = makeCarrierHangarThroat();
+  const meshCarrierHangar = makeCarrierHangar();
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -4396,10 +4397,6 @@
             5, shade, steel, 0.67, 0.39);
         }
 
-        drawPBRPart(P, meshOcta, -27.25, CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 42.5, 16, 14.8, 0, hull, steel, 0.55, 0.4, 0, dmg);
-        for (const x of [-47]) {
-          drawPBRPart(P, meshOcta, x, -2.4, z, 0, 0, 0, 3.8, 17.2, 16, 1, steel, stripe, 0.74, 0.35);
-        }
         for (const x of [-37, -23, -9]) {
           drawPBRPart(P, meshBox, x, -2.4, z + side * 7.35, 0, 0, 0, 11, 5.6, 0.45, 5, dark, steel, 0.5, 0.48);
           for (const y of [-4, -2.4, -0.8]) {
@@ -4407,10 +4404,12 @@
           }
         }
 
-        drawPBRPart(P, meshCarrierHangarThroat, 0, 0, z, 0, 0, 0, 1, 1, 1,
+        drawPBRPart(P, meshCarrierHangar, 0, 0, z, 0, 0, 0, 1, 1, 1,
           5, hull, steel, 0.55, 0.42, 0, dmg);
-        drawPBRPart(P, meshRing, 6.5, CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 1.65, 9.35, 9.35,
-          1, steel, amber, 0.72, 0.34);
+        for (const x of [-48.5, 6.5]) {
+          drawPBRPart(P, meshRing, x, CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 1.65, 9.35, 9.35,
+            1, steel, amber, 0.72, 0.34);
+        }
         for (const offset of [-3.1, 3.1]) {
           drawPBRPart(P, meshBox, 1.5, -0.15, z + offset, 0, 0, 0, 7.4, 0.22, 0.38,
             7, dark, amber, 0.52, 0.4, 0, 0, [1.0, 0.72, 0.37]);
@@ -4439,39 +4438,35 @@
         drawStrut(P, -29, 4.95, side * 9.5, -29, 4.95, side * 22.3, 2.0, steel);
         drawStrut(P, -25, 4.95, side * 10.4, -25, 4.95, side * 22.3, 0.8, amber);
 
-        // Twin launch rails run through three capture gantries with an open centerline.
+        // Centered, low-profile rails continue through the hangar floor to the launch cradle.
+        const railY = CARRIER_HANGAR_CENTER_Y - 2.35;
         for (const rail of [-1, 1]) {
-          const railZ = z + rail * 4.6;
-          drawPBRPart(P, meshBox, 30.25, 1.0, railZ, 0, 0, 0, 45.5, 1.35, 2.15,
-            5, dark, steel, 0.65, 0.35);
-          for (const offset of [-0.83, 0.83]) {
-            drawStrut(P, 7.5, 1.76, railZ + offset, 53, 1.76, railZ + offset, 0.28, steel);
+          const railZ = z + rail * 2.35;
+          drawPBRPart(P, meshBox, 3.75, railY, railZ, 0, 0, 0, 101.5, 0.82, 1.3,
+            5, dark, steel, 0.66, 0.35);
+          for (const offset of [-0.52, 0.52]) {
+            drawStrut(P, -47, railY + 0.49, railZ + offset, 54.5, railY + 0.49, railZ + offset, 0.19, steel);
           }
-          for (const x of [10, 16, 22, 28, 34, 40, 46, 50]) {
-            drawPBRPart(P, meshBox, x, 1.71, railZ, 0, 0, 0, 3.8, 0.18, 0.48,
+          for (const x of [-42, -30, -18, -6, 6, 14, 22, 30, 38, 46, 52]) {
+            drawPBRPart(P, meshBox, x, railY + 0.45, railZ, 0, 0, 0, 3.8, 0.14, 0.37,
               7, dark, steel, 0.51, 0.4, 0, 0, cyan);
           }
-          for (const [x, end] of [[12, 28], [28, 46]]) {
-            drawStrut(P, x, 0.65, railZ, end, -3.3, railZ, 0.48, steel);
-            drawStrut(P, x, -3.3, railZ, end, 0.65, railZ, 0.48, steel);
-            drawStrut(P, x, -3.3, railZ, end, -3.3, railZ, 0.65, dark);
+          drawStrut(P, 7.8, railY - 0.4, railZ, 14, railY - 2.5, railZ, 0.82, steel);
+          drawStrut(P, 14, railY - 2.5, railZ, 44, railY - 2.5, railZ, 0.82, steel);
+          drawStrut(P, 44, railY - 2.5, railZ, 54.5, railY - 0.4, railZ, 0.82, steel);
+          for (const [from, to] of [[14, 25], [25, 36], [36, 44]]) {
+            drawStrut(P, from, railY - 2.5, railZ, to, railY - 0.35, railZ, 0.52, steel);
           }
-          drawPBRPart(P, meshBox, 52.3, 1.2, railZ, 0, 0, 0, 2.45, 1.1, 1.75,
+          drawPBRPart(P, meshBox, 53.8, railY + 0.1, railZ, 0, 0, 0, 2.7, 1, 1.45,
             7, dark, steel, 0.61, 0.39, 0, 0, cyan);
-
         }
-        for (const x of [12, 28, 46]) {
+        for (const x of [14, 28, 44]) {
+          drawStrut(P, x, railY - 0.65, z - 3.05, x, railY - 0.65, z + 3.05, 0.77, steel);
           for (const leg of [-1, 1]) {
-            drawStrut(P, x, 0.6, z + leg * 5.9, x, 9.4, z + leg * 5.9, 1.05, steel);
-            drawPBRPart(P, meshBox, x, 3.6, z + leg * 5.3, 0, 0, 0, 1.7, 1.0, 0.75,
-              7, dark, steel, 0.52, 0.36, 0, 0, cyan);
+            drawStrut(P, x - 3, railY - 1.0, z + leg * 2.35, x, railY + 1.55, z + leg * 3.45, 0.84, steel);
           }
-          drawStrut(P, x, 9.4, z - 5.9, x, 9.4, z + 5.9, 1.05, steel);
-          drawStrut(P, x, 0.6, z - 5.9, x, 0.6, z + 5.9, 1.05, steel);
-          drawStrut(P, x, -3.3, z - 4.6, x, 0.6, z - 4.6, 0.68, steel);
-          drawStrut(P, x, -3.3, z + 4.6, x, 0.6, z + 4.6, 0.68, steel);
         }
-        drawStrut(P, 46, 0.6, side * 23.5, 46, 0.6, z - side * 5.9, 1.5, steel);
+        drawStrut(P, 46, -4.2, side * 23.5, 44, railY - 0.65, z - side * 3.05, 1.3, steel);
 
         drawStrut(P, -45, 0, side * 5.5, -57, 0, side * 9, 5, steel);
         drawPBRPart(P, meshCyl, -59, 0, side * 9, 0, 0, 0, 14, 10.8, 10.8, 0, hull, stripe, 0.67, 0.35);
@@ -6246,7 +6241,7 @@
         Math.hypot(target.x - ship.x, target.z - ship.z) > CARRIER_SORTIE.range) return;
     ship.fireCd = CARRIER_SORTIE.cooldown;
     for (let i = 0; i < CARRIER_SORTIE.size; i++) {
-      const mount = [54 + i * 2, 4.9, CARRIER_LAUNCH_Z, 1];
+      const mount = [56 + i * 2, CARRIER_HANGAR_CENTER_Y, CARRIER_LAUNCH_Z, 1];
       const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 0, 0, i % 2 === 0 ? -1 : 1);
       drones.push({ ownerId: ship.id, team: ship.team, x, y, z, wingTarget: target, heading: ship.angle,
         orbitAng: i * Math.PI * 2 / CARRIER_SORTIE.size, orbitRad: 145, fireCd: 0.22 * i, life: CARRIER_SORTIE.duration });
