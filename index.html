@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.93</title>
+<title>轨道战争 · 舰体版 R6.94</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.93]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.94]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5208,31 +5208,20 @@
         drawStrut(P, -44, 4.2, side * 21.1, -28, 4.4, side * 23.4, 0.62, gold);
         drawStrut(P, 20, 3.9, side * 22.2, 33, 3.8, side * 25.4, 0.62, gold);
       }
-      drawTruss3D(P, -102, 102, -10, 0, 6.2, girder);
+      // Short swept beams carry four solar blankets and enclose their power bus.
       for (const sgn of [-1, 1]) {
-        drawStrut(P, 30, 0, sgn * 30, 30, 2.5, sgn * 48, 2.1, girder);
-        // Raise the hinges above the truss so the tilted wings clear its longerons.
-        const arraySteel = [0.78, 0.82, 0.87];
-        for (const [x, y, z, span, width, tilt, halfTruss] of [
-          [-10, 6.0, 55, 46, 14.2, solarTilt, 2.98],
-          [-10, 6.0, 74, 52, 13.6, solarTilt, 2.98],
-          [-10, 6.0, 93, 46, 12.6, -solarTilt, 2.98],
-          [ 30, 5.0, 48, 21, 10.6, -solarTilt, 2.50]
-        ]) {
-          const hingeZ = sgn * z;
-          for (const side of [-1, 1]) {
-            drawStrut(P, x + side * halfTruss, halfTruss, hingeZ, x, y, hingeZ, 0.72, arraySteel);
-          }
-          drawSolarWing3D(P, x, y, hingeZ, span, width, tilt, sc, sb, gold, dmg);
+        drawStrut(P, -8, -1.0, sgn * 15, -17, -1.0, sgn * 47, 6.5, girder);
+        drawStrut(P, -17, -1.0, sgn * 47, -24, -1.0, sgn * 65, 3.4, girder);
+        drawStrut(P, -27, -3.0, sgn * 17, -17, -1.0, sgn * 39, 2.6, hull);
+        for (const [arrayX, z, span] of [[-17, 47, 31], [-24, 65, 26]]) {
+          drawPBRPart(P, meshCyl, arrayX, 0.4, sgn * z, 0, 0, Math.PI / 2,
+            3.3, 2.7, 2.7, 1, girder, gold, 0.72, 0.37);
+          drawSolarWing3D(P, arrayX, 2.1, sgn * z, span, 12.5, sgn * 0.13 + solarTilt * 0.28, sc, sb, gold, dmg);
         }
-        // The white radiator hangs below the outboard solar truss, clear of its engine shoulder.
-        drawPBRPart(P, meshBox, -36, -6.1, sgn * 57, 0, 0, 0, 18, 0.65, 24 * radScale,
-          4, [0.92,0.94,0.98], hull, 0.24, 0.32, heatR, 0, [0,0,0], 1.8, 1.8);
-        for (const z of [49, 65]) {
-          drawStrut(P, -10, -1.8, sgn * z, -40, -6.8, sgn * z, 1.25, girder);
-        }
-        drawPBRPart(P, meshCyl, -36, -6.53, sgn * 57, 0, Math.PI * 0.5, 0, 22 * radScale, 0.76, 0.76,
-          1, girder, hull, 0.76, 0.42);
+        drawPBRPart(P, meshBox, -40, -6.1, sgn * 54, 0, 0, 0, 16.5, 0.65, 16 * radScale,
+          4, [0.92,0.94,0.98], hull, 0.24, 0.32, heatR);
+        drawStrut(P, -19, -1.8, sgn * 51, -43, -6.45, sgn * 51, 1.25, girder);
+        drawStrut(P, -22, -1.8, sgn * 60, -43, -6.45, sgn * 60, 1.25, girder);
       }
 
       // Compact side platforms carry the original equipment and feed the rear engines.
@@ -5299,11 +5288,11 @@
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
       for (const side of [-1, 1]) {
-        drawPBRPart(P, meshBox, -10, 3.05, side * 38, 0, 0, 0, 6.3, 1.15, 4.1,
+        drawPBRPart(P, meshBox, -13.8, 1.55, side * 36, 0, 0, 0, 6.3, 1.15, 4.1,
           1, girder, hull, 0.71, 0.4);
       }
-      drawDishAntenna(P, -10, 4.2, -38, 4.6, 0.35, 0.58, hull, gold, 2.8);
-      drawDishAntenna(P, -10, 4.2,  38, 4.2, -0.4, 0.52, hull, gold, 2.8);
+      drawDishAntenna(P, -13.8, 3.0, -36, 4.6, 0.35, 0.58, hull, gold, 2.8);
+      drawDishAntenna(P, -13.8, 3.0,  36, 4.2, -0.4, 0.52, hull, gold, 2.8);
 
       // Utility Hardpoints anchored flush onto US open-truss silos
       if (hasArmor) {
@@ -5332,8 +5321,8 @@
         }
       }
       const stUS = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
-      drawPBRPart(P, meshSphere, -10, 4.0, -102, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stUS, 0.14, 0.10]);
-      drawPBRPart(P, meshSphere, -10, 4.0,  102, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stUS, 0.32]);
+      drawPBRPart(P, meshSphere, -24, 1.1, -65, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stUS, 0.14, 0.10]);
+      drawPBRPart(P, meshSphere, -24, 1.1,  65, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stUS, 0.32]);
 
     } else if (f.id === 'ru_mir') {
       const steel = [0.57, 0.62, 0.60];
@@ -5499,6 +5488,19 @@
         7, shade, stripe, 0.52, 0.31, 0, 0, glass);
       drawAxialPort(P, ship, hull, gold);
 
+      // Recessed equipment strips and asymmetrical service doors break up the large armor faces.
+      for (const side of [-1, 1]) {
+        for (const [x, z, height] of [[-20, 8.8, 5.82], [0, 8.55, 5.20], [22, 6.9, 4.62]]) {
+          drawPBRPart(P, meshBox, x, height, side * z, 0, 0, 0, 6.6, 0.52, 3.3,
+            5, shade, steel, 0.62, 0.44);
+          for (const offset of [-1.8, 0, 1.8]) {
+            drawPBRPart(P, meshBox, x + offset, height + 0.28, side * z, 0, 0, 0,
+              0.48, 0.14, 2.72, 1, ceramic, stripe, 0.69, 0.39);
+          }
+        }
+        drawPBRPart(P, meshBox, -12.5, 5.58, side * 4.0, 0, 0, 0, 3.7, 0.36, 2.5,
+          1, steel, stripe, 0.66, 0.38);
+      }
       for (const side of [-1, 1]) {
         // Two compact power panels attach directly to the recessed aft shoulder.
         drawStrut(P, -28, -3.5, side * 17, -28, -5.2, side * 27.5, 2.1, steel);
@@ -5518,6 +5520,8 @@
       for (const z of ATHENA_ENGINE_LANES) {
         drawPBRPart(P, meshOcta, -54.7, 0, z, 0, 0, 0, 6.9, 7.5, 7.3,
           5, shade, steel, 0.7, 0.41);
+        drawPBRPart(P, meshRing, -56.6, 0, z, 0, 0, 0, 2.7, 6.8, 6.8,
+          1, stripe, steel, 0.74, 0.36);
         drawPBRPart(P, meshNozzle, ATHENA_NOZZLE_X, 0, z, 0, 0, 0,
           ATHENA_NOZZLE_LENGTH, ATHENA_NOZZLE_DIAMETER, ATHENA_NOZZLE_DIAMETER, 5, shade, steel, 0.83, 0.38);
         drawPBRPart(P, meshRing, -62.15, 0, z, 0, 0, 0, 1.75, 7.0, 7.0, 1, steel, stripe, 0.75, 0.36);
