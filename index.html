@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.85</title>
+<title>轨道防线 3D · 舰体版 R6.86</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.85]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.86]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5307,29 +5307,20 @@
         }
       }
     } else if (f.id === 'us_titan') {
-      // The Zeus construction dock uses thick equipment girders around an open central bay.
+      // One deep dock hull carries short transverse equipment platforms.
       const girder = [0.48, 0.54, 0.62];
+      drawPBRPart(P, meshOcta, -9, -2, 0, 0, 0, 0, 88, 21, 36,
+        0, hull, stripe, 0.52, 0.42, 0, dmg);
+      drawPBRPart(P, meshTaper, 37, -0.8, 0, 0, 0, 0, 24, 15.4, 35,
+        0, hull, stripe, 0.54, 0.41, 0, dmg);
+      drawPBRPart(P, meshOcta, -29, -9.3, 0, 0, 0, 0, 39, 12.4, 22, 5, shade, girder, 0.67, 0.44);
       drawTruss3D(P, -102, 102, -10, 0, 6.2, girder);
-      drawPBRPart(P, meshOcta, 30, -0.4, 0, 0, Math.PI / 2, 0, 78, 8.4, 12.6,
-        0, hull, girder, 0.61, 0.42, 0, dmg);
-      for (const x of [-43, 42]) {
-        drawPBRPart(P, meshBox, x, -6.6, 0, 0, 0, 0, 5.4, 3.5, 38, 5, shade, girder, 0.68, 0.43);
+      for (const [x, width, length] of [[-39, 65, 12], [-9, 62, 11], [36, 73, 15]]) {
+        drawPBRPart(P, meshOcta, x, -0.7, 0, 0, Math.PI / 2, 0, width, 10.9, length,
+          0, hull, girder, 0.59, 0.42, 0, dmg);
       }
-      for (const side of [-1, 1]) {
-        drawPBRPart(P, meshOcta, 30, -0.4, side * 44, 0, Math.PI / 2, 0, 26, 4.9, 8.2,
-          0, hull, stripe, 0.58, 0.4, 0, dmg);
-        for (const x of [-32, 20]) {
-          drawPBRPart(P, meshOcta, x, -2.3, side * 18, 0, 0, 0, 30, 8.9, 8.1,
-            5, shade, girder, 0.70, 0.43);
-        }
-      }
-      // Twin massive longitudinal steel keel trusses enclosing the open central core bay!
       for (const sgn of [-1, 1]) {
-        drawTrussX3D(P, -60, 62, sgn * 18, 0, 4.8, [0.78, 0.82, 0.87]);
-        // Overhead truss bridge ribs tying longitudinal cage cleanly across center
-        for (const bx of [-44, -22, 6, 46]) {
-          drawPBRPart(P, meshBox, bx, 3.2, 0, 0, 0, 0, 3.4, 1.4, 36, 1, [0.70,0.74,0.80], gold, 0.86, 0.30);
-        }
+        drawStrut(P, 30, 0, sgn * 30, 30, 2.5, sgn * 48, 2.1, girder);
         // Raise the hinges above the truss so the tilted wings clear its longerons.
         const arraySteel = [0.78, 0.82, 0.87];
         for (const [x, y, z, span, width, tilt, halfTruss] of [
@@ -5350,27 +5341,18 @@
       }
       drawPBRPart(P, meshCyl, -36, 0, 0, 0, Math.PI * 0.5, 0, 96 * radScale, 1.1, 1.1, 1, [0.76,0.80,0.86], hull, 0.86, 0.30);
 
-      // 2 Long Outboard Pressurized Habitat/Cargo Silos bolted outside the open lattice bay (z = ±26)
+      // Compact side platforms carry the original equipment and feed the rear engines.
       for (const sgn of [-1, 1]) {
         const oz = sgn * 26;
-        drawPBRPart(P, meshOcta, 8, 0, oz, 0, 0, 0, 82, 12.0, 14.4, 0, hull, stripe, 0.46, 0.41, 0, dmg, [0,0,0], 3.4, 1.8);
-        for (const x of [-23, -1, 38]) {
-          drawPBRPart(P, meshBox, x, -1.2, oz + sgn * 6.9, 0, 0, 0, 9.2, 2.15, 1.1,
-            5, shade, girder, 0.61, 0.44);
+        for (const [x, length, z] of [[-31, 34, 25], [8, 17, 27], [40, 16, 29]]) {
+          drawPBRPart(P, meshOcta, x, -1.2, sgn * z, 0, 0, 0, length, 12.5, 14.1,
+            0, hull, stripe, 0.53, 0.43, 0, dmg);
         }
-        drawModuleFlanges(P, 8, 0, oz, 80, 12.2, [0.78,0.82,0.86], gold, 6);
-        drawPBRPart(P, meshCyl, 22, 0, oz, 0, 0, 0, 6.2, 12.6, 12.6, 6, stripe, gold, 0.24, 0.32);
-        drawPBRPart(P, meshCyl, -20, 0, oz, 0, 0, 0, 5.4, 12.6, 12.6, 2, gold, gold, 0.96, 0.22);
-        drawPBRPart(P, meshTaper, 51.8, 0, oz, 0, 0, 0, 5.8, 11.4, 11.4, 0, hull, stripe, 0.30, 0.34);
-        drawDockingPort3D(P, 54.8, 0, oz, 8.2, hull, gold);
-        drawHandrail(P, 8, 3.4, oz + sgn * 5.6, 36, gold, -0.9, -sgn * 1.4, 6);
-        drawRCSQuad(P, -28, 3.8, oz + sgn * 5.8, gold, 1.4, oz);
-        // Outboard aft gold-MLI propulsion drum + 2 stern bell nozzles per side
-        drawPBRPart(P, meshCyl, -48, 0, oz, 0, 0, 0, 26, 12.6, 12.6, 2, gold, gold, 0.96, 0.24);
-        drawPBRPart(P, meshCyl, -61.8, 0, oz, 0, 0, 0, 2.2, 11.8, 11.8, 1, [0.34,0.38,0.44], gold, 0.86, 0.32);
+        drawPBRPart(P, meshOcta, -52, 0, oz, 0, 0, 0, 22, 13, 14,
+          0, hull, girder, 0.65, 0.41, 0, dmg);
         for (const noff of [-4.2, 4.2]) {
-          drawPBRPart(P, meshCyl, -62.8, 0, oz + noff, 0, 0, 0, 3.4, 4.5, 4.5, 1, [0.46,0.50,0.56], gold, 0.88, 0.30);
-          drawPBRPart(P, meshNozzle, -66.2, 0, oz + noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, [0.22,0.25,0.30], gold, 0.88, 0.30);
+          drawPBRPart(P, meshCyl, -62.8, 0, oz + noff, 0, 0, 0, 3.4, 4.5, 4.5, 1, girder, gold, 0.88, 0.30);
+          drawPBRPart(P, meshNozzle, -66.2, 0, oz + noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, shade, gold, 0.88, 0.30);
         }
       }
       // Central Aft Gold-MLI Core Propulsion Silo (z=0) + 2 center stern bell nozzles (6 total, flush at backD = 71.1!)
@@ -5382,27 +5364,11 @@
         drawPBRPart(P, meshNozzle, -66.2, 0, noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, [0.22,0.25,0.30], gold, 0.88, 0.30);
       }
 
-      // Upper Tier: Twin Staggered Inner Pressurized Lab Silos nestled inside the open lattice bay!
-      for (const sgn of [-1, 1]) {
-        const iz = sgn * 10.5;
-        drawPBRPart(P, meshCyl, 12, 5.2, iz, 0, 0, 0, 68, 10.6, 10.6, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 2.8, 1.6);
-        drawModuleFlanges(P, 12, 5.2, iz, 66, 10.8, [0.78,0.82,0.86], gold, 5);
-        drawPBRPart(P, meshCyl, 28, 5.2, iz, 0, 0, 0, 5.0, 11.2, 11.2, 6, stripe, gold, 0.24, 0.32);
-        // Solid diagonal brace struts down into outer silos & cage trusses
-        for (const sx of [-12, 12, 34]) {
-          drawStrut(P, sx, 4.2, sgn * 14.5, sx, 0.4, sgn * 22, 1.6, [0.68,0.72,0.78]);
-        }
-        drawPBRPart(P, meshTaper, 48.2, 5.2, iz, 0, 0, 0, 4.8, 10.0, 10.0, 0, hull, stripe, 0.30, 0.34);
+      // Low armored mount beds grow directly out of the central deck.
+      for (const x of [-16, 6, 30]) {
+        drawPBRPart(P, meshOcta, x, 6.35, 0, 0, 0, 0, 15.4, 4.3, 24,
+          0, hull, stripe, 0.58, 0.4, 0, dmg);
       }
-      // Cradle below the open construction bay.
-      const cradleSteel = [0.73, 0.77, 0.83];
-      for (const x of [-17, 7]) {
-        for (const side of [-1, 1]) {
-          drawStrut(P, x, 0, side * 18, x, -10, side * 12, 1.6, cradleSteel);
-        }
-        drawStrut(P, x, -10, -12, x, -10, 12, 1.5, cradleSteel);
-      }
-
       // A low glazed operations cabin sits directly behind the docking collar.
       drawPBRPart(P, meshCupola, 51.5, 5.15, 0, 0, 0, 0, 12.4, 4.4, 10.0, 0, hull, stripe, 0.56, 0.38);
       drawPBRPart(P, meshOcta, 51.5, 8.1, 0, 0, 0, 0, 8.0, 1.5, 7,
@@ -5425,13 +5391,6 @@
           drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
         }
         drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
-      }
-      // Open diagonal braces carry the centerline mounts into both upper labs.
-      for (const [x, , , , deck] of TITAN_TURRET_MOUNTS.us_titan.main) {
-        for (const side of [-1, 1]) {
-          drawStrut(P, x - 2.5, 7.7, side * 9.5, x, deck + 2.6, side * 3.4, 1.9, hull);
-          drawStrut(P, x + 2.5, 7.7, side * 9.5, x, deck + 2.6, side * 3.4, 1.4, hull);
-        }
       }
       {
         const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.main[0];
@@ -5777,23 +5736,15 @@
           MIR_NOZZLES.diameter, MIR_NOZZLES.diameter, 5, shade, gold, 0.82, 0.37);
       }
     } else if (f.id === 'eu_titan') {
-      // === EUROPE TITAN: ATHENA-T Wide-Span Forward-Swept Trimaran Open-Lattice Dreadnought (3 spaced hulls, 68m beam!) ===
-      // Triple transverse open steel lattice truss bridges locking 3 sleek hulls together!
+      // A low single fuselage meets swept solid shoulder plates.
       drawTruss3D(P, -92, 92, -32, 0, 5.2, [0.78, 0.82, 0.88]);
       for (const side of [-1, 1]) {
-        drawPBRPart(P, meshTaper, -5, -0.7, side * 17, 0, -side * 1.19, 0, 40, 8.7, 13.6,
-          0, hull, stripe, 0.53, 0.36, 0, dmg);
-        drawPBRPart(P, meshOcta, 35.4, -1.1, side * 17, 0, -side * 1.34, 0, 38.3, 7.2, 10.1,
-          0, hull, stripe, 0.53, 0.36, 0, dmg);
-        drawPBRPart(P, meshOcta, 32, 0, side * 18, 0, Math.PI / 2, 0, 8.2, 6.8, 9.7,
-          1, hull, stripe, 0.68, 0.37);
+        for (const [x, yaw, span] of [[-26, 1.18, 48], [8, 1.40, 43], [34, 1.32, 39]]) {
+          drawPBRPart(P, meshTaper, x, -1.3, side * 16, 0, Math.PI - side * yaw, 0, span, 10.4, 16,
+            0, hull, stripe, 0.52, 0.37, 0, dmg);
+        }
       }
-      // Diagonal X-brace stiffening spars between the 3 hulls (unmistakable ESA lattice elegance!)
       for (const sgn of [-1, 1]) {
-        drawStrut(P, -32, 0, sgn * 8,   2, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
-        drawStrut(P,   2, 0, sgn * 8, -32, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
-        drawStrut(P,   2, 0, sgn * 8,  32, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
-        drawStrut(P,  32, 0, sgn * 8,   2, 0, sgn * 28, 1.25, [0.76,0.80,0.86]);
         // Swept cobalt-blue ESA solar wings mounted along outer rear truss booms!
         drawStrut(P, -32, 0, sgn * 66, -48, 6.2, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
         drawSupportedSolarWing(P, -35, 6, sgn * 58, 46, 12.6, sgn * 0.22 + solarTilt * 0.5, -32, 2.49, sgn * 58, sc, sb, gold, dmg);
@@ -5815,8 +5766,12 @@
       }
 
       // Center Spine Pressurized Silo (x = -46 .. +70, long sleek observatory lance nose!)
-      drawPBRPart(P, meshCyl, 12, 0, 0, 0, 0, 0, 116, 12.6, 12.6, 0, hull, stripe, 0.38, 0.26, 0, dmg, [0,0,0], 4.2, 2.0);
-      drawModuleFlanges(P, 12, 0, 0, 114, 12.8, [0.80,0.84,0.90], stripe, 9);
+      drawPBRPart(P, meshOcta, 12, -2.8, 0, 0, 0, 0, 116, 15, 28, 0, hull, stripe, 0.38, 0.26, 0, dmg, [0,0,0], 4.2, 2.0);
+      for (const x of [-38, -10, 16, 42]) {
+        drawPBRPart(P, meshOcta, x, -2.8, 0, 0, 0, 0, 2.2, 15.4, 28.5,
+          1, hull, stripe, 0.68, 0.36);
+      }
+      drawPBRPart(P, meshTaper, 62, -1.2, 0, 0, 0, 0, 19, 13, 28, 0, hull, stripe, 0.55, 0.38);
       drawPBRPart(P, meshCyl, 34, 0, 0, 0, 0, 0, 6.8, 13.4, 13.4, 6, stripe, gold, 0.32, 0.28);
       drawPBRPart(P, meshCyl, -14, 0, 0, 0, 0, 0, 6.0, 13.4, 13.4, 6, stripe, gold, 0.32, 0.28);
       drawPBRPart(P, meshTaper, 73.5, 0, 0, 0, 0, 0, 7.6, 12.0, 12.0, 0, hull, stripe, 0.40, 0.26);
@@ -5836,24 +5791,19 @@
         drawPBRPart(P, meshNozzle, -51.4, 0, oz, 0, 0, 0, 10.6, 7.6, 7.6, 5, [0.24,0.28,0.34], gold, 0.88, 0.28);
       }
 
-      // Twin Wide Outboard Trimaran Hulls (z = ±34, 104m long, staggered farther aft!)
+      // Short sponsons support sensors, weapons and engines without forming secondary hulls.
       for (const sgn of [-1, 1]) {
         const nz = sgn * 34;
-        drawPBRPart(P, meshCyl, -2, 0, nz, 0, 0, 0, 104, 11.6, 11.6, 0, hull, stripe, 0.38, 0.26, 0, dmg, [0,0,0], 3.8, 1.8);
-        for (const [x, length, width] of [[-25, 37, 15.8], [13, 29, 14.6]]) {
-          drawPBRPart(P, meshOcta, x, -1.0, nz, 0, 0, 0, length, 11.1, width,
-            0, hull, stripe, 0.50, 0.38, 0, dmg);
-          drawStrut(P, x - length * 0.39, 1.4, nz + sgn * (width * 0.415),
-            x + length * 0.39, 1.4, nz + sgn * (width * 0.415), 0.56, stripe);
+        for (const [x, length, z] of [[-43, 24, 34], [-20, 20, 35], [7, 16, 37], [37, 27, 34]]) {
+          drawPBRPart(P, meshOcta, x, -0.2, sgn * z, 0, 0, 0, length, 10.2, 13.8,
+            0, hull, stripe, 0.52, 0.38, 0, dmg);
+          drawPBRPart(P, meshBox, x, 0.3, sgn * (z + 6.5), 0, 0, 0, length * 0.55, 0.68, 0.82,
+            6, stripe, gold, 0.44, 0.38);
         }
-        drawModuleFlanges(P, -2, 0, nz, 102, 11.8, [0.80,0.84,0.90], stripe, 8);
-        drawPBRPart(P, meshCyl, 22, 0, nz, 0, 0, 0, 6.2, 12.2, 12.2, 6, stripe, gold, 0.32, 0.28);
-        drawPBRPart(P, meshTaper, 53.0, 0, nz, 0, 0, 0, 6.2, 11.2, 11.2, 0, hull, stripe, 0.40, 0.26);
-        drawDockingPort3D(P, 56.2, 0, nz, 7.2, hull, gold);
-        drawHandrail(P, -2, 3.4, sgn * 39.4, 34, gold, -0.9, -sgn * 1.4, 6);
-        drawRCSQuad(P, -24, 3.8, sgn * 39.2, stripe, 1.5, nz);
-        // Bartolomeo external science payload rack
-        drawPBRPart(P, meshBox, 6, 4.4, sgn * 39.4, 0, 0, 0, 12, 2.2, 4.2, 5, [0.30,0.36,0.42], stripe, 0.80, 0.36);
+        drawStrut(P, -35, -1.6, sgn * 11, -44, -1.6, nz, 5.3, hull);
+        drawStrut(P, -23, -1.2, sgn * 12, -18, -1.2, nz, 5.5, hull);
+        drawStrut(P, 8, -1.4, sgn * 10, 7, -1.4, sgn * 37, 4.0, hull);
+        drawStrut(P, 32, 1.8, sgn * 8, 32, 1.8, sgn * 28, 2.5, hull);
         // Outboard aft bulkhead + 2 bell nozzles per hull (staggered flush at backD = 63.8!)
         drawPBRPart(P, meshCyl, -54.8, 0, nz, 0, 0, 0, 2.4, 10.8, 10.8, 1, [0.34,0.38,0.44], gold, 0.86, 0.30);
         for (const noff of [-3.8, 3.8]) {
