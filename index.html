@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.77</title>
+<title>轨道防线 3D · 舰体版 R6.78</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.77]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.78]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3971,7 +3971,7 @@
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
     cn_cruiser: [[17, 9.1, 6.7, 0.68], [-55, 8.2, 4.1, 0.67]],
-    ru_carrier: [[17, 12.1, 15.5, 0.72], [-34, 8.1, 15.5, 0.72]],
+    ru_carrier: [[17, 12.1, 28, 0.72], [-34, 8.1, 15.5, 0.72]],
     us_carrier: [[46, 5.4, 16, 0.68], [-45, 5.4, 16, 0.68]],
     cn_carrier: [[46, 8.2, 7.5, 0.68], [-57, 8.5, 8.7, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
@@ -4588,7 +4588,7 @@
             7, steel, oxide, 0.53, 0.42, 0, 0, [1.0, 0.42, 0.14]);
         }
         for (const x of [9, 27]) {
-          drawPBRPart(P, meshOcta, x, -2.2, side * 7.0, 0, Math.PI / 2, 0, 3.3, 10.8, 10.1,
+          drawPBRPart(P, meshOcta, x, -2.2, side * 13.9, 0, Math.PI / 2, 0, 14.3, 10.8, 10.1,
             0, hull, steel, 0.61, 0.46, 0, dmg);
         }
         // Recessed deck and reinforcing hoops frame a clear centerline through the launch mouth.
@@ -4612,7 +4612,7 @@
               7, dark, steel, 0.53, 0.4, 0, 0, [0.97, 0.56, 0.22]);
           }
         }
-        for (const [x, y, baseZ] of [[17, 10.8, 15.5], [-34, 6.5, 15.5]]) {
+        for (const [x, y, baseZ] of [[17, 10.8, RU_CARRIER_LAUNCH_Z], [-34, 6.5, 15.5]]) {
           drawPBRPart(P, meshCyl, x, y, side * baseZ, 0, 0, Math.PI / 2, 3.2, 7.6, 7.6,
             1, dark, steel, 0.76, 0.39);
         }
@@ -6532,7 +6532,7 @@
   }
 
   const CARRIER_LAUNCH_Z = 29;
-  const RU_CARRIER_LAUNCH_Z = 15.5;
+  const RU_CARRIER_LAUNCH_Z = 28;
   const CN_CARRIER_PODS = { '-1': { x: 29, y: -27 }, 1: { x: 29, y: 27 } };
   const CARRIER_SORTIE = { range: 6800, weaponRange: 900, cooldown: 16, size: 5, duration: 22, aircraftHp: 80 };
   function launchCarrierWing(ship, target) {
