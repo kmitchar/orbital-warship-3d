@@ -1613,7 +1613,7 @@
       color: '#5aa0f8', stripeRGB: [0.10, 0.30, 0.72], goldRGB: [1.0, 0.64, 0.16],
       hullRGB: [0.81, 0.83, 0.86], shadeRGB: [0.45, 0.49, 0.56],
       solarRGB: [0.40, 0.18, 0.03], solarBusRGB: [0.95, 0.66, 0.22],
-      role: '开放式纵横钢桁架船坞母站：贯穿舰身的 X 桁架笼体、错层四联加压筒仓群与双横桁 204m 铜金巨帆阵。',
+      role: '深腹式船坞主舱，配横向设备平台和大跨度铜金太阳翼。',
       specialName: '蜂群母舰',
       specialDesc: '<strong>[Q] 宙斯·护航蜂群：</strong>释放 4 架武装立方星无人机护航 14 秒，构成立体火力网并自动拦截导弹。',
       hp: 6500, armor: 0.19, thrust: 242, strafe: 178, turnRate: 0.40, turretRate: 2.00, maxSpeed: 200,
@@ -1660,11 +1660,11 @@
     eu_titan: {
       id: 'eu_titan', battleRating: 64, nation: 'eu', isTitan: true, short: '欧', code: 'EU',
       agency: 'ESA · TRIMARAN LATTICE OBSERVATORY', hullCode: 'EU-AT1',
-      name: '欧洲 · 雅典娜-T', shipTitle: '雅典娜-T 三体桁架方舟', callsign: 'ATHENA',
+      name: '欧洲 · 雅典娜-T', shipTitle: '雅典娜-T 掠翼方舟', callsign: 'ATHENA',
       color: '#46bddb', stripeRGB: [0.08, 0.35, 0.70], goldRGB: [0.90, 0.80, 0.56],
       hullRGB: [0.79, 0.82, 0.87], shadeRGB: [0.43, 0.48, 0.56],
       solarRGB: [0.025, 0.17, 0.52], solarBusRGB: [0.74, 0.86, 0.98],
-      role: '大跨度前掠三体拉丝铝筒仓方舟：68m 宽距三舱以三重斜拉开放桁架刚性锁合，配错层六喷口与三组 ERA 机械臂。',
+      role: '单体装甲主舱与前掠肩翼，配错层六喷口与 ERA 机械臂。',
       specialName: '双联聚能',
       specialDesc: '<strong>[Q] 雅典娜·双束聚能：</strong>双侧背桥同时发射平行高能粒子宽束，融化目标装甲并汽化前方弹幕。',
       hp: 6300, armor: 0.17, thrust: 282, strafe: 220, turnRate: 0.52, turretRate: 2.35, maxSpeed: 232,
@@ -5321,6 +5321,7 @@
       }
       for (const sgn of [-1, 1]) {
         drawStrut(P, 30, 0, sgn * 30, 30, 2.5, sgn * 48, 2.1, girder);
+        drawStrut(P, 8, -2.5, sgn * 11, 8, -2.5, sgn * 27, 4.2, girder);
         // Raise the hinges above the truss so the tilted wings clear its longerons.
         const arraySteel = [0.78, 0.82, 0.87];
         for (const [x, y, z, span, width, tilt, halfTruss] of [
