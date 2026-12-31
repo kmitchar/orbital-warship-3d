@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.45</title>
+<title>轨道防线 3D · 舰体版 R6.46</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1172,7 +1172,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.45]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.46]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4200,6 +4200,25 @@
       }
       drawPBRPart(P, meshTaper, 61, 0, 0, 0, 0, 0, 12, 18.6, 18.6, 0, hull, stripe, 0.45, 0.36);
       drawDockingPort3D(P, 67, 0, 0, 8.4, hull, gold);
+      const graphite = [0.23, 0.29, 0.36];
+      // Faired shoulders overlap the pressure shell; recessed fittings sit between weapon stations.
+      for (const side of [-1, 1]) {
+        drawPBRPart(P, meshTaper, 54.8, -1.7, side * 7.2, 0, -side * 0.16, 0,
+          22, 5.9, 6.5, 5, graphite, hull, 0.59, 0.35);
+        drawStrut(P, 59, -0.4, side * 8.1, 49, -0.4, side * 9.1, 0.45, stripe);
+        drawPBRPart(P, meshSphere, 63.8, -1.6, side * 7.75, 0, 0, 0, 0.6, 1.05, 1.02,
+          8, graphite, stripe, 0.76, 0.21);
+        drawHandrail(P, 14, 4.9, side * 10.9, 13, gold, -0.85, -side * 0.8, 4);
+        for (const x of [9, 13, 17]) {
+          drawPBRPart(P, meshCyl, x, 1.9, side * 11.42, 0, -side * Math.PI / 2, 0,
+            0.42, 1.45, 1.45, 1, steel, shade, 0.75, 0.35);
+          drawPBRPart(P, meshCyl, x, 1.9, side * 11.68, 0, -side * Math.PI / 2, 0,
+            0.18, 0.93, 0.93, 7, graphite, steel, 0.52, 0.32, 0, 0, [0.09, 0.34, 0.58]);
+        }
+        drawRCSQuad(P, -31, -2.15, side * 9.9, stripe, -2.15, side * 8.8);
+      }
+      drawPBRPart(P, meshRing, 60.6, 0, 0, 0, 0, 0, 1.2, 15.4, 15.4,
+        2, gold, steel, 0.77, 0.32);
 
       const ringX = -42, ringRadius = 19;
       const rotor = m4.create(), local = m4.create(), wing = m4.create();
@@ -4207,10 +4226,20 @@
       m4.mul(rotor, P, local);
       drawPBRPart(P, meshCyl, ringX, 0, 0, 0, 0, 0, 6, 19.8, 19.8, 1, steel, gold, 0.76, 0.35);
       drawPBRPart(rotor, meshRing, 0, 0, 0, 0, 0, 0, 10, 2 * ringRadius, 2 * ringRadius, 1, steel, gold, 0.76, 0.31);
+      for (const x of [ringX - 3.8, ringX + 3.8]) {
+        drawPBRPart(P, meshRing, x, 0, 0, 0, 0, 0, 1.35, 20.1, 20.1, 2,
+          gold, steel, 0.78, 0.34);
+      }
       for (let i = 0; i < 3; i++) {
         const angle = i * Math.PI * 2 / 3;
         const y = Math.cos(angle), z = Math.sin(angle);
         drawStrut(rotor, 0, y * 9, z * 9, 0, y * 29.5, z * 29.5, 1.25, steel);
+        for (const x of [-3.6, 3.6]) {
+          drawStrut(rotor, x, y * 10, z * 10, 0, y * 20.4, z * 20.4, 0.86, steel);
+          drawStrut(rotor, x, y * 20.4, z * 20.4, x, y * 31, z * 31, 0.62, steel);
+        }
+        drawPBRPart(rotor, meshOcta, 0, y * 19.6, z * 19.6, angle, 0, 0,
+          8.1, 3.8, 2.7, 1, graphite, gold, 0.73, 0.33);
         m4.fromTRS(local, 0, y * 27, z * 27, angle, 0, 0, 1, 1, 1);
         m4.mul(wing, rotor, local);
         for (const offset of [-3.8, 3.8]) {
@@ -4219,6 +4248,9 @@
         }
         for (const edge of [-1, 1]) drawStrut(wing, edge * 5.25, -7.4, 0, edge * 5.25, 7.4, 0, 0.48, gold);
         for (const end of [-7.4, 0, 7.4]) drawStrut(wing, -5.25, end, 0, 5.25, end, 0, 0.45, steel);
+        drawStrut(wing, 0, -7.4, 0.22, 0, 7.4, 0.22, 0.28, steel);
+        drawPBRPart(wing, meshSphere, 0, 7.55, 0, 0, 0, 0, 0.9, 0.9, 0.9,
+          7, steel, gold, 0.52, 0.35, 0, 0, [0.88, 0.47, 0.14]);
       }
       for (const mount of secondaryMounts(f.id)) {
         const [x, y, z, size, deck] = mount;
@@ -4237,6 +4269,12 @@
         drawPBRPart(P, meshOcta, -60, 0, z, 0, 0, 0, 9, 9, 8.4, 5, shade, hull, 0.70, 0.36);
         drawPBRPart(P, meshNozzle, aft.x, 0, z, 0, 0, 0, aft.length, aft.diameter, aft.diameter, 5, shade, gold, 0.83, 0.35);
         drawPBRPart(P, meshRing, aft.x - aft.length * 0.43, 0, z, 0, 0, 0, 1.3, 7.65, 7.65, 2, gold, steel, 0.82, 0.30);
+        drawPBRPart(P, meshRing, aft.x - 2.0, 0, z, 0, 0, 0, 1, 5.7, 5.7, 6, stripe, steel, 0.63, 0.37);
+        for (let rib = 0; rib < 6; rib++) {
+          const angle = rib * Math.PI / 3, cy = Math.cos(angle), cz = Math.sin(angle);
+          drawStrut(P, aft.x + 1.9, cy * 2.75, z + cz * 2.75,
+            aft.x - aft.length * 0.42, cy * 3.87, z + cz * 3.87, 0.46, steel);
+        }
       }
     } else if (f.id === 'jp_cruiser') {
       const alloy = [0.53, 0.61, 0.71];
