@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.69</title>
+<title>轨道防线 3D · 舰体版 R6.70</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.69]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.70]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1511,6 +1511,19 @@
       specialName: '', specialDesc: '<strong>[左键] 舰载机出击：</strong>对 6800 公里内选定的敌舰派出五架攻击机，机载武器射程 900 公里，舰载机可被防空武器击落。',
       hp: 7400, armor: 0.16, thrust: 221, strafe: 155, turnRate: 0.40, turretRate: 2.1, maxSpeed: 190,
       heatCap: 135, coolRate: 27, ciwsRate: 1.32, radius: 75, defaultPrimary: null, defaultUtil: 'radiator',
+      stats: { hull: 85, fire: 79, mob: 53, therm: 87 }
+    },
+    cn_carrier: {
+      id: 'cn_carrier', nation: 'cn', shipClass: 'carrier', battleRating: 59, short: '中', code: 'CN',
+      agency: 'CNSA · ORBITAL CARRIER', hullCode: 'CN-CV1',
+      name: '中国 · 天舟级', shipTitle: '天舟级 轨道航母',
+      color: '#df5550', stripeRGB: [0.63, 0.085, 0.063], goldRGB: [0.87, 0.62, 0.26],
+      hullRGB: [0.72, 0.76, 0.80], shadeRGB: [0.27, 0.32, 0.37],
+      solarRGB: [0.06, 0.16, 0.36], solarBusRGB: [0.64, 0.67, 0.72],
+      role: '承袭长征级的分段轴舱与环架，两侧贯通机库搭载攻击机，依靠近防系统自卫。',
+      specialName: '', specialDesc: '<strong>[左键] 舰载机出击：</strong>对 6800 公里内选定的敌舰派出五架攻击机，机载武器射程 900 公里，舰载机可被防空武器击落。',
+      hp: 7400, armor: 0.16, thrust: 221, strafe: 155, turnRate: 0.40, turretRate: 2.1, maxSpeed: 190,
+      heatCap: 135, coolRate: 27, ciwsRate: 1.32, radius: 83, defaultPrimary: null, defaultUtil: 'radiator',
       stats: { hull: 85, fire: 79, mob: 53, therm: 87 }
     },
     cn_cruiser: {
@@ -3940,6 +3953,7 @@
     eu: [[15, 5.25, 10, 0.61]],
     cn_cruiser: [[17, 9.1, 6.7, 0.68], [-55, 8.2, 4.1, 0.67]],
     us_carrier: [[46, 5.4, 16, 0.68], [-45, 5.4, 16, 0.68]],
+    cn_carrier: [[46, 8.2, 7.5, 0.68], [-57, 8.5, 8.7, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
     cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77], [-3, 6.25, 20, 0.72]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
@@ -4064,6 +4078,7 @@
 
   const CHINESE_LIVERY = {
     cn: { badge: [13, 16, 4.7, 2.65], band: [1, 16, 9.4] },
+    cn_carrier: { badge: [46, 0, 10.4, 4.35], band: [55, 0, 20.8] },
     cn_cruiser: { badge: [41, 0, 9.5, 4.05], band: [35, 0, 19] },
     cn_titan: { badge: [38, 20, 6.3, 3.65], band: [3, 20, 12.6] },
     cn_changzheng: { badge: [61, 0, 11, 4.55], band: [49, 0, 22] }
@@ -4402,6 +4417,73 @@
       }
       drawTurret3D(P, 16, 4.75, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
 
+    } else if (f.id === 'cn_carrier') {
+      const steel = [0.62, 0.69, 0.76], dark = [0.12, 0.16, 0.22], guide = [0.35, 0.82, 1.22];
+      for (const [x, length, diameter] of [[-61, 28, 22], [-34, 27, 26], [-7, 28, 30], [23, 34, 24], [54, 30, 20.8]]) {
+        drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter,
+          0, hull, steel, 0.51, 0.38, 0, dmg, [0, 0, 0], 2, 1.5);
+        drawModuleFlanges(P, x, 0, 0, length - 2, diameter + 0.1, steel, gold, 3);
+      }
+      for (const [x, diameter] of [[-49, 26.5], [7, 30.2], [36, 24.4]]) {
+        drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, 3.8, diameter, diameter, 0, stripe, steel, 0.51, 0.37);
+      }
+      drawPBRPart(P, meshTaper, 73, 0, 0, 0, 0, 0, 10, 20.5, 20.5, 0, hull, steel, 0.54, 0.39);
+      drawPBRPart(P, meshRing, 77.7, 0, 0, 0, 0, 0, 1.8, 14.3, 14.3, 1, gold, steel, 0.65, 0.34);
+      drawPBRPart(P, meshCupola, 9, 12.4, 0, 0, 0, 0, 21, 5.3, 12, 0, hull, steel, 0.56, 0.35);
+      drawPBRPart(P, meshOcta, 10, 17.0, 0, 0, 0, 0, 10.8, 2.4, 7.4, 5, dark, steel, 0.57, 0.27);
+      drawPBRPart(P, meshBox, 15.4, 17, 0, 0, 0, 0, 0.32, 0.92, 4.9, 7, dark, steel, 0.51, 0.31, 0, 0, guide);
+      drawDishAntenna(P, -9, 15, 0, 3.1, 0.42, -0.24, hull, gold);
+
+      // Twin fixed hoops join the pressure spine to the two independent hangars.
+      for (const x of [-35.5, -30.5]) {
+        drawPBRPart(P, meshRing, x, 0, 0, 0, 0, 0, 10.8, 42.4, 42.4,
+          1, x < -33 ? steel : stripe, gold, 0.68, 0.37);
+      }
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4;
+        drawStrut(P, -33, Math.cos(angle) * 12.2, Math.sin(angle) * 12.2,
+          -33, Math.cos(angle) * 21.2, Math.sin(angle) * 21.2, 2.0, steel);
+      }
+      for (const side of [-1, 1]) {
+        const z = side * CARRIER_LAUNCH_Z, y = CARRIER_HANGAR_CENTER_Y;
+        drawPBRPart(P, meshCyl, -18, y, side * 17.5, 0, Math.PI / 2, 0, 15, 9.8, 9.8,
+          0, hull, steel, 0.62, 0.38);
+        drawPBRPart(P, meshCyl, 5, y, side * 17.4, 0, Math.PI / 2, 0, 15, 10.3, 10.3,
+          0, hull, steel, 0.62, 0.38);
+        drawStrut(P, -31, -5.3, side * 19.5, -27.5, -5.3, side * 23.8, 4.4, stripe);
+        drawPBRPart(P, meshCarrierHangar, CN_CARRIER_HANGAR_SHIFT, 0, z, 0, 0, 0, 1, 1, 1,
+          0, hull, steel, 0.55, 0.41, 0, dmg);
+        for (const x of [-48.5, 6.5]) {
+          drawPBRPart(P, meshRing, x + CN_CARRIER_HANGAR_SHIFT, y, z, 0, 0, 0, 2.0, 9.3, 9.3,
+            1, gold, stripe, 0.74, 0.36);
+        }
+        for (const x of [-18, 0, 16]) {
+          drawPBRPart(P, meshBox, x, -2.6, z + side * 7.35, 0, 0, 0, 11, 2.8, 0.48,
+            5, stripe, gold, 0.54, 0.39);
+        }
+        for (const rail of [-1, 1]) {
+          const railZ = z + rail * 2.35;
+          drawStrut(P, -28, y - 2.35, railZ, 74, y - 2.35, railZ, 0.92, steel);
+          drawStrut(P, 22, y - 2.75, railZ, 32, y - 4.25, railZ, 0.8, stripe);
+          drawStrut(P, 32, y - 4.25, railZ, 67, y - 4.25, railZ, 0.8, stripe);
+          drawStrut(P, 67, y - 4.25, railZ, 74, y - 2.35, railZ, 0.8, stripe);
+          for (const x of [27, 35, 43, 51, 59, 67, 73]) {
+            drawPBRPart(P, meshBox, x, y - 1.8, railZ, 0, 0, 0, 3.3, 0.23, 0.44,
+              7, dark, steel, 0.54, 0.39, 0, 0, guide);
+          }
+        }
+        for (const x of [31, 48, 65]) {
+          drawStrut(P, x, y - 3.0, z - 2.8, x, y - 3.0, z + 2.8, 0.85, steel);
+        }
+        for (const [x, y, width] of [[46, 6.05, 7.5], [-57, 6.15, 8.7]]) {
+          drawPBRPart(P, meshOcta, x, y, side * width, 0, 0, 0, 9, 4.35, 7.4,
+            5, hull, stripe, 0.63, 0.36);
+        }
+        drawPBRPart(P, meshCyl, -68, 0, side * 9.4, 0, 0, 0, 18, 10.1, 10.1, 0, hull, steel, 0.65, 0.38);
+        drawPBRPart(P, meshNozzle, -80, 0, side * 9.4, 0, 0, 0, 10, 10.3, 10.3,
+          5, dark, gold, 0.82, 0.38);
+        drawPBRPart(P, meshRing, -84.5, 0, side * 9.4, 0, 0, 0, 1.3, 10.0, 10.0, 1, stripe, gold, 0.76, 0.34);
+      }
     } else if (f.id === 'us_carrier') {
       const steel = [0.64, 0.71, 0.78], dark = [0.09, 0.13, 0.18];
       const cyan = [0.18, 0.82, 1.35], amber = [0.85, 0.54, 0.23];
@@ -6307,13 +6389,15 @@
   }
 
   const CARRIER_LAUNCH_Z = 29;
+  const CN_CARRIER_HANGAR_SHIFT = 17;
   const CARRIER_SORTIE = { range: 6800, weaponRange: 900, cooldown: 16, size: 5, duration: 22, aircraftHp: 80 };
   function launchCarrierWing(ship, target) {
     if (ship.fireCd > 0 || !target?.alive || target.team === ship.team ||
         Math.hypot(target.x - ship.x, target.z - ship.z) > CARRIER_SORTIE.range) return;
     ship.fireCd = CARRIER_SORTIE.cooldown;
+    const launchX = ship.faction === 'cn_carrier' ? 76 : 56;
     for (let i = 0; i < CARRIER_SORTIE.size; i++) {
-      const mount = [56 + i * 2, CARRIER_HANGAR_CENTER_Y, CARRIER_LAUNCH_Z, 1];
+      const mount = [launchX + i * 2, CARRIER_HANGAR_CENTER_Y, CARRIER_LAUNCH_Z, 1];
       const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 0, 0, i % 2 === 0 ? -1 : 1);
       drones.push({ ownerId: ship.id, team: ship.team, x, y, z, wingTarget: target, heading: ship.angle, hp: CARRIER_SORTIE.aircraftHp,
         orbitAng: i * Math.PI * 2 / CARRIER_SORTIE.size, orbitRad: 145, fireCd: 0.22 * i, life: CARRIER_SORTIE.duration });
@@ -7603,6 +7687,7 @@
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
         us_carrier: [[71, -9, 7.8], [71, 9, 7.8]],
+        cn_carrier: [[85, -9.4, 8.4], [85, 9.4, 8.4]],
         cn_cruiser: TIANHENG_ENGINES.lanes.map(z => [-TIANHENG_ENGINES.x + TIANHENG_ENGINES.length / 2, z, TIANHENG_ENGINES.diameter * 0.83]),
         jp_cruiser: JP_ENGINES.map(({ x, z, yaw, length, diameter }) => [
           -x + Math.cos(yaw) * length * 0.5, z + Math.sin(yaw) * length * 0.5, diameter * 0.83, yaw, 0.86
@@ -8091,7 +8176,7 @@
   };
 
   const TIER_TAGS = {
-    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', us_carrier: 'CV-I', cn_cruiser: 'CA-I',
+    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', us_carrier: 'CV-I', cn_carrier: 'CV-I', cn_cruiser: 'CA-I',
     cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
