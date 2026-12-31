@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.52</title>
+<title>轨道防线 3D · 舰体版 R6.53</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1173,7 +1173,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.52]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.53]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3865,11 +3865,11 @@
     const local = m4.create(), turret = m4.create();
     for (const [index, mount] of CIWS_MOUNTS[ship.faction].entries()) {
       const [x, y, z, size] = mount;
-      const active = ship.ciwsMount === index;
-      const yaw = active ? ship.ciwsYaw : Math.atan2(Math.sign(z), Math.sign(x) * 0.65);
+      const defense = ship.defenseTurrets?.[index];
+      const yaw = defense?.yaw ?? Math.atan2(Math.sign(z), Math.sign(x) * 0.65);
       drawPBRPart(P, meshCyl, x, y - size * 0.25, z, 0, 0, Math.PI * 0.5,
         size * 1.6, size * 4.6, size * 4.6, 1, [0.34, 0.38, 0.43], hull, 0.84, 0.32);
-      ciwsTurretMatrix(local, mount, yaw, active ? ship.ciwsPitch : 0);
+      ciwsTurretMatrix(local, mount, yaw, defense?.pitch ?? 0);
       m4.mul(turret, P, local);
       drawPBRPart(turret, meshCupola, -0.25, 0.4, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.34, 0.33);
       drawWeaponCheeks(turret, -0.25, 0.4, 0, 4.6, 2.2, 4.2, stripe, hull);
@@ -5496,7 +5496,8 @@
       ciwsRate: f.ciwsRate * ciwsMult, fcsMult,
       fireCd: 0, flareCharges: f.isTitan ? 4 : 3, flareCd: 0, flareRegen: 0,
       specialCd: 0, specialMaxCd: f.specialMaxCd || (f.nation === 'ru' ? 20 : f.nation === 'eu' ? 12 : f.nation === 'us' ? 16 : 11),
-      shieldTimer: 0, empTimer: 0, ciwsCd: 0, laserDefenseCd: 0, laserDefenseTime: 0, laserDefenseTarget: null, laserDefenseBeam: null,
+      shieldTimer: 0, empTimer: 0,
+      defenseTurrets: CIWS_MOUNTS[faction].map(mount => ({ mount, cooldown: 0, time: 0, target: null, beam: null })),
       defense: defenseLoadout(faction, isPlayer), recoil: 0, alive: true, driftMode: false,
       aiStrafeDir: Math.random() < 0.5 ? 1 : -1, aiSwitchTimer: 1.5 + Math.random() * 2.5,
       fireTime: 0, fireAttacker: null, fireFxCd: 0,
@@ -6344,90 +6345,90 @@
   const LASER_DEFENSE_DURATION = 1.2;
   const LASER_DEFENSE_DAMAGE_PER_SECOND = 20;
 
-  function stopDefenseLaser(ship) {
-    ship.laserDefenseTime = 0;
-    ship.laserDefenseTarget = null;
-    ship.laserDefenseBeam = null;
-    ship.laserDefenseCd = 1.65;
+  function stopDefenseLaser(turret) {
+    turret.time = 0;
+    turret.target = null;
+    turret.beam = null;
+    turret.cooldown = 1.65;
   }
 
   function updateCloseInDefense(ship, dt) {
-    if (ship.defense === 'laser') {
-      if (ship.laserDefenseCd <= 0) interceptMissile(ship, true, dt);
-    } else if (ship.ciwsCd <= 0) {
-      interceptMissile(ship, false, dt);
+    const laser = ship.defense === 'laser';
+    const range = (laser ? CIWS_LASER_RANGE : CIWS_GUN_RANGE)[shipClass(FACTIONS[ship.faction])];
+    const hull = m4.create();
+    m4.fromShip(hull, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
+    const contacts = new Map();
+    for (const missile of missiles) {
+      if (missile.team === ship.team) continue;
+      const dx = missile.x - ship.x, dy = missile.y - (ship.y3d || 0), dz = missile.z - ship.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance >= range) continue;
+      contacts.set(missile, { missile, distance,
+        tx: dx * hull[0] + dy * hull[1] + dz * hull[2],
+        ty: dx * hull[4] + dy * hull[5] + dz * hull[6],
+        tz: dx * hull[8] + dy * hull[9] + dz * hull[10] });
+    }
+
+    const ready = [];
+    for (const turret of ship.defenseTurrets) {
+      turret.cooldown = Math.max(0, turret.cooldown - dt);
+      if (!turret.target) {
+        if (turret.cooldown <= 0) ready.push(turret);
+        continue;
+      }
+      const contact = contacts.get(turret.target);
+      if (!contact || turret.target.hp <= 0) {
+        stopDefenseLaser(turret);
+        continue;
+      }
+      contacts.delete(turret.target);
+      fireDefenseTurret(ship, turret, contact, hull, true, dt);
+    }
+
+    for (const contact of [...contacts.values()].sort((a, b) => a.distance - b.distance)) {
+      if (!ready.length) break;
+      let best = Infinity, bestIndex = 0;
+      for (const [index, { mount: [x, y, z] }] of ready.entries()) {
+        const score = Math.hypot(contact.tx - x, contact.ty - y, contact.tz - z)
+          + (contact.tz * z < 0 ? 40 : 0) + (contact.tx * x < 0 ? 12 : 0);
+        if (score < best) { best = score; bestIndex = index; }
+      }
+      const [turret] = ready.splice(bestIndex, 1);
+      fireDefenseTurret(ship, turret, contact, hull, laser, dt);
     }
   }
 
-  function interceptMissile(ship, laser, dt) {
-    const type = shipClass(FACTIONS[ship.faction]);
-    let nearest = (laser ? CIWS_LASER_RANGE : CIWS_GUN_RANGE)[type];
-    let target = -1;
-    const locked = laser ? ship.laserDefenseTarget : null;
-    for (const [index, missile] of missiles.entries()) {
-      if (locked && missile !== locked) continue;
-      // Cover nearby allied ships and intercept hostile missiles regardless of their guidance state.
-      if (missile.team === ship.team) continue;
-      const distance = Math.hypot(missile.x - ship.x, missile.z - ship.z);
-      if (distance < nearest) {
-        nearest = distance;
-        target = index;
-      }
-    }
-    if (target < 0) {
-      if (locked) stopDefenseLaser(ship);
-      return;
-    }
-    const missile = missiles[target];
+  function fireDefenseTurret(ship, turret, { missile, distance, tx, ty, tz }, hull, laser, dt) {
     if (laser) {
-      if (!locked) {
-        ship.laserDefenseTarget = missile;
-        ship.laserDefenseTime = LASER_DEFENSE_DURATION;
-        ship.laserDefenseBeam = { pointDefense: true, color: [0.13, 0.68, 2.15], width: 1.7, maxLife: 0.12 };
-        beams.push(ship.laserDefenseBeam);
+      if (!turret.target) {
+        turret.target = missile;
+        turret.time = LASER_DEFENSE_DURATION;
+        turret.beam = { pointDefense: true, color: [0.13, 0.68, 2.15], width: 1.7, maxLife: 0.12 };
+        beams.push(turret.beam);
       }
-      const elapsed = Math.min(dt, ship.laserDefenseTime);
+      const elapsed = Math.min(dt, turret.time);
       missile.hp -= LASER_DEFENSE_DAMAGE_PER_SECOND * elapsed;
-      ship.laserDefenseTime -= elapsed;
+      turret.time -= elapsed;
     } else {
-      ship.ciwsCd = 0.32 / ship.ciwsRate;
+      turret.cooldown = 0.32 / ship.ciwsRate;
       missile.hp -= 17.5 * ship.ciwsRate;
     }
-
-    const hullMatrix = m4.create();
-    m4.fromShip(hullMatrix, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
-    const dx = missile.x - ship.x, dy = missile.y - (ship.y3d || 0), dz = missile.z - ship.z;
-    const tx = dx * hullMatrix[0] + dy * hullMatrix[1] + dz * hullMatrix[2];
-    const ty = dx * hullMatrix[4] + dy * hullMatrix[5] + dz * hullMatrix[6];
-    const tz = dx * hullMatrix[8] + dy * hullMatrix[9] + dz * hullMatrix[10];
-    const mounts = CIWS_MOUNTS[ship.faction];
-    let best = Infinity;
-    for (const [index, [x, y, z]] of mounts.entries()) {
-      const score = Math.hypot(tx - x, ty - y, tz - z)
-        + (tz * z < 0 ? 40 : 0)
-        + (tx * x < 0 ? 12 : 0);
-      if (score < best) {
-        best = score;
-        ship.ciwsMount = index;
-      }
-    }
-    const mount = mounts[ship.ciwsMount];
-    const [mx, my, mz, size] = mount;
-    ship.ciwsYaw = Math.atan2(tz - mz, tx - mx);
-    ship.ciwsPitch = Math.atan2(ty - my - 1.85 * size, Math.hypot(tx - mx, tz - mz));
-    const local = m4.create(), turret = m4.create();
-    ciwsTurretMatrix(local, mount, ship.ciwsYaw, ship.ciwsPitch);
-    m4.mul(turret, hullMatrix, local);
-    const direction = Math.atan2(dz, dx);
-    const flightTime = Math.max(0.07, nearest / 1650);
+    const [x, y, z, size] = turret.mount;
+    turret.yaw = Math.atan2(tz - z, tx - x);
+    turret.pitch = Math.atan2(ty - y - 1.85 * size, Math.hypot(tx - x, tz - z));
+    const local = m4.create(), gun = m4.create();
+    ciwsTurretMatrix(local, turret.mount, turret.yaw, turret.pitch);
+    m4.mul(gun, hull, local);
+    const direction = Math.atan2(missile.z - ship.z, missile.x - ship.x);
+    const flightTime = Math.max(0.07, distance / 1650);
     if (laser) {
-      const [x, y, z] = m4.transformVec4(turret, 1.65, 1.7, 0, 1);
-      Object.assign(ship.laserDefenseBeam, { x1: x, y1: y, z1: z, x2: missile.x, y2: missile.y, z2: missile.z, life: 0.12 });
+      const [x, y, z] = m4.transformVec4(gun, 1.65, 1.7, 0, 1);
+      Object.assign(turret.beam, { x1: x, y1: y, z1: z, x2: missile.x, y2: missile.y, z2: missile.z, life: 0.12 });
     }
     for (let shot = 0; !laser && shot < 7; shot++) {
       const spread = (shot - 3) * 0.65;
       const duration = flightTime + shot * 0.026;
-      const [x, y, z] = m4.transformVec4(turret, 6, 1.25, shot % 2 === 0 ? -0.55 : 0.55, 1);
+      const [x, y, z] = m4.transformVec4(gun, 6, 1.25, shot % 2 === 0 ? -0.55 : 0.55, 1);
       beams.push({
         x1: x, y1: y, z1: z,
         x2: missile.x - Math.sin(direction) * spread, y2: missile.y, z2: missile.z + Math.cos(direction) * spread,
@@ -6436,12 +6437,12 @@
       });
     }
     const destroyed = missile.hp <= 0;
-    if (laser && (destroyed || ship.laserDefenseTime <= 0)) stopDefenseLaser(ship);
+    if (laser && (destroyed || turret.time <= 0)) stopDefenseLaser(turret);
     if (!laser || destroyed) spawnParticles(missile.x, missile.y, missile.z, destroyed ? 11 : 3, {
       color: laser ? [0.6, 1.4, 2.1] : [1.85, 0.94, 0.34], size: destroyed ? 12 : 5, life: destroyed ? 0.32 : 0.13
     });
     if (destroyed) {
-      missiles.splice(target, 1);
+      missiles.splice(missiles.indexOf(missile), 1);
       if (ship.isPlayer) stats.intercepts++;
     }
   }
@@ -6552,8 +6553,6 @@
       s.specialCd = Math.max(0, s.specialCd - dt);
       s.shieldTimer = Math.max(0, s.shieldTimer - dt);
       s.empTimer = Math.max(0, s.empTimer - dt);
-      s.ciwsCd = Math.max(0, s.ciwsCd - dt);
-      s.laserDefenseCd = Math.max(0, s.laserDefenseCd - dt);
       s.recoil = Math.max(0, s.recoil - dt * 5.2);
       const maxFlares = s.isTitan ? 4 : 3;
       if (s.flareCharges < maxFlares) { s.flareRegen += dt; if (s.flareRegen >= 14) { s.flareRegen = 0; s.flareCharges++; } }
@@ -7650,9 +7649,9 @@
     document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && readyGroups > 0);
     const laserDefense = p.defense === 'laser';
     document.getElementById('ab-defense-name').textContent = laserDefense ? '激光防空' : '近防炮';
-    document.getElementById('ab-defense-val').textContent = laserDefense
-      ? p.laserDefenseTime > 0 ? '照射中' : p.laserDefenseCd > 0 ? `冷却 ${p.laserDefenseCd.toFixed(1)}s` : '待命'
-      : p.ciwsCd > 0 ? '炮塔拦截' : '待命';
+    const engaging = p.defenseTurrets.filter(t => laserDefense ? t.time > 0 : t.cooldown > 0).length;
+    const ready = p.defenseTurrets.filter(t => t.time <= 0 && t.cooldown <= 0).length;
+    document.getElementById('ab-defense-val').textContent = engaging ? `${engaging} 座${laserDefense ? '照射' : '拦截'}` : ready ? `${ready} 座就绪` : '冷却中';
 
     const axialHud = document.getElementById('ab-axial');
     axialHud.classList.toggle('hidden', !AXIAL_PORTS[p.faction]);
