@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.89</title>
+<title>轨道防线 3D · 舰体版 R6.90</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.89]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.90]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1572,23 +1572,6 @@
       defaultMissile2: 'swarm4', defaultUtil: 'radiator',
       stats: { hull: 78, fire: 82, mob: 76, therm: 88 }
     },
-    cn_titan: {
-      id: 'cn_titan', battleRating: 66, nation: 'cn', isTitan: true, short: '中', code: 'CN',
-      agency: 'CNSA · DUAL-SPINE PALACE CITADEL', hullCode: 'CN-KL1',
-      name: '中国 · 昆仑-T', shipTitle: '昆仑-T 双脊宫群舰', callsign: 'KUNLUN',
-      color: '#e86152', stripeRGB: [0.78, 0.11, 0.09], goldRGB: [1.0, 0.68, 0.18],
-      hullRGB: [0.79, 0.81, 0.84], shadeRGB: [0.44, 0.48, 0.54],
-      solarRGB: [0.02, 0.15, 0.56], solarBusRGB: [0.94, 0.66, 0.22],
-      role: '双层错落“丰”字舷架宫殿群：下层双联天和重型加压筒仓、上层高耸核心指挥筒与双巨型横向桁架六翼阵。',
-      specialName: '重炮齐鸣',
-      specialDesc: '<strong>[Q] 昆仑·穿甲齐鸣：</strong>从双主炮塔同步齐射 6 发重型钨芯穿甲弹（高穿甲、低散布），压制敌方战列舰。',
-      hp: 6900, armor: 0.22, thrust: 248, strafe: 185, turnRate: 0.44, turretRate: 2.10, maxSpeed: 205,
-      heatCap: 148, coolRate: 28, ciwsRate: 1.35, radius: 76, specialMaxCd: 13,
-      defaultPrimary: 'gauss_twin', defaultSecondary: 'sec_pulse',
-      defaultMissile: 'cruise_salvo', defaultMissile2: 'hj_twin',
-      defaultUtil: 'reactor', defaultUtil2: 'radiator',
-      stats: { hull: 94, fire: 95, mob: 48, therm: 90 }
-    },
     cn_changzheng: {
       id: 'cn_changzheng', battleRating: 64, nation: 'cn', isTitan: true, short: '中', code: 'CN',
       agency: 'CNSA · DEEP-SPACE EXPEDITION', hullCode: 'CN-CZ1',
@@ -1622,23 +1605,6 @@
       defaultMissile: 'cluster_pod', defaultMissile2: 'swarm4',
       defaultUtil: 'capacitor', defaultUtil2: 'fcs_array',
       stats: { hull: 90, fire: 98, mob: 44, therm: 86 }
-    },
-    ru_titan: {
-      id: 'ru_titan', battleRating: 58, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
-      agency: 'ROSCOSMOS · BUNDLED NUCLEAR SILO BASTION', hullCode: 'RU-TS1',
-      name: '俄罗斯 · 沙皇-T', shipTitle: '沙皇-T 核动力柱群站', callsign: 'TSAR',
-      color: '#e09b42', stripeRGB: [0.76, 0.32, 0.08], goldRGB: [0.94, 0.58, 0.20],
-      hullRGB: [0.68, 0.70, 0.65], shadeRGB: [0.34, 0.37, 0.33],
-      solarRGB: [0.03, 0.14, 0.44], solarBusRGB: [0.78, 0.80, 0.84],
-      role: '三联重装核动力尾筒仓群与六联金球液氢罐笼：前置串联双球形节点、宽桁悬挂外置弹药筒仓与双层主炮塔。',
-      specialName: '堡垒屏障',
-      specialDesc: '<strong>[Q] 沙皇·电磁屏障：</strong>开启 3.5 秒强化偏转场（减伤 40%）并清除 240m 内所有来袭导弹。',
-      hp: 7500, armor: 0.25, thrust: 210, strafe: 142, turnRate: 0.34, turretRate: 1.75, maxSpeed: 175,
-      heatCap: 142, coolRate: 23, ciwsRate: 1.15, radius: 78, specialMaxCd: 22,
-      defaultPrimary: 'heavy_cannon', defaultSecondary: 'sec_rail',
-      defaultMissile: 'torpedo', defaultMissile2: 'cluster_pod',
-      defaultUtil: 'armor', defaultUtil2: 'reactor',
-      stats: { hull: 98, fire: 91, mob: 34, therm: 78 }
     },
     ru_mir: {
       id: 'ru_mir', battleRating: 58, nation: 'ru', isTitan: true, short: '俄', code: 'RU',
@@ -3932,11 +3898,6 @@
   // Mounts are ordered bow to stern. Side batteries are mirrored.
   // Each turret entry ends with the height where its foundation meets the hull.
   const TITAN_TURRET_MOUNTS = {
-    cn_titan: {
-      main: [[30, 22.2, 0, 0.86, 16.4], [-14, 24.8, 0, 0.88, 16.4]],
-      secondary: [[32, 10.4, 22, 0.48, 4.9], [-36, 8.4, 20, 0.48, 4.9]],
-      pods: [[7, 7.7, 24, 0.74], [-16, 7.6, 16, 0.72]],
-    },
     cn_changzheng: {
       main: [[83, 13.0, 0, 0.87, 9.6], [-23, 19.1, 0, 0.90, 15.3]],
       secondary: [[59, 11.4, 6.7, 0.51, 7.8], [-4, 15.4, 8.5, 0.49, 10.2]],
@@ -3946,11 +3907,6 @@
       main: [[30, 14.7, 0, 0.86, 8], [-16, 18.8, 0, 0.88, 8]],
       secondary: [[40, 9.6, 30, 0.48, 4.5], [-27, 8.5, 26, 0.48, 4.5]],
       pods: [[12, 7.6, 29, 0.74], [-10, 7.6, 23, 0.72]],
-    },
-    ru_titan: {
-      main: [[22, 11.4, 0, 0.88, 7], [-15, 16.5, 0, 0.9, 7]],
-      secondary: [[29, 8.3, 34, 0.5, 4.5], [-11, 15.4, 22, 0.48, 6.2]],
-      pods: [[11, 7.2, 38, 0.78], [-5, 7.9, 30, 0.72]],
     },
     ru_mir: {
       main: [[90, 13.1, 0, 0.86, 7.5], [-32, 22.1, 0, 0.91, 16.5]],
@@ -4044,10 +4000,8 @@
     us_carrier: [[46, 5.4, 16, 0.68], [-45, 5.4, 16, 0.68]],
     cn_carrier: [[46, 8.2, 7.5, 0.68], [-57, 8.5, 8.7, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
-    cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77], [-3, 6.25, 20, 0.72]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
     us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77], [3, 6, 26, 0.72]],
-    ru_titan: [[35, 5.8, 34, 0.77], [-42, 8, 22, 0.77], [18, 5.7, 34, 0.72]],
     ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71], [67, 8.3, 4.3, 0.68]],
     eu_titan: [[46, 5.9, 34, 0.77], [-45, 5.9, 34, 0.77], [-7, 5.75, 34, 0.72]],
   };
@@ -4169,7 +4123,6 @@
     cn: { badge: [13, 16, 4.7, 2.65], band: [1, 16, 9.4] },
     cn_carrier: { badge: [46, 0, 10.4, 4.35], band: [55, 0, 20.8] },
     cn_cruiser: { badge: [41, 0, 9.5, 4.05], band: [35, 0, 19] },
-    cn_titan: { badge: [38, 20, 6.3, 3.65], band: [3, 20, 12.6] },
     cn_changzheng: { badge: [61, 0, 11, 4.55], band: [49, 0, 22] }
   };
 
@@ -5123,139 +5076,6 @@
       const [mx, my, mz, size] = JP_MAIN_MOUNT;
       drawTitanTurretFoundation(P, mx, my, mz, size, 7.5, hull, stripe);
       drawTurret3D(P, mx, my, mz, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
-    } else if (f.id === 'cn_titan') {
-      // === CHINA TITAN: KUNLUN-T Double-Decker Parallel-Spine Orbital Palace ("丰" Dual-Truss + 3 Tiered Core Silos!) ===
-      // Dual giant lateral X-truss spines (aft x=-24 & forward x=+20, spanning ±90m!)
-      drawTruss3D(P, -90, 90, -24, 0, 5.4, [0.76, 0.80, 0.86]);
-      drawTruss3D(P, -66, 66,  20, 0, 5.0, [0.76, 0.80, 0.86]);
-      // Longitudinal tie trusses tying both cross-trusses rigidly outside the silos
-      for (const sgn of [-1, 1]) {
-        drawTrussX3D(P, -24, 20, sgn * 36, 0, 3.8, [0.72, 0.76, 0.82]);
-      }
-      // 6 Giant Royal-Blue/Gold Solar Wings along both cross-trusses
-      for (const sgn of [-1, 1]) {
-        drawSupportedSolarWing(P, -24, 5.6, sgn * 56, 48, 14.5, solarTilt, -24, 2.59, sgn * 56, sc, sb, gold, dmg);
-        drawSupportedSolarWing(P, -24, 5.6, sgn * 76, 42, 13, solarTilt, -24, 2.59, sgn * 76, sc, sb, gold, dmg);
-        drawSupportedSolarWing(P, 20, 5.2, sgn * 52, 30, 12.2, -solarTilt, 20, 2.4, sgn * 52, sc, sb, gold, dmg);
-        // Rear corrugated ammonia radiator sheets + manifold pipe
-        drawPBRPart(P, meshBox, -42, 0, sgn * 38, 0, 0, 0, 16, 0.65, 22 * radScale, 4, [0.90,0.93,0.97], hull, 0.28, 0.32, heatR, 0, [0,0,0], 1.8, 1.6);
-        drawStrut(P, -42, 0, sgn * 26, -24, 0, sgn * 26, 1.2, [0.68,0.72,0.78]);
-        drawStrut(P, -42, 0, sgn * 48, -24, 0, sgn * 48, 1.2, [0.68,0.72,0.78]);
-      }
-      drawPBRPart(P, meshCyl, -42, 0, 0, 0, Math.PI * 0.5, 0, 96 * radScale, 1.15, 1.15, 1, [0.76,0.80,0.84], hull, 0.86, 0.30);
-
-      // Lower Deck: Twin Massive Parallel Tianhe Pressurized Silos (z = ±20, 104m long!)
-      for (const sgn of [-1, 1]) {
-        const mz = sgn * 20;
-        drawPBRPart(P, meshCyl, 0, 0, mz, 0, 0, 0, 104, 12.6, 12.6, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 4.2, 2.0);
-        drawModuleFlanges(P, 0, 0, mz, 102, 12.8, [0.76,0.80,0.86], gold, 8);
-        drawPBRPart(P, meshCyl,  14, 0, mz, 0, 0, 0, 6.8, 13.2, 13.2, 6, stripe, gold, 0.24, 0.32);
-        drawPBRPart(P, meshCyl, -12, 0, mz, 0, 0, 0, 6.0, 13.2, 13.2, 2, gold, gold, 0.96, 0.22);
-        drawPBRPart(P, meshCyl,  34, 0, mz, 0, 0, 0, 5.2, 13.2, 13.2, 6, stripe, gold, 0.24, 0.32);
-        // Forward conical nose + mechanical docking port
-        drawPBRPart(P, meshTaper, 55.2, 0, mz, 0, 0, 0, 6.4, 12.2, 12.2, 0, hull, stripe, 0.30, 0.34);
-        drawDockingPort3D(P, 58.6, 0, mz, 8.8, hull, gold);
-        // Aft Tianzhou propulsion skirt + bulkhead + 3 bell nozzles per silo (6 total, flush at backD = 67.2!)
-        drawPBRPart(P, meshTaper, -55.2, 0, mz, 0, 0, Math.PI, 8.2, 12.4, 12.4, 5, shade, hull, 0.78, 0.36);
-        drawPBRPart(P, meshBox, -58.8, 0, mz, 0, 0, 0, 3.4, 9.6, 17.6, 5, [0.30,0.34,0.40], gold, 0.86, 0.32);
-        for (const noff of [-6, 0, 6]) {
-          drawPBRPart(P, meshCyl, -59.5, 0, mz + noff, 0, 0, 0, 3.6, 4.6, 4.6, 1, [0.46,0.50,0.56], gold, 0.88, 0.30);
-          drawPBRPart(P, meshNozzle, -62.5, 0, mz + noff, 0, 0, 0, 10.0, 7.8, 7.8, 5, [0.22,0.25,0.30], gold, 0.88, 0.30);
-        }
-        // Handrails & RCS quads bolted flush onto outer silo flanks
-        drawHandrail(P, 6, 3.6, mz + sgn * 5.8, 34, gold, -1.0, -sgn * 1.4, 6);
-        drawRCSQuad(P, -36, 4.4, mz + sgn * 6.0, gold, 1.8, mz);
-        // Solid diagonal A-frame pylons carrying elevated upper central palace silo!
-        for (const px of [-24, 0, 24]) {
-          drawStrut(P, px, 4.6, sgn * 16.5, px, 10.4, sgn * 5.2, 2.2, [0.64,0.68,0.74]);
-          drawStrut(P, px + 5, 4.6, sgn * 16.5, px - 5, 10.4, sgn * 5.2, 1.1, [0.76,0.80,0.86]);
-        }
-        // Horizontal pressurized airlock transfer pipes between lower silos & forward hub
-        drawPBRPart(P, meshCyl, 44, 0, sgn * 10, 0, Math.PI * 0.5, 0, 14, 4.2, 4.2, 1, [0.70,0.74,0.80], gold, 0.86, 0.30);
-        drawPBRPart(P, meshCyl, 0, -1.8, sgn * 10, 0, Math.PI * 0.5, 0, 14, 3.2, 3.2, 1, [0.66,0.70,0.76], stripe, 0.82, 0.34);
-      }
-
-      // Forward Center Octagonal Multi-Port Docking Hub linking both lower silos!
-      drawPBRPart(P, meshOcta, 46, 0, 0, 0, 0, 0, 15.0, 15.8, 15.8, 0, hull, stripe, 0.30, 0.34);
-      drawPBRPart(P, meshTaper, 56.8, 0, 0, 0, 0, 0, 6.8, 13.6, 13.6, 0, hull, stripe, 0.30, 0.34);
-      drawDockingPort3D(P, 60.4, 0, 0, 10.2, hull, gold);
-
-      // Upper Deck: Towering Elevated Central Command/Reactor Silo (y = +11.8, 78m long!)
-      drawPBRPart(P, meshCyl, 6, 11.8, 0, 0, 0, 0, 78, 13.8, 13.8, 0, hull, stripe, 0.28, 0.34, 0, dmg, [0,0,0], 3.4, 2.0);
-      drawModuleFlanges(P, 6, 11.8, 0, 76, 14.0, [0.76,0.80,0.86], gold, 6);
-      drawPBRPart(P, meshCyl, 16, 11.8, 0, 0, 0, 0, 6.4, 14.4, 14.4, 6, stripe, gold, 0.24, 0.32);
-      drawPBRPart(P, meshCyl,  2, 11.8, 0, 0, 0, 0, 5.6, 14.4, 14.4, 2, gold, gold, 0.96, 0.22);
-      drawPBRPart(P, meshTaper, 48.2, 11.8, 0, 0, 0, 0, 6.8, 13.2, 13.2, 0, hull, stripe, 0.30, 0.34);
-      drawPBRPart(P, meshCyl, 50.6, 11.8, 0, 0, 0, 0, 2.4, 9.2, 9.2, 8, [0.06, 0.20, 0.34], gold, 0.92, 0.06);
-      drawPBRPart(P, meshRing, 51.6, 11.8, 0, 0, 0, 0, 0.85, 9.6, 9.6, 1, [0.76,0.80,0.86], gold, 0.88, 0.26);
-      drawPBRPart(P, meshRing, 52.0, 11.8, 0, 0, 0, 0, 0.45, 7.6, 7.6, 2, gold, gold, 0.94, 0.22);
-      drawPBRPart(P, meshTaper, -36.2, 11.8, 0, 0, 0, Math.PI, 6.6, 13.2, 13.2, 5, shade, gold, 0.78, 0.36);
-      drawDockingPort3D(P, -39.6, 11.8, 0, 8.6, hull, gold);
-      // Angled belly transfer tube connecting elevated upper silo solidly to forward hub
-      drawStrut(P, 42, 7.6, 0, 44, 2.4, 0, 5.4, [0.72,0.76,0.82]);
-      drawHandrail(P, 8, 17.6, -4.4, 26, gold, -1.2, 0.8, 5);
-      drawHandrail(P, 8, 17.6,  4.4, 26, gold, -1.2, -0.8, 5);
-
-      // Weapons: 4 Secondary Turrets + 4 Missile Pods on lower silos + Twin Super-Firing Main Turrets on upper spine!
-      for (const sgn of [-1, 1]) {
-        {
-          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.secondary[0];
-          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
-        }
-        {
-          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.secondary[1];
-          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
-        }
-        drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
-      }
-      // Sculpted dorsal barbette saddles on elevated upper central silo
-      {
-        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.main[0];
-        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
-        drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
-      }
-      {
-        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.cn_titan.main[1];
-        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
-        drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
-      }
-      drawDishAntenna(P, -43, 5.6, -20, 4.3, -0.45, 0.52, hull, gold, 2.5);
-
-      // Hull-anchored Utility Hardpoints (zero floating!)
-      if (hasArmor) {
-        for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 48, 0, sgn * 27.6, 0, -sgn * 0.28, 0, 2.0, 9.4, 11.8, 0, hull, stripe, 0.34, 0.30);
-          drawStrut(P, 42, 0, sgn * 22.0, 48, 0, sgn * 27.2, 1.5, [0.46,0.50,0.56]);
-        }
-      }
-      if (hasCap) {
-        for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, -24, 3.4, sgn * 36, 0, 0, 0, 10.2, 2.8, 5.0, 1, [0.34,0.38,0.44], hull, 0.86, 0.30);
-          for (let i = 0; i < 3; i++) {
-            drawPBRPart(P, meshCyl, -27 + i*3.0, 5.2, sgn * 36, 0, 0, Math.PI*0.5, 3.0, 1.9, 1.9, 0, hull, stripe, 0.34, 0.30);
-            drawPBRPart(P, meshRing, -27 + i*3.0, 6.5, sgn * 36, 0, 0, Math.PI*0.5, 0.42, 2.1, 2.1, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
-          }
-        }
-      }
-      if (hasReactor) {
-        drawPBRPart(P, meshCyl, 2, 11.8, 0, 0, 0, 0, 9.2, 16.0, 16.0, 2, gold, gold, 0.96, 0.22);
-        for (let ri = 0; ri < 6; ri++) {
-          const ra = (ri / 6) * Math.PI * 2;
-          drawPBRPart(P, meshBox, 2, 11.8 + Math.sin(ra)*8.1, Math.cos(ra)*8.1, ra, 0, 0, 9.6, 1.3, 1.2, 1, [0.46,0.50,0.56], stripe, 0.86, 0.28);
-        }
-        drawPBRPart(P, meshRing, 2, 11.8, 0, 0, 0, 0, 2.2, 17.2, 17.2, 7, [0,0,0],[0,0,0],0,0,0,0, [0.20,0.88,1.55]);
-      }
-      if (hasFcs) {
-        for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 44, 15.8, sgn * 6.4, 0, -sgn * 0.45, 0.22, 1.5, 3.4, 4.8, 8, [0.10, 0.28, 0.42], gold, 0.92, 0.08);
-        }
-      }
-      const stCN = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
-      drawPBRPart(P, meshSphere, -24, 3.8, -90, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stCN, 0.14, 0.10]);
-      drawPBRPart(P, meshSphere, -24, 3.8,  90, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stCN, 0.32]);
-
     } else if (f.id === 'cn_changzheng') {
       const steel = [0.64, 0.69, 0.76];
       // One pressure spine with a fuller midship habitat and a slender forward section.
@@ -5498,152 +5318,6 @@
       const stUS = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
       drawPBRPart(P, meshSphere, -10, 4.0, -102, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stUS, 0.14, 0.10]);
       drawPBRPart(P, meshSphere, -10, 4.0,  102, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stUS, 0.32]);
-
-    } else if (f.id === 'ru_titan') {
-      // === RUSSIA TITAN: TSAR-T 3-Drum Nuclear Silo Bundle + 6 Gold Tank Carousel + Tandem Sphere Nodes! ===
-      // Wide rugged staggered heavy steel trusses (aft x=-30, mid x=+14)
-      drawTruss3D(P, -78, 78, -30, 0, 5.6, [0.58, 0.62, 0.56]);
-      drawTruss3D(P, -66, 66,  14, 0, 5.0, [0.58, 0.62, 0.56]);
-      for (const sgn of [-1, 1]) {
-        drawSolarWing3D(P, -30, 1.4, sgn * 60, 46, 13.0, solarTilt, sc, sb, gold, dmg);
-        drawSolarWing3D(P,  14, 1.2, sgn * 54, 34, 10.6, -solarTilt, sc, sb, gold, dmg);
-        // Heavy thick olive-rimmed radiator vanes braced to aft truss
-        drawPBRPart(P, meshBox, -48, 0, sgn * 44, 0, 0, 0, 16, 0.78, 18 * radScale, 4, [0.85,0.87,0.83], hull, 0.25, 0.38, heatR, 0, [0,0,0], 1.6, 1.4);
-        drawStrut(P, -48, 0, sgn * 34, -30, 0, sgn * 34, 1.4, [0.56,0.60,0.54]);
-      }
-      drawPBRPart(P, meshCyl, -48, 0, 0, 0, Math.PI * 0.5, 0, 92 * radScale, 1.1, 1.1, 1, [0.60,0.64,0.58], hull, 0.86, 0.34);
-
-      // Rear Signature: 3 Massive Bundled Olive-Gray Armored Propulsion Silos (z = -22, 0, +22, 48m long!)
-      for (const sz of [-22, 0, 22]) {
-        drawPBRPart(P, meshCyl, -34, 0, sz, 0, 0, 0, 48, 15.8, 15.8, 5, shade, stripe, 0.76, 0.42, 0, dmg, [0,0,0], 2.8, 2.2);
-        drawModuleFlanges(P, -34, 0, sz, 46, 16.0, [0.46,0.50,0.44], gold, 4);
-        drawPBRPart(P, meshCyl, -18, 0, sz, 0, 0, 0, 5.2, 16.4, 16.4, 6, stripe, gold, 0.36, 0.34);
-        drawPBRPart(P, meshCyl, -58.2, 0, sz, 0, 0, 0, 2.4, 14.8, 14.8, 1, [0.34,0.37,0.34], gold, 0.86, 0.32);
-        // 2 heavy bell nozzles per silo (6 total, flush at backD = 67.05!)
-        for (const noff of [-4.5, 4.5]) {
-          drawPBRPart(P, meshCyl, -58.8, 0, sz + noff, 0, 0, 0, 3.6, 4.8, 4.8, 1, [0.46,0.50,0.44], gold, 0.88, 0.30);
-          drawPBRPart(P, meshNozzle, -61.8, 0, sz + noff, 0, 0, 0, 11.2, 8.4, 8.4, 5, [0.22,0.24,0.22], gold, 0.88, 0.32);
-        }
-      }
-      // Heavy steel clamping collars strapping the 3 rear silos into one rigid drum bundle
-      for (const cx of [-46, -24]) {
-        drawPBRPart(P, meshBox, cx, 0, 0, 0, 0, 0, 4.2, 11.2, 56, 1, [0.42,0.46,0.42], gold, 0.84, 0.34);
-      }
-      // Crown of 6 Oversized Gold LH2/NTR Spherical Fuel Tanks in Steel Cage with Feed Pipes!
-      for (const tx of [-44, -30]) {
-        for (const tz of [-22, 0, 22]) {
-          drawStrut(P, tx, 10.6, tz, tx, 6.2, tz, 2.2, [0.46,0.50,0.44]);
-          drawPBRPart(P, meshSphere, tx, 11.8, tz, 0, 0, 0, 5.2, 5.2, 5.2, 2, gold, gold, 0.94, 0.26);
-        }
-        drawStrut(P, tx, 11.8, -22, tx, 11.8, 22, 1.4, [0.58,0.62,0.56]);
-      }
-
-      // Angular armor ribs cradle the three propulsion drums and frame the gold tanks.
-      const ribSteel = [0.44, 0.48, 0.43];
-      for (const x of [-53, -37, -20]) {
-        for (const side of [-1, 1]) {
-          drawStrut(P, x, -3, side * 28, x, 6, side * 31, 2.5, ribSteel);
-          drawStrut(P, x, 6, side * 31, x, 15, side * 24, 2.1, ribSteel);
-          drawPBRPart(P, meshBox, x, 6, side * 31, 0, 0, 0, 6.4, 4.8, 3.8, 5, ribSteel, stripe, 0.75, 0.40);
-        }
-      }
-      for (const side of [-1, 1]) {
-        drawStrut(P, -53, 15, side * 24, -20, 15, side * 24, 1.55, ribSteel);
-        drawStrut(P, -53, 6, side * 31, -20, 6, side * 31, 1.9, ribSteel);
-        drawStrut(P, -44, 11.8, side * 22, -44, 15, side * 24, 0.9, ribSteel);
-        drawStrut(P, -30, 11.8, side * 22, -30, 15, side * 24, 0.9, ribSteel);
-      }
-
-      // Central Armored Cylindrical Citadel Spine (x = -12 .. +34)
-      drawPBRPart(P, meshCyl, 10, 0, 0, 0, 0, 0, 48, 16.4, 16.4, 0, hull, stripe, 0.36, 0.42, 0, dmg, [0,0,0], 2.8, 2.2);
-      drawModuleFlanges(P, 10, 0, 0, 46, 16.6, [0.56,0.60,0.54], stripe, 4);
-      drawPBRPart(P, meshCyl, 14, 0, 0, 0, 0, 0, 6.8, 17.0, 17.0, 6, stripe, gold, 0.36, 0.34);
-
-      // Outboard Cylindrical Torpedo/Munitions Silos suspended on twin heavy truss arms (z = ±34!)
-      for (const sgn of [-1, 1]) {
-        const oz = sgn * 34;
-        drawPBRPart(P, meshCyl, 16, 0, oz, 0, 0, 0, 48, 11.4, 11.4, 0, shade, stripe, 0.44, 0.40, 0, dmg, [0,0,0], 2.2, 1.6);
-        drawModuleFlanges(P, 16, 0, oz, 46, 11.6, [0.48,0.52,0.46], stripe, 4);
-        drawPBRPart(P, meshCyl, 41.2, 0, oz, 0, 0, 0, 3.2, 8.6, 8.6, 5, [0.28,0.30,0.28], stripe, 0.80, 0.38);
-        drawPBRPart(P, meshTaper, -9.8, 0, oz, 0, 0, Math.PI, 4.8, 10.6, 10.6, 5, shade, gold, 0.78, 0.38);
-        // Heavy cross-brace struts locking munitions silos solidly to central & rear drums
-        drawStrut(P,  4, 0, sgn * 28,  4, 0, sgn * 10, 2.2, [0.54,0.58,0.52]);
-        drawStrut(P, -8, 0, sgn * 30, -18, 0, sgn * 24, 2.2, [0.54,0.58,0.52]);
-        drawHandrail(P, 16, 3.5, oz + sgn * 5.2, 26, gold, -0.9, -sgn * 1.4, 5);
-        drawRCSQuad(P, -2, 4.0, oz + sgn * 5.4, stripe, 1.6, oz);
-      }
-
-      // Signature Forward Tandem Pair of Giant Russian Spherical Docking Nodes!
-      drawPBRPart(P, meshSphere, 38, 0, 0, 0, 0, 0, 10.6, 10.6, 10.6, 0, hull, stripe, 0.36, 0.38, 0, dmg);
-      drawPBRPart(P, meshRing, 38.6, 0, 0, 0, 0, 0, 3.2, 22.0, 22.0, 5, [0.30,0.32,0.30], stripe, 0.82, 0.34);
-      drawPBRPart(P, meshCyl, 50, 0, 0, 0, 0, 0, 16, 10.0, 10.0, 5, shade, stripe, 0.72, 0.38);
-      drawPBRPart(P, meshSphere, 61, 0, 0, 0, 0, 0, 8.8, 8.8, 8.8, 0, hull, stripe, 0.36, 0.38);
-      drawPBRPart(P, meshRing, 61.6, 0, 0, 0, 0, 0, 2.6, 18.4, 18.4, 6, stripe, gold, 0.35, 0.30);
-      drawDockingPort3D(P, 69.6, 0, 0, 8.2, hull, gold);
-      for (const sgn of [-1, 1]) {
-        drawStrut(P, 40, 0, sgn * 28, 53, 0, sgn * 4.6, 1.8, [0.54,0.58,0.52]);
-      }
-
-      // Weapons: 4 Secondary Turrets + 4 Missile Pods + Super-Firing Twin Heavy Main Turrets!
-      for (const sgn of [-1, 1]) {
-        {
-          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.secondary[0];
-          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
-        }
-        {
-          const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.secondary[1];
-          drawTitanTurretFoundation(P, x, y, sgn * z, size, deck, hull, stripe);
-          drawSecondaryGroupMount(P, ship, sgn, [x, y, z, size], secYaw, hull, stripe, gold);
-        }
-        drawTitanAuxiliaryMounts(P, ship, sgn, secYaw, hull, stripe, gold);
-      }
-      {
-        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.main[0];
-        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
-        drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
-      }
-      {
-        const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.ru_titan.main[1];
-        drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
-        drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
-      }
-      drawDishAntenna(P, 5, 5.9, -6.2, 3.6, -0.5, 0.52, hull, gold, 2.3);
-      drawDishAntenna(P, 5, 5.9,  6.2, 3.6,  0.5, 0.52, hull, gold, 2.3);
-
-      // Utility Hardpoints anchored flush onto RU bundled nuclear silos
-      if (hasArmor) {
-        for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 50, 0, sgn * 12.8, 0, -sgn * 0.30, 0, 2.2, 9.8, 11.8, 0, hull, stripe, 0.38, 0.32);
-          drawStrut(P, 48, 0, sgn * 6.0, 50, 0, sgn * 12.2, 1.6, [0.46,0.50,0.44]);
-        }
-      }
-      if (hasCap) {
-        for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 0, 8.4, sgn * 12.5, 0, 0, 0, 10.8, 2.8, 4.6, 1, [0.34,0.38,0.34], hull, 0.86, 0.32);
-          for (let i = 0; i < 4; i++) {
-            drawPBRPart(P, meshCyl, -4 + i*2.6, 10.2, sgn * 12.5, 0, 0, Math.PI*0.5, 2.8, 1.8, 1.8, 0, hull, stripe, 0.34, 0.32);
-            drawPBRPart(P, meshRing, -4 + i*2.6, 11.4, sgn * 12.5, 0, 0, Math.PI*0.5, 0.40, 1.95, 1.95, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
-          }
-        }
-      }
-      if (hasReactor) {
-        drawPBRPart(P, meshCyl, -52, 9.2, 0, 0, 0, Math.PI*0.5, 4.4, 13.0, 13.0, 1, [0.34,0.37,0.34], stripe, 0.88, 0.30);
-        drawPBRPart(P, meshCyl, -52, 11.4, 0, 0, 0, Math.PI*0.5, 1.6, 13.6, 13.6, 2, gold, gold, 0.95, 0.22);
-        drawPBRPart(P, meshCyl, -52, 11.8, 0, 0, 0, Math.PI*0.5, 1.2, 9.2, 9.2, 7, [0,0,0],[0,0,0],0,0,0,0, [0.22,0.92,1.55]);
-        for (let ri = 0; ri < 6; ri++) {
-          const ra = (ri / 6) * Math.PI * 2;
-          drawPBRPart(P, meshBox, -52 + Math.cos(ra) * 6.5, 10.4, Math.sin(ra) * 6.5, 0, -ra, 0, 1.5, 4.8, 1.3, 5, [0.46, 0.50, 0.44], gold, 0.84, 0.34);
-        }
-      }
-      if (hasFcs) {
-        for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 26, 7.6, sgn * 8.2, 0, -sgn * 0.45, 0.22, 1.5, 3.6, 5.0, 8, [0.10, 0.28, 0.42], gold, 0.92, 0.08);
-        }
-      }
-      const stRU = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
-      drawPBRPart(P, meshSphere, -30, 3.8, -78, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stRU, 0.14, 0.10]);
-      drawPBRPart(P, meshSphere, -30, 3.8,  78, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stRU, 0.32]);
 
     } else if (f.id === 'ru_mir') {
       const steel = [0.57, 0.62, 0.60];
@@ -8021,14 +7695,12 @@
         jp_cruiser: JP_ENGINES.map(({ x, z, yaw, length, diameter }) => [
           -x + Math.cos(yaw) * length * 0.5, z + Math.sin(yaw) * length * 0.5, diameter * 0.83, yaw, 0.86
         ]),
-        cn_titan: [[67.2, -26, 6.2], [67.2, -20, 6.2], [67.2, -14, 6.2], [67.2, 14, 6.2], [67.2, 20, 6.2], [67.2, 26, 6.2]],
         cn_changzheng: CHANGZHENG_NOZZLES.map(({ x, z, yaw, length, diameter, plumeScale }) => [
           -x + Math.cos(yaw) * length * 0.5,
           z + Math.sin(yaw) * length * 0.5,
           diameter * 0.83, yaw, plumeScale
         ]),
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
-        ru_titan: [[67.05, -26.5, 6.6], [67.05, -17.5, 6.6], [67.05, -4.5, 6.6], [67.05, 4.5, 6.6], [67.05, 17.5, 6.6], [67.05, 26.5, 6.6]],
         ru_mir: MIR_NOZZLES.lanes.map(z => [-MIR_NOZZLES.x + MIR_NOZZLES.length * 0.5, z, MIR_NOZZLES.diameter * 0.83]),
         eu_titan: [[56.4, -4.5, 5.9], [56.4, 4.5, 5.9], [63.8, -37.8, 5.5], [63.8, -30.2, 5.5], [63.8, 30.2, 5.5], [63.8, 37.8, 5.5]]
       };
@@ -8529,7 +8201,6 @@
 
   const TIER_TAGS = {
     cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', ru_carrier: 'CV-I', us_carrier: 'CV-I', cn_carrier: 'CV-I', cn_cruiser: 'CA-I',
-    cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
     return `<polygon points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"
