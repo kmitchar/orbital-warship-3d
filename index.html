@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.56</title>
+<title>轨道防线 3D · 舰体版 R6.57</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.56]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.57]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1507,7 +1507,7 @@
       color: '#68a9df', stripeRGB: [0.14, 0.36, 0.65], goldRGB: [0.84, 0.63, 0.28],
       hullRGB: [0.68, 0.74, 0.81], shadeRGB: [0.25, 0.32, 0.41],
       solarRGB: [0.046, 0.15, 0.39], solarBusRGB: [0.60, 0.65, 0.74],
-      role: '双轨飞行甲板与舰桥岛，投送舰载机并以近防系统自卫。',
+      role: '双轨弹射甲板、舷侧机库和分层舰岛，投送舰载机并以近防系统自卫。',
       specialName: '', specialDesc: '<strong>[左键] 舰载机出击：</strong>对指向范围内的敌舰派出五架攻击机。',
       hp: 7400, armor: 0.16, thrust: 221, strafe: 155, turnRate: 0.40, turretRate: 2.1, maxSpeed: 190,
       heatCap: 135, coolRate: 27, ciwsRate: 1.32, radius: 75, defaultPrimary: null, defaultUtil: 'radiator',
@@ -4320,20 +4320,58 @@
       drawTurret3D(P, 16, 4.75, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
 
     } else if (f.id === 'us_carrier') {
-      const deck = [0.26, 0.32, 0.39], paint = [0.88, 0.87, 0.73];
-      drawPBRPart(P, meshOcta, -2, 0, 0, 0, 0, 0, 126, 13.5, 31, 0, hull, stripe, 0.49, 0.38);
-      drawPBRPart(P, meshTaper, 64, -0.2, 0, 0, 0, 0, 17, 13, 28, 5, shade, hull, 0.56, 0.4);
-      drawPBRPart(P, meshOcta, 2, 4.1, 0, 0, 0, 0, 112, 2.4, 41, 5, deck, stripe, 0.44, 0.49);
+      const deck = [0.19, 0.24, 0.31], paint = [0.9, 0.88, 0.77];
+      const edge = [0.54, 0.63, 0.72], recess = [0.045, 0.065, 0.09];
+      const guide = [0.32, 0.74, 1.23];
+      // Layered hangar spine and armored bow shoulders.
+      drawPBRPart(P, meshOcta, -3, -0.4, 0, 0, 0, 0, 126, 16, 31, 0, hull, stripe, 0.49, 0.38, 0, dmg);
+      drawPBRPart(P, meshTaper, 62, -0.65, 0, 0, 0, 0, 24, 15.0, 29, 0, hull, shade, 0.54, 0.39);
+      drawPBRPart(P, meshTaper, -62, -0.75, 0, 0, Math.PI, 0, 17, 14.8, 25, 5, shade, hull, 0.56, 0.39);
+      drawPBRPart(P, meshOcta, -14, -5.6, 0, 0, 0, 0, 80, 10.4, 17, 5, shade, stripe, 0.61, 0.39);
       for (const side of [-1, 1]) {
-        drawPBRPart(P, meshOcta, -8, 0, side * 15, 0, 0, 0, 112, 9, 10, 0, hull, shade, 0.50, 0.36);
-        drawStrut(P, -54, 5.35, side * 15, 54, 5.35, side * 15, 0.24, paint);
-        for (const x of [-44, -27, -10, 7, 24, 41]) drawStrut(P, x, 5.36, side * 5, x + 7, 5.36, side * 5, 0.3, paint);
+        const z = side * 16;
+        drawPBRPart(P, meshOcta, -7, 0.6, z, 0, 0, 0, 114, 8.4, 11.4, 0, hull, shade, 0.51, 0.37);
+        drawPBRPart(P, meshTaper, 51, 0.4, z, 0, -side * 0.17, 0, 19, 7.3, 10.8, 0, hull, shade, 0.53, 0.37);
+        drawPBRPart(P, meshBox, -7, 0.55, side * 21.55, 0, 0, 0, 58, 3.25, 0.44, 5, recess, shade, 0.68, 0.4);
+        for (const x of [-31, -15, 1, 17]) {
+          drawPBRPart(P, meshBox, x, 0.55, side * 21.82, 0, 0, 0, 11.5, 2.33, 0.15, 5, shade, edge, 0.61, 0.4);
+          drawStrut(P, x - 4.5, 1.9, side * 21.65, x + 4.5, 1.9, side * 21.65, 0.26, paint);
+        }
+        drawHandrail(P, -8, 2.7, side * 21.1, 54, gold, -0.6, -side * 0.35, 5);
+        for (const x of [-45, 46]) {
+          drawPBRPart(P, meshOcta, x, 4.7, z, 0, 0, 0, 8, 1.8, 8, 5, shade, hull, 0.56, 0.38);
+        }
         drawPBRPart(P, meshNozzle, -65, 0, side * 9, 0, 0, 0, 12, 9.4, 9.4, 5, shade, gold, 0.84, 0.38);
-        drawPBRPart(P, meshRing, -70, 0, side * 9, 0, 0, 0, 1.1, 9.2, 9.2, 1, hull, stripe, 0.77, 0.34);
+        for (const [x, diameter, color] of [[-66.8, 7.4, stripe], [-70, 9.2, edge]]) {
+          drawPBRPart(P, meshRing, x, 0, side * 9, 0, 0, 0, 1.2, diameter, diameter, 1, color, hull, 0.77, 0.34);
+        }
       }
-      drawPBRPart(P, meshCupola, -15, 5.2, 11, 0, 0, 0, 19, 7.3, 9, 0, hull, stripe, 0.52, 0.37);
-      drawPBRPart(P, meshBox, -15, 11.5, 11, 0, 0, 0, 10, 1.5, 5.2, 8, shade, stripe, 0.86, 0.16);
-      drawDishAntenna(P, -20, 12.2, 11.5, 3.8, 0.6, 0.4, hull, gold);
+
+      // The launch lanes fit inside two raised deck strips with an open recovery lane between them.
+      drawPBRPart(P, meshBox, -1, 4.1, 0, 0, 0, 0, 108, 2.4, 27, 5, deck, stripe, 0.44, 0.49);
+      drawPBRPart(P, meshOcta, 57, 4.1, 0, 0, 0, 0, 15, 2.35, 25, 5, deck, stripe, 0.45, 0.49);
+      for (const side of [-1, 1]) {
+        drawPBRPart(P, meshBox, -1, 4.65, side * 8, 0, 0, 0, 102, 1.35, 5.9, 5, shade, edge, 0.59, 0.42);
+        drawStrut(P, -52, 5.37, side * 12.9, 52, 5.37, side * 12.9, 0.23, paint);
+        for (const z of [6.2, 9.8]) drawStrut(P, 15, 5.40, side * z, 51, 5.40, side * z, 0.22, edge);
+        for (const x of [-48, -32, -16, 0, 16, 32, 49]) {
+          drawPBRPart(P, meshBox, x, 5.35, side * 12.4, 0, 0, 0, 1.7, 0.18, 0.62,
+            7, deck, edge, 0.48, 0.42, 0, 0, guide);
+        }
+      }
+      for (const x of [-51, -38, -25, -12, 1, 14, 27, 40]) drawStrut(P, x, 5.32, 0, x + 6, 5.32, 0, 0.22, paint);
+
+      // Terraced starboard bridge and two recessed deck elevators.
+      for (const [x, z] of [[-27, -9], [0, 9]]) {
+        drawPBRPart(P, meshBox, x, 5.37, z, 0, 0, 0, 12.5, 0.23, 6.2, 5, recess, edge, 0.52, 0.5);
+        for (const offset of [-3.2, 3.2]) drawStrut(P, x - 6.1, 5.51, z + offset, x + 6.1, 5.51, z + offset, 0.21, gold);
+      }
+      drawPBRPart(P, meshCupola, -17, 5.1, 15, 0, 0, 0, 18, 7.4, 8.4, 0, hull, stripe, 0.52, 0.37);
+      drawPBRPart(P, meshCupola, -17.5, 10.5, 15, 0, 0, 0, 11.2, 4.2, 6.8, 0, hull, stripe, 0.55, 0.33);
+      drawPBRPart(P, meshBox, -16, 12.7, 17.6, 0, 0, 0, 7.8, 0.92, 0.55, 8, recess, stripe, 0.86, 0.16);
+      drawPBRPart(P, meshCyl, -20, 16.4, 15, 0, 0, Math.PI / 2, 5.4, 0.85, 0.85, 1, edge, stripe, 0.82, 0.32);
+      drawStrut(P, -23.5, 13.5, 15, -20, 18.9, 15, 0.52, edge);
+      drawDishAntenna(P, -20, 18.4, 15, 3.2, 0.6, 0.4, hull, gold);
     } else if (f.id === 'cn_cruiser') {
       const steel = [0.55, 0.62, 0.70];
       for (const [x, length, diameter] of [[-45, 34, 19], [-14, 32, 23], [17, 32, 23], [44, 27, 19]]) {
@@ -6101,7 +6139,7 @@
         Math.hypot(target.x - ship.x, target.z - ship.z) > CARRIER_SORTIE.range) return;
     ship.fireCd = CARRIER_SORTIE.cooldown;
     for (let i = 0; i < CARRIER_SORTIE.size; i++) {
-      const mount = [22 + i * 3, 6.2, 6, 1];
+      const mount = [22 + i * 3, 6.2, 8, 1];
       const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 0, 0, i % 2 === 0 ? -1 : 1);
       drones.push({ ownerId: ship.id, team: ship.team, x, y, z, wingTarget: target, heading: ship.angle,
         orbitAng: i * Math.PI * 2 / CARRIER_SORTIE.size, orbitRad: 145, fireCd: 0.22 * i, life: CARRIER_SORTIE.duration });
