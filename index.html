@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.54</title>
+<title>轨道防线 3D · 舰体版 R6.55</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -377,8 +377,10 @@
   .special-box strong { color: var(--accent-amber); }
 
   .seg-row { display: flex; gap: 3px; }
-  #mode-row, #orbit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #mode-row [data-mode="7v7"] { grid-column: span 2; }
+  #orbit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #mode-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #mode-row .seg-btn { display: grid; gap: 2px; text-align: left; padding: 6px 8px; }
+  #mode-row .seg-btn small { opacity: 0.72; font-size: 10px; font-weight: 500; }
   .seg-btn {
     flex: 1;
     min-width: 0;
@@ -1173,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.54]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.55]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1193,9 +1195,10 @@
         <div class="section-label"><span>作战模式</span><span class="code" id="mode-code-tag">自定义</span></div>
         <div class="slot-group">
           <div class="seg-row" id="mode-row">
-            <button class="seg-btn active" data-mode="custom" type="button">自定义</button>
-            <button class="seg-btn" data-mode="7v7" type="button">标准对局 7v7</button>
-            <button class="seg-btn" data-mode="ffa" type="button">混战</button>
+            <button class="seg-btn active" data-mode="custom" type="button"><span>自定义</span><small>每方 1–14 艘</small></button>
+            <button class="seg-btn" data-mode="7v7" type="button"><span>标准对局</span><small>7 对 7</small></button>
+            <button class="seg-btn" data-mode="14v14" type="button"><span>总力战</span><small>14 对 14</small></button>
+            <button class="seg-btn" data-mode="ffa" type="button"><span>混战</span><small>四舰自由交战</small></button>
           </div>
         </div>
         <div class="slot-group" id="standard-match-rule" style="display:none">
@@ -5594,6 +5597,13 @@
     return [[player, ...allies], shuffled(enemy.lineup)];
   }
 
+  function pickTotalWarTeams(player, random = Math.random) {
+    const first = pickStandardTeams(player, random);
+    const fleet = Object.values(FACTIONS);
+    const reserve = pickStandardTeams(fleet[Math.floor(random() * fleet.length)], random);
+    return first.map((lineup, side) => [...lineup, ...reserve[side]]);
+  }
+
   function standardDeployments(random = Math.random) {
     const rotation = (random() - 0.5) * 0.48;
     const cos = Math.cos(rotation), sin = Math.sin(rotation);
@@ -5703,7 +5713,8 @@
     } else {
       const standard = config.mode === '7v7';
       const deployments = standard ? standardDeployments() : null;
-      const teams = standard ? pickStandardTeams(pFact) : buildCustomTeams(pFact);
+      const teams = standard ? pickStandardTeams(pFact)
+        : config.mode === '14v14' ? pickTotalWarTeams(pFact) : buildCustomTeams(pFact);
       for (const [team, lineup] of teams.entries()) {
         for (const [i, f] of lineup.entries()) {
           const isPlayer = team === 0 && i === 0;
@@ -5733,7 +5744,7 @@
       prepCam.panZ = p.z;
       prepCam.yaw = p.angle + Math.PI - 0.34;
       prepCam.pitch = 0.34;
-      prepCam.dist = config.mode === '7v7' || (config.mode === 'custom' && Math.max(customRosterSize(0), customRosterSize(1)) > 4)
+      prepCam.dist = config.mode === '14v14' ? 1900 : config.mode === '7v7' || (config.mode === 'custom' && Math.max(customRosterSize(0), customRosterSize(1)) > 4)
         ? 1260 : (p.isTitan ? 720 : 520);
       prepCam.dragging = false;
       smoothCam.eye = [
@@ -7825,7 +7836,7 @@
       <g fill="#ffcf34">${europeanStars}</g>`),
   };
   const ORBIT_SHORT = { leo: '晨昏', polar: '极光', lunar: '月球', mars: '火星', saturn: '土星', jupiter: '木星', venus: '金星' };
-  const MODE_LABELS = { custom: '自定义', '7v7': '7V7', ffa: '混战' };
+  const MODE_LABELS = { custom: '自定义', '7v7': '7V7', '14v14': '总力战 14V14', ffa: '混战' };
 
   const STATION_THUMBS = {};
   const STATION_PROFILES = {};
@@ -8061,10 +8072,10 @@
     document.getElementById('mode-code-tag').textContent = MODE_LABELS[config.mode] || config.mode;
     document.getElementById('top-orbit-txt').textContent = ORBIT_SHORT[config.orbit] || '晨昏';
     document.getElementById('orbit-alt-tag').textContent = ORBITS[config.orbit].label.split('·')[1].trim();
-    const standard = config.mode === '7v7';
+    const automatic = config.mode === '7v7' || config.mode === '14v14';
     document.getElementById('custom-roster').hidden = config.mode !== 'custom';
     updateCustomRosterUI();
-    document.getElementById('standard-match-rule').style.display = standard ? 'block' : 'none';
+    document.getElementById('standard-match-rule').style.display = automatic ? 'block' : 'none';
     document.getElementById('res-kills').textContent = stats.kills;
     document.getElementById('res-dmg').textContent = Math.round(stats.damage);
     document.getElementById('res-int').textContent = stats.intercepts;
