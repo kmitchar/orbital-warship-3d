@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.43</title>
+<title>轨道防线 3D · 舰体版 R6.44</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -847,10 +847,8 @@
   .battle-fleet-row.dead { opacity: 0.4; text-decoration: line-through; }
   .battle-fleet-row.player { background: #223f60d9; }
   .battle-fleet-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fleet-silhouette { display: block; width: 34px; height: 12px; flex: 0 0 auto; background: currentColor;
-    clip-path: polygon(0 44%,16% 38%,29% 38%,37% 18%,50% 18%,54% 38%,73% 38%,83% 45%,100% 56%,83% 69%,57% 69%,51% 87%,42% 87%,38% 70%,8% 70%); }
-  .fleet-silhouette.cruiser { clip-path: polygon(0 29%,16% 29%,29% 42%,43% 23%,57% 23%,66% 39%,79% 39%,100% 56%,78% 71%,45% 71%,21% 92%,28% 70%,6% 73%); }
-  .fleet-silhouette.titan { clip-path: polygon(0 29%,11% 29%,19% 41%,31% 41%,39% 11%,52% 11%,55% 36%,66% 24%,76% 24%,81% 43%,100% 56%,89% 72%,66% 72%,60% 88%,26% 88%,19% 72%,0 78%); }
+  .fleet-silhouette { display: block; width: 44px; height: 16px; flex: 0 0 auto;
+    background: currentColor; mask: var(--profile) center / contain no-repeat; }
   .hostile .fleet-silhouette { transform: scaleX(-1); }
   .battle-class-counts { display: flex; gap: 7px; white-space: nowrap; font-size: 11px; }
   .battle-class-counts.friendly { color: #70b8ff; }
@@ -1174,7 +1172,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.43]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.44]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -7285,7 +7283,7 @@
       document.getElementById('battle-fleet-' + side).innerHTML = fleet.map(s => {
         const type = shipClass(FACTIONS[s.faction]);
         return `<div class="battle-fleet-row ${s.alive ? '' : 'dead'} ${s.isPlayer ? 'player' : ''}" title="${s.callsign} · ${SHIP_CLASS_NAMES[type]}${s.alive ? '' : ' · 已击毁'}">
-          <span class="fleet-silhouette ${type}" aria-hidden="true"></span><span class="battle-fleet-name">${s.callsign}</span>
+          ${STATION_PROFILES[s.faction] ? `<span class="fleet-silhouette" style="--profile:url('${STATION_PROFILES[s.faction]}')" aria-hidden="true"></span>` : ''}<span class="battle-fleet-name">${s.callsign}</span>
         </div>`;
       }).join('');
       const counts = Object.keys(SHIP_CLASS_NAMES).map(type => {
@@ -7454,6 +7452,7 @@
   const MODE_LABELS = { custom: '自定义', '7v7': '7V7', ffa: '混战' };
 
   const STATION_THUMBS = {};
+  const STATION_PROFILES = {};
   function generateStationThumbs() {
     const tw = 320, th = 132;
     const fbo = gl.createFramebuffer();
@@ -7478,6 +7477,15 @@
     m4.perspective(pm, 0.51, tw / th, 4.0, 2000.0);
     m4.lookAt(vm, eye, target, [0, 1, 0]);
     m4.mul(vp, pm, vm);
+    const sideProjection = m4.create(), sideView = m4.create(), sideVP = m4.create();
+    sideProjection[0] = 1 / 180;
+    sideProjection[5] = 1 / (180 * th / tw);
+    sideProjection[10] = -2 / 1000;
+    sideProjection[14] = -1;
+    m4.lookAt(sideView, [0, 0, 500], target, [0, 1, 0]);
+    m4.mul(sideVP, sideProjection, sideView);
+    const profileCanvas = document.createElement('canvas');
+    const profileCtx = profileCanvas.getContext('2d');
 
     gl.viewport(0, 0, tw, th);
     gl.enable(gl.DEPTH_TEST);
@@ -7493,6 +7501,8 @@
     gl.uniform3fv(locPBR.uEarthBounce, [0.22, 0.42, 0.72]);
 
     for (const f of Object.values(FACTIONS)) {
+      gl.uniformMatrix4fv(locPBR.uVP, false, vp);
+      gl.uniform3fv(locPBR.uCamPos, eye);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const mock = {
@@ -7512,6 +7522,33 @@
       }
       tctx.putImageData(imgData, 0, 0);
       STATION_THUMBS[f.id] = tmpC.toDataURL('image/png');
+
+      // Render the same model square-on, then crop transparent margins for the HUD mask.
+      gl.uniformMatrix4fv(locPBR.uVP, false, sideVP);
+      gl.uniform3fv(locPBR.uCamPos, [0, 0, 500]);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      renderStation3D({ ...mock, angle: 0, aimAngle: 0, secAimAngle: 0, pitch: 0, roll: 0 }, 1, 0.2);
+      gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      let minX = tw, minY = th, maxX = -1, maxY = -1;
+      for (let y = 0; y < th; y++) {
+        for (let x = 0; x < tw; x++) {
+          const offset = (y * tw + x) * 4;
+          const alpha = pixels[((th - 1 - y) * tw + x) * 4 + 3];
+          imgData.data[offset] = 255;
+          imgData.data[offset + 1] = 255;
+          imgData.data[offset + 2] = 255;
+          imgData.data[offset + 3] = alpha;
+          if (!alpha) continue;
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        }
+      }
+      if (maxX >= minX) {
+        profileCanvas.width = maxX - minX + 1;
+        profileCanvas.height = maxY - minY + 1;
+        profileCtx.putImageData(imgData, -minX, -minY);
+        STATION_PROFILES[f.id] = profileCanvas.toDataURL('image/png');
+      }
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
