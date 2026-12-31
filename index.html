@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.62</title>
+<title>轨道防线 3D · 舰体版 R6.63</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.62]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.63]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3128,6 +3128,41 @@
     return createVAO(P, N, U, I);
   }
 
+  function makeCarrierHangarThroat() {
+    const positions = [], normals = [], uv = [], indices = [];
+    const slices = 32;
+    function point(x, i, inner) {
+      const angle = i * Math.PI * 2 / slices;
+      if (inner) return [x, 0.25 + 4.35 * Math.cos(angle), 4.35 * Math.sin(angle)];
+      const corner = Math.floor(i / 4) * Math.PI / 4;
+      const radius = Math.cos(Math.PI / 8) / Math.cos(angle - corner - Math.PI / 8);
+      return [x, -2.4 + 8 * radius * Math.cos(angle), 7.4 * radius * Math.sin(angle)];
+    }
+    function quad(a, b, c, d) {
+      const u = b.map((v, j) => v - a[j]), v = c.map((n, j) => n - a[j]);
+      const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+      const length = Math.hypot(...n), base = positions.length / 3;
+      for (const p of [a, b, c, d]) {
+        positions.push(...p);
+        normals.push(...n.map(component => component / length));
+      }
+      uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+    for (let i = 0; i < slices; i++) {
+      const j = i + 1;
+      const a = point(-6.05, i, false), b = point(-6.05, j, false);
+      const c = point(6.5, i, false), d = point(6.5, j, false);
+      const e = point(-6.05, i, true), f = point(-6.05, j, true);
+      const g = point(6.5, i, true), h = point(6.5, j, true);
+      quad(a, b, d, c);
+      quad(e, g, h, f);
+      quad(c, d, h, g);
+    }
+    return createVAO(positions, normals, uv, indices);
+  }
+
+  const meshCarrierHangarThroat = makeCarrierHangarThroat();
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -4359,51 +4394,33 @@
             5, shade, steel, 0.67, 0.39);
         }
 
-        // A real open-sided shell: roof, floor, inboard bulkhead and separate door jambs.
-        for (const y of [-9.3, 4.8]) {
-          drawPBRPart(P, meshBox, -21, y, z, 0, 0, 0, 55, 2, 15.4,
-            0, hull, steel, 0.55, 0.4, 0, dmg);
-        }
-        drawPBRPart(P, meshBox, -21, -2.25, z - side * 7.0, 0, 0, 0, 55, 12.2, 1.6,
-          5, dark, steel, 0.56, 0.47);
-        drawPBRPart(P, meshBox, -47.5, -2.25, z, 0, 0, 0, 2, 12.2, 15.4,
-          0, hull, steel, 0.6, 0.39, 0, dmg);
-        drawPBRPart(P, meshBox, 5.5, -4.2, z, 0, 0, 0, 2, 8.2, 15.4,
-          0, hull, steel, 0.6, 0.39, 0, dmg);
-        for (const offset of [-6.4, 6.4]) {
-          drawPBRPart(P, meshBox, 5.5, 1.85, z + offset, 0, 0, 0, 2, 3.9, 2.6,
-            1, steel, stripe, 0.66, 0.37);
-        }
-        for (const x of [-44, -30, -16, -2]) {
-          drawPBRPart(P, meshBox, x, -2.25, z + side * 6.7, 0, 0, 0, 2.6, 12.2, 2.1,
-            1, steel, stripe, 0.66, 0.37);
+        drawPBRPart(P, meshOcta, -27.25, -2.4, z, 0, 0, 0, 42.5, 16, 14.8, 0, hull, steel, 0.55, 0.4, 0, dmg);
+        for (const x of [-47]) {
+          drawPBRPart(P, meshOcta, x, -2.4, z, 0, 0, 0, 3.8, 17.2, 16, 1, steel, stripe, 0.74, 0.35);
         }
         for (const x of [-37, -23, -9]) {
-          drawPBRPart(P, meshBox, x, 3.25, z + side * 7.0, 0, 0, 0, 10.9, 1.25, 1.9,
-            5, dark, amber, 0.52, 0.42);
-          drawPBRPart(P, meshBox, x, 2.45, z + side * 4.8, 0, 0, 0, 9.1, 0.35, 0.7,
-            7, steel, amber, 0.48, 0.4, 0, 0, [1.0, 0.72, 0.37]);
-          for (const offset of [-3.2, 3.2]) {
-            drawStrut(P, x + offset, -8.18, z - side * 4.6, x + offset, -8.18, z + side * 6.9, 0.22, amber);
+          drawPBRPart(P, meshBox, x, -2.4, z + side * 7.35, 0, 0, 0, 11, 5.6, 0.45, 5, dark, steel, 0.5, 0.48);
+          for (const y of [-4, -2.4, -0.8]) {
+            drawStrut(P, x - 4.5, y, z + side * 7.62, x + 4.5, y, z + side * 7.62, 0.16, steel);
           }
         }
+
+        drawPBRPart(P, meshCarrierHangarThroat, 0, 0, z, 0, 0, 0, 1, 1, 1,
+          5, hull, steel, 0.55, 0.42, 0, dmg);
+        const portalY = 0.25;
+        drawPBRPart(P, meshRing, 6.5, portalY, z, 0, 0, 0, 1.65, 9.35, 9.35,
+          1, steel, amber, 0.72, 0.34);
+        for (const offset of [-3.1, 3.1]) {
+          drawPBRPart(P, meshBox, 1.5, 2.3, z + offset, 0, 0, 0, 7.4, 0.22, 0.38,
+            7, dark, amber, 0.52, 0.4, 0, 0, [1.0, 0.72, 0.37]);
+        }
+
         // Pressurized passage and collars physically overlap both module bulkheads.
         drawPBRPart(P, meshCyl, -24, -2.4, side * 17.8, 0, Math.PI / 2, 0,
           12.8, 7.3, 7.3, 0, hull, steel, 0.55, 0.38);
         for (const collar of [12.9, 21.5]) {
           drawPBRPart(P, meshRing, -24, -2.4, side * collar, 0, Math.PI / 2, 0,
             1.45, 7.4, 7.4, 1, steel, amber, 0.74, 0.33);
-        }
-        drawStrut(P, -42, 5.7, z, -44, 13.6, z, 1.8, steel);
-        drawStrut(P, -44, 13.6, z, -44, 13.6, side * 46, 1.35, steel);
-        drawStrut(P, -39, 5.7, z + side * 3.4, -44, 13.6, side * 40, 0.8, steel);
-        drawSolarWing3D(P, -44, 13.6, side * 46, 26, 15, side * 0.15,
-          [0.1, 0.22, 0.48], steel, amber, dmg);
-
-        // An armored throat joins the pressure hangar to the unpressurized launch rack.
-        for (const x of [5, 8]) {
-          drawPBRPart(P, meshRing, x, 3.05, z, 0, 0, 0, 1.45, 11.1, 11.1,
-            1, x === 5 ? steel : dark, amber, 0.71, 0.37);
         }
         for (const x of [-35, -15]) {
           drawPBRPart(P, meshBox, x, 4.95, z, 0, 0, 0, 16.2, 1.75, 6.2,
