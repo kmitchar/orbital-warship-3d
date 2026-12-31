@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.83</title>
+<title>轨道防线 3D · 舰体版 R6.84</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.83]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.84]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4448,8 +4448,21 @@
       for (const [x, diameter] of [[-49, 26.5], [7, 30.2], [36, 24.4]]) {
         drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, 3.8, diameter, diameter, 0, stripe, steel, 0.51, 0.37);
       }
-      drawPBRPart(P, meshTaper, 73, 0, 0, 0, 0, 0, 10, 20.5, 20.5, 0, hull, steel, 0.54, 0.39);
-      drawPBRPart(P, meshRing, 77.7, 0, 0, 0, 0, 0, 1.8, 14.3, 14.3, 1, gold, steel, 0.65, 0.34);
+      // A protected service collar and twin sensor cheeks frame the docking face.
+      drawPBRPart(P, meshOcta, 67.7, 0, 0, 0, 0, 0, 6.2, 20.8, 22,
+        0, hull, steel, 0.57, 0.4, 0, dmg);
+      drawPBRPart(P, meshTaper, 74, 0, 0, 0, 0, 0, 10.8, 20.1, 20.8,
+        0, hull, steel, 0.53, 0.36, 0, dmg);
+      drawPBRPart(P, meshCyl, 77.8, 0, 0, 0, 0, 0, 4.6, 15.2, 15.2,
+        5, dark, steel, 0.66, 0.39);
+      drawPBRPart(P, meshRing, 80.1, 0, 0, 0, 0, 0, 3.25, 14.6, 14.6, 1, gold, steel, 0.73, 0.36);
+      drawDockingPort3D(P, 80.2, 0, 0, 10.4, hull, gold);
+      for (const side of [-1, 1]) {
+        drawPBRPart(P, meshOcta, 73.2, 0.1, side * 7.05, 0, -side * 0.12, 0, 12.8, 4.6, 5.6,
+          0, hull, stripe, 0.55, 0.38, 0, dmg);
+        drawPBRPart(P, meshBox, 79, 0.5, side * 7.78, 0, 0, 0, 1.25, 0.95, 1.45,
+          7, dark, gold, 0.55, 0.36, 0, 0, guide);
+      }
       // The glazed flight-control module is the structural root of the dorsal hangar.
       const bridgeX = CN_CARRIER_PODS[1].x - 15;
       drawPBRPart(P, meshOcta, bridgeX, 16.6, 0, 0, 0, 0, 21, 12.3, 13.4,
@@ -4966,6 +4979,11 @@
       drawPBRPart(P, meshOcta, 8, 4.7, 0, 0, 0, 0, 58, 8.5, 17, 0, ceramicWhite, stripe, 0.32, 0.42);
       drawPBRPart(P, meshRing, 52, 0, 0, 0, 0, 0, 0.85, 11.8, 14.8, 6, stripe, hull, 0.48, 0.36);
       drawDockingPort3D(P, 58, 0, 0, 8.8, hull, gold);
+      // Stepped ceramic armor separates the raised center spine from the swept shoulders.
+      for (const [x, length] of [[-20, 12], [31.5, 8.5]]) {
+        drawPBRPart(P, meshOcta, x, 4.2, 0, 0, 0, 0, length, 10, 18,
+          0, ceramicWhite, alloy, 0.4, 0.42, 0, dmg);
+      }
       // Thin enamel bands follow the same eight facets as the pressure shells.
       for (const [x, width] of [[-39, 3.5], [-34.7, 0.8]]) {
         drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, width, 16.62, 20.12,
@@ -4988,8 +5006,12 @@
         drawPBRPart(P, meshOcta, -7, -0.4, side * 24, 0, -side * 0.38, 0, 24, 8.3, 8.8, 5, shade, hull, 0.62, 0.34);
         drawPBRPart(P, meshOcta, -6, -0.3, side * 12, 0, 0, 0, 14, 9.2, 10.5,
           0, hull, shade, 0.54, 0.38);
-        drawStrut(P, 12, -1, side * 13, 0, -1, side * 23, 2.25, alloy);
-        drawStrut(P, -23, -1.5, side * 13, -10, -1, side * 24, 2.15, alloy);
+        // Tapered armor roots seat the outer pods into both the spine and the aft saddle.
+        drawPBRPart(P, meshTaper, 6.5, -0.6, side * 17.8, 0, -side * 0.72, 0, 17.9, 6.6, 8.3,
+          0, ceramicWhite, alloy, 0.48, 0.4, 0, dmg);
+        drawPBRPart(P, meshTaper, -16.1, -0.75, side * 18.6, 0, Math.PI + side * 0.68, 0, 17.8, 6.2, 7.8,
+          5, shade, alloy, 0.63, 0.42, 0, dmg);
+        drawStrut(P, 10, 2.3, side * 14, 2, 1.0, side * 21, 0.55, vermilion);
         drawStrut(P, -39, -1, side * 13, -29, -2, side * 35, 1.8, alloy);
         drawStrut(P, -23, -1, side * 13, -29, -2, side * 35, 1.7, alloy);
         drawSupportedSolarWing(P, -29, 0.45, side * 35, 23, 9.5, side * 0.34 + solarTilt * 0.2,
@@ -5005,6 +5027,8 @@
         m4.mul(engine, P, local);
         drawPBRPart(engine, meshOcta, 4.25, 0, 0, 0, 0, 0, 7.5, 9, 9.5,
           5, shade, alloy, 0.73, 0.37);
+        drawPBRPart(engine, meshTaper, 1.6, 0, 0, 0, Math.PI, 0, 9.3, 10.5, 10.5,
+          0, ceramicWhite, alloy, 0.55, 0.42, 0, dmg);
         drawPBRPart(engine, meshCyl, 2.7, 0, 0, 0, 0, 0, 5.8, 5.8, 5.8,
           1, alloy, shade, 0.87, 0.29);
         drawPBRPart(engine, meshNozzle, 0, 0, 0, 0, 0, 0, length, diameter, diameter,
