@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.75</title>
+<title>轨道防线 3D · 舰体版 R6.76</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.75]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.76]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4549,12 +4549,26 @@
       for (const [x, color] of [[-48, white], [-44, stripe], [-40, oxide]]) {
         drawPBRPart(P, meshOcta, x, 0, 0, 0, 0, 0, 2.8, 28.2, 38.3, 1, color, steel, 0.52, 0.48);
       }
-      drawPBRPart(P, meshCupola, 6, 8.0, 0, 0, 0, 0, 30, 8, 16,
-        0, shade, steel, 0.59, 0.42, 0, dmg);
-      drawPBRPart(P, meshOcta, 5, 14.9, 0, 0, 0, 0, 15, 3.3, 10.5, 5, dark, steel, 0.63, 0.31);
-      drawPBRPart(P, meshBox, 12.5, 14.9, 0, 0, 0, 0, 0.28, 1.28, 6.6,
-        7, dark, steel, 0.55, 0.35, 0, 0, blue);
-      drawDishAntenna(P, -15, 13.2, 0, 4, 0.42, -0.2, steel, gold);
+      // Armored command casemate with a wide visor and an integrated communications pedestal.
+      drawPBRPart(P, meshCupola, 4, 7.55, 0, 0, 0, 0, 31, 7.5, 17,
+        0, hull, steel, 0.59, 0.42, 0, dmg);
+      drawPBRPart(P, meshOcta, 3.5, 15.1, 0, 0, 0, 0, 22, 4.1, 11.8,
+        5, dark, steel, 0.65, 0.32);
+      drawPBRPart(P, meshOcta, 3.2, 17.1, 0, 0, 0, 0, 23, 1.5, 12.6,
+        1, hull, steel, 0.65, 0.41);
+      for (const z of [-3.5, 0, 3.5]) {
+        drawPBRPart(P, meshBox, 14.56, 15.15, z, 0, 0, 0, 0.36, 1.37, 3.15,
+          7, dark, steel, 0.55, 0.35, 0, 0, blue);
+      }
+      for (const side of [-1, 1]) {
+        for (const x of [-3.5, 2, 7.5]) {
+          drawPBRPart(P, meshBox, x, 15.15, side * 5.86, 0, 0, 0, 4.65, 1.12, 0.25,
+            7, dark, steel, 0.55, 0.35, 0, 0, blue);
+        }
+      }
+      drawPBRPart(P, meshCupola, -15, 12.5, 0, 0, 0, 0, 10.8, 2.75, 7.9,
+        0, hull, steel, 0.59, 0.43);
+      drawDishAntenna(P, -15, 16.0, 0, 3.5, 0.42, -0.2, steel, gold);
 
       // Oversized shoulder magazines enclose three-sided armor around the launch bores.
       for (const side of [-1, 1]) {
@@ -4574,8 +4588,26 @@
           drawPBRPart(P, meshOcta, x, -2.2, side * 9.3, 0, Math.PI / 2, 0, 13, 10.8, 10.1,
             0, hull, steel, 0.61, 0.46, 0, dmg);
         }
-        for (const offset of [-3.0, 3.0]) {
-          drawStrut(P, 3, -4.0, z + offset, 43.5, -4.0, z + offset, 1, steel);
+        // Recessed deck and reinforcing hoops frame a clear centerline through the launch mouth.
+        drawPBRPart(P, meshBox, 24.75, -5.2, z, 0, 0, 0, 37.5, 0.78, 7.0,
+          5, shade, steel, 0.66, 0.53);
+        for (const x of [12, 22, 32, 39]) {
+          drawPBRPart(P, meshRing, x, 0, z, 0, 0, 0, 4.4, 12.4, 12.4,
+            1, dark, steel, 0.7, 0.42);
+        }
+        for (const offset of [-2.62, 2.62]) {
+          drawStrut(P, 6, -4.66, z + offset, 43.55, -4.66, z + offset, 0.55, steel);
+          for (const x of [10, 17, 24, 31, 37, 41.5]) {
+            drawPBRPart(P, meshBox, x, -4.39, z + offset, 0, 0, 0, 2.65, 0.14, 0.22,
+              7, dark, steel, 0.52, 0.4, 0, 0, blue);
+          }
+        }
+        for (const offset of [-3.8, 3.8]) {
+          drawStrut(P, 7, 4.95, z + offset, 42.9, 4.95, z + offset, 0.48, steel);
+          for (const x of [16.5, 27, 36.5, 41.2]) {
+            drawPBRPart(P, meshBox, x, 4.65, z + offset, 0, 0, 0, 2.15, 0.28, 0.58,
+              7, dark, steel, 0.53, 0.4, 0, 0, [0.97, 0.56, 0.22]);
+          }
         }
         for (const [x, y, baseZ] of [[17, 10.8, 15.5], [-34, 6.5, 15.5]]) {
           drawPBRPart(P, meshCyl, x, y, side * baseZ, 0, 0, Math.PI / 2, 3.2, 7.6, 7.6,
