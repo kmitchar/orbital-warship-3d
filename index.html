@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.61</title>
+<title>轨道防线 3D · 舰体版 R6.62</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.61]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.62]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4359,16 +4359,46 @@
             5, shade, steel, 0.67, 0.39);
         }
 
-        drawPBRPart(P, meshOcta, -21, -2.4, z, 0, 0, 0, 55, 16, 14.8, 0, hull, steel, 0.55, 0.4, 0, dmg);
-        for (const x of [-47, 4]) {
-          drawPBRPart(P, meshOcta, x, -2.4, z, 0, 0, 0, 3.8, 17.2, 16, 1, steel, stripe, 0.74, 0.35);
+        // A real open-sided shell: roof, floor, inboard bulkhead and separate door jambs.
+        for (const y of [-9.3, 4.8]) {
+          drawPBRPart(P, meshBox, -21, y, z, 0, 0, 0, 55, 2, 15.4,
+            0, hull, steel, 0.55, 0.4, 0, dmg);
+        }
+        drawPBRPart(P, meshBox, -21, -2.25, z - side * 7.0, 0, 0, 0, 55, 12.2, 1.6,
+          5, dark, steel, 0.56, 0.47);
+        drawPBRPart(P, meshBox, -47.5, -2.25, z, 0, 0, 0, 2, 12.2, 15.4,
+          0, hull, steel, 0.6, 0.39, 0, dmg);
+        drawPBRPart(P, meshBox, 5.5, -4.2, z, 0, 0, 0, 2, 8.2, 15.4,
+          0, hull, steel, 0.6, 0.39, 0, dmg);
+        for (const offset of [-6.4, 6.4]) {
+          drawPBRPart(P, meshBox, 5.5, 1.85, z + offset, 0, 0, 0, 2, 3.9, 2.6,
+            1, steel, stripe, 0.66, 0.37);
+        }
+        for (const x of [-44, -30, -16, -2]) {
+          drawPBRPart(P, meshBox, x, -2.25, z + side * 6.7, 0, 0, 0, 2.6, 12.2, 2.1,
+            1, steel, stripe, 0.66, 0.37);
         }
         for (const x of [-37, -23, -9]) {
-          drawPBRPart(P, meshBox, x, -2.4, z + side * 7.35, 0, 0, 0, 11, 5.6, 0.45, 5, dark, steel, 0.5, 0.48);
-          for (const y of [-4, -2.4, -0.8]) {
-            drawStrut(P, x - 4.5, y, z + side * 7.62, x + 4.5, y, z + side * 7.62, 0.16, steel);
+          drawPBRPart(P, meshBox, x, 3.25, z + side * 7.0, 0, 0, 0, 10.9, 1.25, 1.9,
+            5, dark, amber, 0.52, 0.42);
+          drawPBRPart(P, meshBox, x, 2.45, z + side * 4.8, 0, 0, 0, 9.1, 0.35, 0.7,
+            7, steel, amber, 0.48, 0.4, 0, 0, [1.0, 0.72, 0.37]);
+          for (const offset of [-3.2, 3.2]) {
+            drawStrut(P, x + offset, -8.18, z - side * 4.6, x + offset, -8.18, z + side * 6.9, 0.22, amber);
           }
         }
+        // Pressurized passage and collars physically overlap both module bulkheads.
+        drawPBRPart(P, meshCyl, -24, -2.4, side * 17.8, 0, Math.PI / 2, 0,
+          12.8, 7.3, 7.3, 0, hull, steel, 0.55, 0.38);
+        for (const collar of [12.9, 21.5]) {
+          drawPBRPart(P, meshRing, -24, -2.4, side * collar, 0, Math.PI / 2, 0,
+            1.45, 7.4, 7.4, 1, steel, amber, 0.74, 0.33);
+        }
+        drawStrut(P, -42, 5.7, z, -44, 13.6, z, 1.8, steel);
+        drawStrut(P, -44, 13.6, z, -44, 13.6, side * 46, 1.35, steel);
+        drawStrut(P, -39, 5.7, z + side * 3.4, -44, 13.6, side * 40, 0.8, steel);
+        drawSolarWing3D(P, -44, 13.6, side * 46, 26, 15, side * 0.15,
+          [0.1, 0.22, 0.48], steel, amber, dmg);
 
         // An armored throat joins the pressure hangar to the unpressurized launch rack.
         for (const x of [5, 8]) {
@@ -4389,8 +4419,15 @@
         // Twin launch rails run through three capture gantries with an open centerline.
         for (const rail of [-1, 1]) {
           const railZ = z + rail * 4.6;
-          drawStrut(P, 3, 1.0, railZ, 53, 1.0, railZ, 1.55, steel);
-          drawStrut(P, 7, 1.82, railZ, 52, 1.82, railZ, 0.23, amber);
+          drawPBRPart(P, meshBox, 28, 1.0, railZ, 0, 0, 0, 50, 1.35, 2.15,
+            5, dark, steel, 0.65, 0.35);
+          for (const offset of [-0.83, 0.83]) {
+            drawStrut(P, 3, 1.76, railZ + offset, 53, 1.76, railZ + offset, 0.28, steel);
+          }
+          for (const x of [8, 14, 20, 26, 32, 38, 44, 50]) {
+            drawPBRPart(P, meshBox, x, 1.71, railZ, 0, 0, 0, 3.8, 0.18, 0.48,
+              7, dark, steel, 0.51, 0.4, 0, 0, cyan);
+          }
           for (const [x, end] of [[12, 28], [28, 46]]) {
             drawStrut(P, x, 0.65, railZ, end, -3.3, railZ, 0.48, steel);
             drawStrut(P, x, -3.3, railZ, end, 0.65, railZ, 0.48, steel);
