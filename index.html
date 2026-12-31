@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.88</title>
+<title>轨道防线 3D · 舰体版 R6.89</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.88]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.89]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1374,7 +1374,7 @@
       </div>
       <div class="ab-box hidden" id="ab-axial">
         <div class="ab-key">X</div>
-        <div class="ab-name">激光轴炮</div>
+        <div class="ab-name" id="ab-axial-name">激光轴炮</div>
         <div class="ab-val" id="ab-axial-val">就绪</div>
       </div>
       <div class="ab-box" id="ab-extinguish"><div class="ab-key">F</div><div class="ab-name">灭火</div><div class="ab-val" id="ab-extinguish-val">2 次</div></div>
@@ -3486,16 +3486,29 @@
   }
 
   // Multi-ring recessed aerospace docking bulkhead matching pasted.png's bow port!
-  const AXIAL_PORTS = { cn_changzheng: [115, 10.4], ru_mir: [120, 12.2] };
-  const AXIAL_CHARGE = 1.4, AXIAL_COOLDOWN = 22, AXIAL_RANGE = 1937.5;
+  const AXIAL_PORTS = {
+    cn_changzheng: [115, 10.4], ru_mir: [120, 12.2],
+    eu_titan: [77.4, 8.9], us_titan: [64.6, 9.6, 2.2]
+  };
+  const AXIAL_VARIANTS = {
+    eu_titan: { name: '聚焦粒子轴炮', range: 2300, width: 6, direct: 2850, through: 1680 },
+    us_titan: { name: '重型脉冲轴炮', range: 1650, width: 14, direct: 3900, through: 2250 }
+  };
+  const AXIAL_CHARGE = 1.4, AXIAL_COOLDOWN = 22;
+  const STANDARD_AXIAL = { name: '激光轴炮', range: 1937.5, width: 9, direct: 3412.5, through: 2012.5 };
+
+  function axialMuzzle(matrix, faction, scale = 1) {
+    const [x, , y = 0] = AXIAL_PORTS[faction];
+    return m4.transformVec4(matrix, (x + 1.5) * scale, y * scale, 0, 1);
+  }
 
   function drawAxialPort(P, ship, hull, gold) {
-    const [x, diameter] = AXIAL_PORTS[ship.faction];
+    const [x, diameter, y = 0] = AXIAL_PORTS[ship.faction];
     const charge = ship.axialTimer > 0 ? 1 - ship.axialTimer / AXIAL_CHARGE : 0;
-    drawDockingPort3D(P, x, 0, 0, diameter, hull, gold);
-    drawPBRPart(P, meshRing, x + 1.27, 0, 0, 0, 0, 0, 1.0, diameter * 0.69, diameter * 0.69,
+    drawDockingPort3D(P, x, y, 0, diameter, hull, gold);
+    drawPBRPart(P, meshRing, x + 1.27, y, 0, 0, 0, 0, 1.0, diameter * 0.69, diameter * 0.69,
       5, [0.052, 0.075, 0.11], gold, 0.68, 0.32);
-    drawPBRPart(P, meshCyl, x + 1.31, 0, 0, 0, 0, 0, 0.22, diameter * 0.36, diameter * 0.36,
+    drawPBRPart(P, meshCyl, x + 1.31, y, 0, 0, 0, 0, 0.22, diameter * 0.36, diameter * 0.36,
       7, hull, gold, 0.43, 0.35, 0, 0, [0.06 + charge, 0.16 + charge * 1.45, 0.31 + charge * 2.3]);
   }
 
@@ -5427,7 +5440,7 @@
       drawPBRPart(P, meshTaper, 51.4, 2.2, 0, 0, 0, 0, 15.4, 12.4, 21.4, 0, hull, stripe, 0.30, 0.34);
       drawPBRPart(P, meshTaper, 61.0, 2.2, 0, 0, 0, 0, 6.6, 8.8, 15.2, 0, hull, stripe, 0.30, 0.34);
       drawPBRPart(P, meshCyl, 63.8, 2.2, 0, 0, 0, 0, 1.8, 8.4, 8.4, 0, hull, stripe, 0.38, 0.30);
-      drawDockingPort3D(P, 64.6, 2.2, 0, 7.8, hull, gold);
+      drawAxialPort(P, ship, hull, gold);
 
       // Weapons: 4 Secondary Turrets + 4 Missile Pods anchored flush on silos/trusses + Twin Main Turrets!
       for (const sgn of [-1, 1]) {
@@ -5817,9 +5830,7 @@
         drawStrut(P, 25, 1.35, side * 22.0, 42, 1.35, side * 16.2, 0.68, stripe);
         drawStrut(P, 42, 1.35, side * 16.2, 61, 1.24, side * 8.55, 0.62, stripe);
       }
-      drawDockingPort3D(P, 77.4, 0, 0, 8.2, hull, gold);
-      drawPBRPart(P, meshCyl, 82.6, 0, 0, 0, 0, 0, 7.0, 1.8, 1.8, 1, [0.80,0.84,0.90], gold, 0.92, 0.20);
-      drawPBRPart(P, meshSphere, 86.2, 0, 0, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.35, 1.15, 1.75]);
+      drawAxialPort(P, ship, hull, gold);
       drawPBRPart(P, meshCupola, 51, 3.65, 0, 0, 0, 0, 16.5, 4.3, 9.1, 0, hull, stripe, 0.57, 0.38);
       for (const side of [-1, 1]) {
         drawPBRPart(P, meshBox, 51, 5.5, side * 3.91, side * 0.25, 0, 0, 6.2, 0.73, 0.44,
@@ -6873,25 +6884,26 @@
     ship.axialCd = AXIAL_COOLDOWN;
     const matrix = m4.create();
     m4.fromShip(matrix, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
-    const [x, y, z] = m4.transformVec4(matrix, AXIAL_PORTS[ship.faction][0] + 1.5, 0, 0, 1);
+    const [x, y, z] = axialMuzzle(matrix, ship.faction);
+    const { range, width, direct, through } = AXIAL_VARIANTS[ship.faction] || STANDARD_AXIAL;
     const cx = Math.cos(ship.angle), cz = Math.sin(ship.angle);
     const hits = [];
     for (const target of ships) {
       if (!target.alive || target.team === ship.team) continue;
       const dx = target.x - x, dz = target.z - z;
       const along = dx * cx + dz * cz;
-      if (along >= 0 && along <= AXIAL_RANGE && Math.abs(dx * cz - dz * cx) <= target.radius + 9) hits.push({ target, along });
+      if (along >= 0 && along <= range && Math.abs(dx * cz - dz * cx) <= target.radius + width) hits.push({ target, along });
     }
     hits.sort((a, b) => a.along - b.along);
     for (const [index, { target, along }] of hits.entries()) {
       const impactX = x + cx * along, impactZ = z + cz * along;
-      applyDamage(target, index === 0 ? 3412.5 : 2012.5, 0.68, ship, impactX, y, impactZ);
+      applyDamage(target, index === 0 ? direct : through, 0.68, ship, impactX, y, impactZ);
       spawnParticles(impactX, y, impactZ, 16, {
         speedMin: 40, speedMax: 205, color: [2.15, 1.58, 0.94], size: 10, life: 0.42
       });
     }
     beams.push({ axial: true, x1: x, y1: y, z1: z,
-      x2: x + cx * AXIAL_RANGE, z2: z + cz * AXIAL_RANGE, life: 0.64, maxLife: 0.64 });
+      x2: x + cx * range, z2: z + cz * range, life: 0.64, maxLife: 0.64 });
     spawnParticles(x, y, z, 14, { color: [0.56, 1.42, 2.5], size: 8, life: 0.32 });
     if (ship.isPlayer) { Sound.playAxialFire(); shake = Math.max(shake, 9); }
   }
@@ -8049,7 +8061,7 @@
       if (hangarAxial) {
         const mat = m4.create();
         m4.fromShip(mat, preview.x, preview.y3d, preview.z, preview.angle, preview.pitch, preview.roll);
-        const [x, y, z] = m4.transformVec4(mat, (AXIAL_PORTS[preview.faction][0] + 1.5) * 1.38, 0, 0, 1);
+        const [x, y, z] = axialMuzzle(mat, preview.faction, 1.38);
         const x2 = x + Math.cos(preview.angle) * HANGAR_AXIAL_LENGTH;
         const z2 = z + Math.sin(preview.angle) * HANGAR_AXIAL_LENGTH;
         if (preview.axialTimer > 0) {
@@ -8074,9 +8086,10 @@
         if (s.axialTimer > 0) {
           const mat = m4.create();
           m4.fromShip(mat, s.x, s.y3d || 0, s.z, s.angle, s.pitch || 0, s.roll || 0);
-          const [x, y, z] = m4.transformVec4(mat, AXIAL_PORTS[s.faction][0] + 1.5, 0, 0, 1);
+          const [x, y, z] = axialMuzzle(mat, s.faction);
+          const { range } = AXIAL_VARIANTS[s.faction] || STANDARD_AXIAL;
           const charge = 1 - s.axialTimer / AXIAL_CHARGE;
-          drawAxialRibbon(x, y, z, x + Math.cos(s.angle) * AXIAL_RANGE, z + Math.sin(s.angle) * AXIAL_RANGE,
+          drawAxialRibbon(x, y, z, x + Math.cos(s.angle) * range, z + Math.sin(s.angle) * range,
             3.2 + charge * 2.1, charge * charge * 0.52, eye);
           drawAxialMuzzleParticles(x, y, z, s.angle, charge, time, false);
         }
@@ -8457,6 +8470,7 @@
 
     const axialHud = document.getElementById('ab-axial');
     axialHud.classList.toggle('hidden', !AXIAL_PORTS[p.faction]);
+    document.getElementById('ab-axial-name').textContent = (AXIAL_VARIANTS[p.faction] || STANDARD_AXIAL).name;
     axialHud.classList.toggle('ready', p.axialTimer <= 0 && p.axialCd <= 0);
     document.getElementById('ab-axial-val').textContent = p.axialTimer > 0
       ? `蓄能 ${p.axialTimer.toFixed(1)}s` : p.axialCd > 0 ? `冷却 ${p.axialCd.toFixed(1)}s` : '就绪';
