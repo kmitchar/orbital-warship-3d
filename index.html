@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.95</title>
+<title>轨道战争 · 舰体版 R6.96</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.95]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.96]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3258,6 +3258,14 @@
   const ATHENA_ENGINE_LANES = [-20, -12, -4, 4, 12, 20];
   const ATHENA_NOZZLE_X = -57, ATHENA_NOZZLE_LENGTH = 11, ATHENA_NOZZLE_DIAMETER = 7;
 
+  const meshZeusEngineCradle = makeTitanArmorHull([
+    [-64.3, 33.7, 6.25, -6.9], [-61.9, 34.6, 7.1, -7.75],
+    [-56.0, 33.6, 8.2, -9.5], [-50.5, 28.2, 8.6, -12.8],
+    [-43.2, 22.4, 8.55, -14.0], [-38, 20.1, 8.45, -13.0],
+  ]);
+  const ZEUS_NOZZLE_X = -66.2, ZEUS_NOZZLE_LENGTH = 10.4, ZEUS_NOZZLE_DIAMETER = 7.8;
+  const ZEUS_ENGINE_LANES = [-30.2, -21.8, -4.2, 4.2, 21.8, 30.2];
+
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -5220,31 +5228,28 @@
         drawStrut(P, -22, -1.8, sgn * 60, -43, -6.45, sgn * 60, 1.25, girder);
       }
 
-      // Short stern roots only carry propulsion; weapon seats are on the armored hull.
-      for (const sgn of [-1, 1]) {
-        const oz = sgn * 26;
-        drawPBRPart(P, meshTaper, -48.5, -1.8, sgn * 19.8, 0, Math.PI + sgn * 0.93, 0,
-          17.4, 10.4, 13.2, 0, hull, girder, 0.61, 0.41, 0, dmg);
-        for (const [px, py, pz] of TITAN_TURRET_MOUNTS.us_titan.pods) {
-          drawPBRPart(P, meshOcta, px, py - 1.25, sgn * pz, 0, 0, Math.PI / 2,
+      for (const side of [-1, 1]) {
+        for (const [x, y, z] of TITAN_TURRET_MOUNTS.us_titan.pods) {
+          drawPBRPart(P, meshOcta, x, y - 1.25, side * z, 0, 0, Math.PI / 2,
             2.4, 7.8, 7.8, 1, girder, hull, 0.69, 0.39);
         }
-        drawPBRPart(P, meshTaper, -51.7, -0.45, oz, 0, Math.PI, 0, 21.8, 15.1, 21.6,
-          0, hull, girder, 0.64, 0.41, 0, dmg);
-        drawPBRPart(P, meshOcta, -59.5, -0.35, oz, 0, 0, 0, 6.8, 10.1, 15.1,
-          5, shade, girder, 0.67, 0.44);
-        for (const noff of [-4.2, 4.2]) {
-          drawPBRPart(P, meshCyl, -62.8, 0, oz + noff, 0, 0, 0, 3.4, 4.5, 4.5, 1, girder, gold, 0.88, 0.30);
-          drawPBRPart(P, meshNozzle, -66.2, 0, oz + noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, shade, gold, 0.88, 0.30);
-        }
       }
-      // Central Aft Gold-MLI Core Propulsion Silo (z=0) + 2 center stern bell nozzles (6 total, flush at backD = 71.1!)
-      drawPBRPart(P, meshCyl, -42, 0, 0, 0, 0, 0, 38, 13.6, 13.6, 2, gold, gold, 0.96, 0.24);
-      drawModuleFlanges(P, -42, 0, 0, 36, 13.8, [0.78,0.82,0.86], stripe, 3);
-      drawPBRPart(P, meshCyl, -61.8, 0, 0, 0, 0, 0, 2.2, 12.6, 12.6, 1, [0.34,0.38,0.44], gold, 0.86, 0.32);
-      for (const noff of [-4.2, 4.2]) {
-        drawPBRPart(P, meshCyl, -62.8, 0, noff, 0, 0, 0, 3.4, 4.5, 4.5, 1, [0.46,0.50,0.56], gold, 0.88, 0.30);
-        drawPBRPart(P, meshNozzle, -66.2, 0, noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, [0.22,0.25,0.30], gold, 0.88, 0.30);
+      // A continuous transom blends the pressure hull into the six individual nozzle seats.
+      drawPBRPart(P, meshZeusEngineCradle, 0, 0, 0, 0, 0, 0, 1, 1, 1,
+        0, hull, girder, 0.62, 0.42, 0, dmg, [0,0,0], 1.65, 1.45);
+      for (const side of [-1, 1]) {
+        drawStrut(P, -43.5, 4.08, side * 21, -52, 3.9, side * 28.2, 0.67, stripe);
+        drawStrut(P, -52, 3.9, side * 28.2, -60, 3.45, side * 31.9, 0.67, stripe);
+      }
+      for (const z of ZEUS_ENGINE_LANES) {
+        drawPBRPart(P, meshOcta, -63.85, 0, z, 0, 0, 0, 4.1, 7.2, 7.35,
+          5, girder, hull, 0.72, 0.4);
+        drawPBRPart(P, meshCyl, -65.35, 0, z, 0, 0, 0, 2.5, 5.75, 5.75,
+          1, shade, girder, 0.82, 0.35);
+        drawPBRPart(P, meshNozzle, ZEUS_NOZZLE_X, 0, z, 0, 0, 0,
+          ZEUS_NOZZLE_LENGTH, ZEUS_NOZZLE_DIAMETER, ZEUS_NOZZLE_DIAMETER, 5, shade, gold, 0.88, 0.32);
+        drawPBRPart(P, meshRing, -70.96, 0, z, 0, 0, 0, 1.65, 7.4, 7.4,
+          1, girder, gold, 0.76, 0.34);
       }
 
       // A low glazed operations cabin sits directly behind the docking collar.
@@ -7672,7 +7677,7 @@
           z + Math.sin(yaw) * length * 0.5,
           diameter * 0.83, yaw, plumeScale
         ]),
-        us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
+        us_titan: ZEUS_ENGINE_LANES.map(z => [-ZEUS_NOZZLE_X + ZEUS_NOZZLE_LENGTH / 2, z, 6.2]),
         ru_mir: MIR_NOZZLES.lanes.map(z => [-MIR_NOZZLES.x + MIR_NOZZLES.length * 0.5, z, MIR_NOZZLES.diameter * 0.83]),
         eu_titan: ATHENA_ENGINE_LANES.map(z => [-ATHENA_NOZZLE_X + ATHENA_NOZZLE_LENGTH / 2, z, ATHENA_NOZZLE_DIAMETER * 0.83])
       };
