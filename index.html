@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.80</title>
+<title>轨道防线 3D · 舰体版 R6.81</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.80]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.81]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4615,26 +4615,28 @@
         for (const [x, diameter, color] of [[42.7, 17.8, dark], [43.7, 14, oxide]]) {
           drawPBRPart(P, meshRing, x, 0, z, 0, 0, 0, 4.2, diameter, diameter, 1, color, steel, 0.72, 0.43);
         }
-        for (const x of [2, 16, 30]) {
-          drawPBRPart(P, meshBox, x, 0, z + side * 10.7, 0, 0, 0, 8.4, 4.5, 1.28,
+        for (const x of [13.5, 22.5]) {
+          drawPBRPart(P, meshBox, x, 0, z + side * 11.68, 0, 0, 0, 7.8, 3.4, 1.42,
             5, dark, steel, 0.6, 0.47);
-          drawPBRPart(P, meshBox, x, 0.7, z + side * 11.45, 0, 0, 0, 5.5, 0.42, 0.32,
+          drawPBRPart(P, meshBox, x, 0.7, z + side * 12.42, 0, 0, 0, 5.5, 0.42, 0.32,
             7, steel, oxide, 0.53, 0.42, 0, 0, [1.0, 0.42, 0.14]);
         }
         for (const x of [9, 27]) {
           drawPBRPart(P, meshOcta, x, -2.2, side * 13.9, 0, Math.PI / 2, 0, 14.3, 10.8, 10.1,
             0, hull, steel, 0.61, 0.46, 0, dmg);
         }
-        // Recessed deck and reinforcing hoops frame a clear centerline through the launch mouth.
-        drawPBRPart(P, meshBox, 24.75, -5.2, z, 0, 0, 0, 37.5, 0.78, 7.0,
+        // Align the deck and both launch rails to the exact front and rear shell planes.
+        const rearMouth = 37 - 48.5, frontMouth = 37 + 6.5;
+        drawPBRPart(P, meshBox, (rearMouth + frontMouth) / 2, -5.1, z, 0, 0, 0,
+          frontMouth - rearMouth, 0.78, 6.2,
           5, shade, steel, 0.66, 0.53);
-        for (const x of [12, 22, 32, 39]) {
+        for (const x of [-6, 3, 12, 22, 32, 39]) {
           drawPBRPart(P, meshRing, x, 0, z, 0, 0, 0, 4.4, 12.4, 12.4,
             1, dark, steel, 0.7, 0.42);
         }
         for (const offset of [-2.62, 2.62]) {
-          drawStrut(P, 6, -4.66, z + offset, 43.55, -4.66, z + offset, 0.55, steel);
-          for (const x of [10, 17, 24, 31, 37, 41.5]) {
+          drawStrut(P, rearMouth, -4.66, z + offset, frontMouth, -4.66, z + offset, 0.55, steel);
+          for (const x of [-9.5, -3, 3.5, 10, 17, 24, 31, 37, 41.5]) {
             drawPBRPart(P, meshBox, x, -4.39, z + offset, 0, 0, 0, 2.65, 0.14, 0.22,
               7, dark, steel, 0.52, 0.4, 0, 0, blue);
           }
