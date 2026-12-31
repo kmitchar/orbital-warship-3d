@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.58</title>
+<title>轨道防线 3D · 舰体版 R6.59</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.58]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.59]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3128,16 +3128,17 @@
     return createVAO(P, N, U, I);
   }
 
-  function makeCarrierHull() {
+  function makeCarrierHull(deckOnly = false) {
     // Stern to bow: station, deck shoulder, hangar beam, belly and keel.
     const stations = [
-      [-71, 13, 14, -12, -15], [-61, 17, 19, -16, -21],
-      [-44, 19, 21.5, -19, -25], [25, 19, 21.5, -19, -25],
-      [44, 17, 19, -16, -21], [60, 13, 14, -12, -17],
-      [72, 7, 8, -8, -12], [76, 3, 4, -5, -8],
+      [-70, 13.5, 16.8, -6.5, -9.5], [-59, 16, 19, -9, -13],
+      [-42, 18.5, 21.5, -13.5, -18], [12, 18.5, 21.5, -14.4, -19],
+      [32, 17, 19.6, -12.9, -17], [49, 14, 16, -10, -13],
+      [63, 9.2, 11, -7, -9], [75, 4.1, 5.3, -4, -6],
+      [80, 1.5, 2.2, -2.8, -4],
     ];
     const rings = stations.map(([x, shoulder, beam, belly, keel]) => [
-      [x, 5.0, -shoulder], [x, 5.0, shoulder], [x, 1.8, beam],
+      [x, deckOnly ? 5.035 : 5.0, -shoulder], [x, deckOnly ? 5.035 : 5.0, shoulder], [x, 1.8, beam],
       [x, belly * 0.45, beam], [x, belly, beam * 0.73], [x, keel, beam * 0.38],
       [x, keel, -beam * 0.38], [x, belly, -beam * 0.73],
       [x, belly * 0.45, -beam], [x, 1.8, -beam],
@@ -3159,21 +3160,22 @@
     const count = rings[0].length;
     for (let i = 1; i < rings.length; i++) {
       const a = rings[i - 1], b = rings[i];
-      for (let j = 0; j < count; j++) {
+      for (let j = 0; j < (deckOnly ? 1 : count); j++) {
         const k = (j + 1) % count;
-        const u0 = (a[j][0] + 71) / 147, u1 = (b[j][0] + 71) / 147;
+        const u0 = (a[j][0] + 70) / 150, u1 = (b[j][0] + 70) / 150;
         const v0 = j / count, v1 = (j + 1) / count;
         panel([a[j], a[k], b[k]], [[u0, v0], [u0, v1], [u1, v1]]);
         panel([a[j], b[k], b[j]], [[u0, v0], [u1, v1], [u1, v0]]);
       }
     }
-    for (const ring of [[...rings[0]].reverse(), rings[rings.length - 1]]) {
+    for (const ring of deckOnly ? [] : [[...rings[0]].reverse(), rings[rings.length - 1]]) {
       panel(ring, ring.map(([, y, z]) => [z / 44 + 0.5, y / 32 + 0.8]));
     }
     return createVAO(positions, normals, uvs, indices);
   }
 
   const meshCarrierHull = makeCarrierHull();
+  const meshCarrierDeck = makeCarrierHull(true);
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -4371,54 +4373,46 @@
       const guide = [0.32, 0.74, 1.23];
       drawPBRPart(P, meshCarrierHull, 0, 0, 0, 0, 0, 0, 1, 1, 1,
         0, hull, stripe, 0.51, 0.42, 0, dmg, [0, 0, 0], 4, 2);
-      // Hangar shutters and maintenance windows sit on the vertical armor belt.
+      drawPBRPart(P, meshCarrierDeck, 0, 0, 0, 0, 0, 0, 1, 1, 1,
+        5, deck, edge, 0.42, 0.55, 0, dmg, [0, 0, 0], 4, 18);
       for (const side of [-1, 1]) {
         const z = side * 21.5;
-        drawPBRPart(P, meshBox, -10, -3.2, z, 0, 0, 0, 58, 6.8, 0.36, 5, recess, shade, 0.58, 0.46);
-        for (const x of [-33, -22, -11, 0, 11]) {
-          drawPBRPart(P, meshBox, x, -3.3, z + side * 0.24, 0, 0, 0, 9.5, 4.8, 0.24, 5, shade, edge, 0.55, 0.43);
-          for (const y of [-4.5, -3.4, -2.3]) {
-            drawStrut(P, x - 4.3, y, z + side * 0.38, x + 4.3, y, z + side * 0.38, 0.13, recess);
+        drawPBRPart(P, meshBox, -15.5, -2.6, z, 0, 0, 0, 50, 5.5, 0.35, 5, recess, shade, 0.52, 0.46);
+        for (const x of [-34, -22, -10, 2]) {
+          drawPBRPart(P, meshBox, x, -2.65, z + side * 0.19, 0, 0, 0, 10.1, 4.2, 0.23, 5, shade, edge, 0.55, 0.43);
+          for (const y of [-3.7, -2.7, -1.7]) {
+            drawStrut(P, x - 4.6, y, z + side * 0.32, x + 4.6, y, z + side * 0.32, 0.11, recess);
           }
-          drawPBRPart(P, meshBox, x, 0.54, z, 0, 0, 0, 4.1, 0.35, 0.42,
+          drawPBRPart(P, meshBox, x, 0.58, z, 0, 0, 0, 3.6, 0.27, 0.38,
             7, edge, stripe, 0.4, 0.35, 0, 0, guide);
         }
-        for (const x of [-41, -21, -1, 19]) {
-          drawPBRPart(P, meshBox, x, -13.2, side * 19.15, side * 0.5, 0, 0,
-            15.5, 4.6, 0.65, 5, shade, edge, 0.65, 0.43);
-        }
-        drawStrut(P, -43, 1.43, z + side * 0.2, 24, 1.43, z + side * 0.2, 0.24, edge);
-        drawPBRPart(P, meshNozzle, -65, 0, side * 9, 0, 0, 0, 12, 9.4, 9.4, 5, shade, gold, 0.84, 0.38);
-        for (const [x, diameter, color] of [[-66.8, 7.4, stripe], [-70, 9.2, edge]]) {
-          drawPBRPart(P, meshRing, x, 0, side * 9, 0, 0, 0, 1.2, diameter, diameter, 1, color, hull, 0.77, 0.34);
-        }
-      }
+        // Engine housings share the stern bulkhead, with only the exit lips exposed.
+        drawPBRPart(P, meshCyl, -67.5, 0, side * 9, 0, 0, 0, 7.1, 10.6, 10.6, 5, shade, edge, 0.8, 0.42);
+        drawPBRPart(P, meshNozzle, -69, 0, side * 9, 0, 0, 0, 4.4, 9.1, 9.1, 5, recess, gold, 0.84, 0.38);
+        drawPBRPart(P, meshRing, -71, 0, side * 9, 0, 0, 0, 0.9, 8.5, 8.5, 1, edge, hull, 0.77, 0.34);
 
-      // The launch lanes fit inside two raised deck strips with an open recovery lane between them.
-      drawPBRPart(P, meshBox, -1, 4.1, 0, 0, 0, 0, 108, 2.4, 27, 5, deck, stripe, 0.44, 0.49);
-      drawPBRPart(P, meshOcta, 57, 4.1, 0, 0, 0, 0, 15, 2.35, 25, 5, deck, stripe, 0.45, 0.49);
-      for (const side of [-1, 1]) {
-        drawPBRPart(P, meshBox, -1, 4.65, side * 8, 0, 0, 0, 102, 1.35, 5.9, 5, shade, edge, 0.59, 0.42);
-        drawStrut(P, -52, 5.37, side * 12.9, 52, 5.37, side * 12.9, 0.23, paint);
-        for (const z of [6.2, 9.8]) drawStrut(P, 15, 5.40, side * z, 51, 5.40, side * z, 0.22, edge);
-        for (const x of [-48, -32, -16, 0, 16, 32, 49]) {
-          drawPBRPart(P, meshBox, x, 5.35, side * 12.4, 0, 0, 0, 1.7, 0.18, 0.62,
+        // Launch guides follow the deck; the bow marking tapers with the prow.
+        drawStrut(P, -53, 5.10, side * 10.2, 51, 5.10, side * 10.2, 0.15, paint);
+        drawStrut(P, 51, 5.10, side * 10.2, 65, 5.10, side * 5.8, 0.15, paint);
+        for (const x of [-50, -36, -22, -8, 6, 20, 34, 48]) {
+          drawPBRPart(P, meshBox, x, 5.08, side * 11.55, 0, 0, 0, 1.55, 0.13, 0.32,
             7, deck, edge, 0.48, 0.42, 0, 0, guide);
         }
       }
-      for (const x of [-51, -38, -25, -12, 1, 14, 27, 40]) drawStrut(P, x, 5.32, 0, x + 6, 5.32, 0, 0.22, paint);
-
-      // Terraced starboard bridge and two recessed deck elevators.
-      for (const [x, z] of [[-27, -9], [0, 9]]) {
-        drawPBRPart(P, meshBox, x, 5.37, z, 0, 0, 0, 12.5, 0.23, 6.2, 5, recess, edge, 0.52, 0.5);
-        for (const offset of [-3.2, 3.2]) drawStrut(P, x - 6.1, 5.51, z + offset, x + 6.1, 5.51, z + offset, 0.21, gold);
+      for (const x of [-52, -39, -26, -13, 0, 13, 26, 39, 52, 65]) {
+        drawStrut(P, x, 5.10, 0, x + 6, 5.10, 0, 0.18, paint);
       }
-      drawPBRPart(P, meshCupola, -17, 5.1, 15, 0, 0, 0, 18, 7.4, 8.4, 0, hull, stripe, 0.52, 0.37);
-      drawPBRPart(P, meshCupola, -17.5, 10.5, 15, 0, 0, 0, 11.2, 4.2, 6.8, 0, hull, stripe, 0.55, 0.33);
-      drawPBRPart(P, meshBox, -16, 12.7, 17.6, 0, 0, 0, 7.8, 0.92, 0.55, 8, recess, stripe, 0.86, 0.16);
-      drawPBRPart(P, meshCyl, -20, 16.4, 15, 0, 0, Math.PI / 2, 5.4, 0.85, 0.85, 1, edge, stripe, 0.82, 0.32);
-      drawStrut(P, -23.5, 13.5, 15, -20, 18.9, 15, 0.52, edge);
-      drawDishAntenna(P, -20, 18.4, 15, 3.2, 0.6, 0.4, hull, gold);
+      for (const [x, z] of [[-27, -8], [0, 8]]) {
+        drawPBRPart(P, meshBox, x, 5.05, z, 0, 0, 0, 11.7, 0.14, 4.9, 5, recess, edge, 0.52, 0.5);
+        for (const offset of [-2.45, 2.45]) drawStrut(P, x - 5.8, 5.15, z + offset, x + 5.8, 5.15, z + offset, 0.14, gold);
+      }
+      drawPBRPart(P, meshCupola, -17, 4.95, 14.35, 0, 0, 0, 26, 4.1, 6.9, 0, hull, stripe, 0.52, 0.37);
+      drawPBRPart(P, meshCupola, -17.5, 8.55, 14.35, 0, 0, 0, 18, 1.75, 5.1, 0, shade, stripe, 0.55, 0.33);
+      for (const x of [-23, -19, -15, -11]) {
+        drawPBRPart(P, meshBox, x, 8.73, 16.82, 0, 0, 0, 3.55, 0.48, 0.26, 8, recess, stripe, 0.86, 0.16);
+      }
+      drawStrut(P, -24, 9.5, 14.35, -27, 13.0, 14.35, 0.39, edge);
+      drawPBRPart(P, meshBox, -27, 13.0, 14.35, 0, 0, 0, 4.8, 0.36, 1.15, 5, edge, stripe, 0.62, 0.32);
     } else if (f.id === 'cn_cruiser') {
       const steel = [0.55, 0.62, 0.70];
       for (const [x, length, diameter] of [[-45, 34, 19], [-14, 32, 23], [17, 32, 23], [44, 27, 19]]) {
