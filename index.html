@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.73</title>
+<title>轨道防线 3D · 舰体版 R6.74</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.73]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.74]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4451,28 +4451,36 @@
       }
       drawDishAntenna(P, -16, 14.9, 0, 3.1, 0.42, -0.24, hull, gold);
 
-      // Aft hoops carry the lateral solar wings. Keep their booms clear of the vertical flight lanes.
+      // A fixed bearing carries the rotating hoops, booms and solar wings as one assembly.
       const ringCenter = -44;
-      for (const x of [ringCenter - 2.75, ringCenter + 2.75]) {
-        drawPBRPart(P, meshRing, x, 0, 0, 0, 0, 0, 10.8, 45, 45,
-          1, x < ringCenter ? steel : stripe, gold, 0.68, 0.37);
+      const rotorLocal = m4.create(), rotor = m4.create();
+      m4.fromTRS(rotorLocal, ringCenter, 0, 0, (0.32 + timeNow * 0.15) % (Math.PI * 2), 0, 0, 1, 1, 1);
+      m4.mul(rotor, P, rotorLocal);
+      drawPBRPart(P, meshCyl, ringCenter, 0, 0, 0, 0, 0, 7.8, 27.1, 27.1,
+        1, dark, steel, 0.75, 0.38);
+      for (const offset of [-3.35, 3.35]) {
+        drawPBRPart(P, meshRing, ringCenter + offset, 0, 0, 0, 0, 0, 4, 26, 26,
+          1, steel, gold, 0.72, 0.34);
+      }
+      for (const offset of [-2.75, 2.75]) {
+        drawPBRPart(rotor, meshRing, offset, 0, 0, 0, 0, 0, 10.8, 45, 45,
+          1, offset < 0 ? steel : stripe, gold, 0.68, 0.37);
       }
       for (let i = 0; i < 8; i++) {
-        const angle = i * Math.PI / 4;
-        drawStrut(P, ringCenter, Math.cos(angle) * 11, Math.sin(angle) * 11,
-          ringCenter, Math.cos(angle) * 22.5, Math.sin(angle) * 22.5, 2.0, steel);
+        const angle = i * Math.PI / 4, cy = Math.cos(angle), sz = Math.sin(angle);
+        drawStrut(rotor, 0, cy * 13.3, sz * 13.3, 0, cy * 22.5, sz * 22.5, 2.0, steel);
       }
       for (const side of [-1, 1]) {
+        drawStrut(rotor, 0, 0, side * 21.8, 0, 0, side * 37, 2.35, steel);
+        drawStrut(rotor, -2.75, 0, side * 21.8, 0, 0, side * 30, 1.25, gold);
+        drawSolarWing3D(rotor, 0, 0, side * 37, 28, 18, side * 0.14,
+          f.solarRGB, f.solarBusRGB, gold, dmg);
         const { x, y } = CN_CARRIER_PODS[side];
         const z = 0;
         if (side < 0) {
           drawPBRPart(P, meshOcta, x - 15, -16.1, 0, 0, 0, 0, 24, 12.8, 11.4,
             0, hull, steel, 0.59, 0.37, 0, dmg);
         }
-        drawStrut(P, ringCenter, 0, side * 21.8, ringCenter, 0, side * 37, 2.35, steel);
-        drawStrut(P, ringCenter - 2.75, 0, side * 21.8, ringCenter, 0, side * 30, 1.25, gold);
-        drawSolarWing3D(P, ringCenter, 0, side * 37, 28, 18, side * 0.14,
-          f.solarRGB, f.solarBusRGB, gold, dmg);
         drawPBRPart(P, meshTianzhouHangar, x, y - CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 0.74, 1, 1,
           0, hull, steel, 0.55, 0.41, 0, dmg);
         for (const offset of [-35.9, 4.8]) {
@@ -4496,10 +4504,23 @@
           drawPBRPart(P, meshOcta, x, y, side * width, 0, 0, 0, 9, 4.35, 7.4,
             5, hull, stripe, 0.63, 0.36);
         }
-        drawPBRPart(P, meshCyl, -68, 0, side * 9.4, 0, 0, 0, 18, 10.1, 10.1, 0, hull, steel, 0.65, 0.38);
-        drawPBRPart(P, meshNozzle, -80, 0, side * 9.4, 0, 0, 0, 10, 10.3, 10.3,
+        const engineZ = side * 9.4;
+        drawPBRPart(P, meshOcta, -68, 0, engineZ, 0, 0, 0, 16, 12.6, 12.6,
+          0, hull, steel, 0.62, 0.37, 0, dmg);
+        drawPBRPart(P, meshTaper, -76, 0, engineZ, 0, Math.PI, 0, 9.6, 14.5, 14.5,
+          5, dark, steel, 0.75, 0.36);
+        drawPBRPart(P, meshNozzle, -82, 0, engineZ, 0, 0, 0, 12, 11.8, 11.8,
           5, dark, gold, 0.82, 0.38);
-        drawPBRPart(P, meshRing, -84.5, 0, side * 9.4, 0, 0, 0, 1.3, 10.0, 10.0, 1, stripe, gold, 0.76, 0.34);
+        for (const [x, diameter, color] of [[-73.6, 11.2, stripe], [-79.2, 14.2, steel], [-87.65, 11.9, gold]]) {
+          drawPBRPart(P, meshRing, x, 0, engineZ, 0, 0, 0, 3.2, diameter, diameter,
+            1, color, steel, 0.76, 0.34);
+        }
+        for (let i = 0; i < 6; i++) {
+          const angle = (i + 0.5) * Math.PI / 3, cy = Math.cos(angle), sz = Math.sin(angle);
+          drawStrut(P, -78.7, cy * 6.45, engineZ + sz * 6.45,
+            -85.5, cy * 6.05, engineZ + sz * 6.05, 0.92, hull);
+        }
+
       }
     } else if (f.id === 'us_carrier') {
       const steel = [0.64, 0.71, 0.78], dark = [0.09, 0.13, 0.18];
@@ -7706,7 +7727,7 @@
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
         us_carrier: [[71, -9, 7.8], [71, 9, 7.8]],
-        cn_carrier: [[85, -9.4, 8.4], [85, 9.4, 8.4]],
+        cn_carrier: [[88, -9.4, 9.7], [88, 9.4, 9.7]],
         cn_cruiser: TIANHENG_ENGINES.lanes.map(z => [-TIANHENG_ENGINES.x + TIANHENG_ENGINES.length / 2, z, TIANHENG_ENGINES.diameter * 0.83]),
         jp_cruiser: JP_ENGINES.map(({ x, z, yaw, length, diameter }) => [
           -x + Math.cos(yaw) * length * 0.5, z + Math.sin(yaw) * length * 0.5, diameter * 0.83, yaw, 0.86
