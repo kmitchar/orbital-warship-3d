@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.78</title>
+<title>轨道防线 3D · 舰体版 R6.79</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.78]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.79]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1266,6 +1266,7 @@
       <h2 class="showcase-name" id="showcase-name">天宫-V 武装核心站</h2>
       <button class="cam-pill-btn active" id="view-ship-btn" type="button">全舰</button>
       <button class="cam-pill-btn" id="view-weapon-btn" type="button">武器特写</button>
+      <button class="cam-pill-btn" id="view-axial-btn" type="button" hidden>轴炮试射</button>
     </div>
 
     <div class="wot-equip-strip" id="equip-strip">
@@ -5921,6 +5922,40 @@
   let fcsState = { targetId: null, leadX: 0, leadZ: 0, locked: false };
   let hangarYaw = 0.72, hangarPitch = 0.35, hangarDist = 178, hangarDrag = false, lastDragX = 0, lastDragY = 0;
   let hangarView = 'ship';
+  const hangarAxialButton = document.getElementById('view-axial-btn');
+  const HANGAR_AXIAL_APPROACH = 0.48, HANGAR_AXIAL_BEAM = 0.64, HANGAR_AXIAL_TAIL = 0.32;
+  const HANGAR_AXIAL_LENGTH = 340;
+  let hangarAxial = null;
+
+  function clearHangarAxial() {
+    hangarAxial = null;
+    hangarAxialButton.disabled = false;
+    hangarAxialButton.textContent = '轴炮试射';
+  }
+
+  function tickHangarAxial(now) {
+    if (!hangarAxial) return 0;
+    const elapsed = (now - hangarAxial.startedAt) / 1000 - HANGAR_AXIAL_APPROACH;
+    if (elapsed < 0) return 0;
+    if (elapsed < AXIAL_CHARGE) {
+      if (hangarAxial.phase !== 'charge') {
+        hangarAxial.phase = 'charge';
+        hangarAxialButton.textContent = '轴炮蓄能中';
+        Sound.playAxialCharge();
+      }
+      return AXIAL_CHARGE - elapsed;
+    }
+    if (elapsed < AXIAL_CHARGE + HANGAR_AXIAL_BEAM + HANGAR_AXIAL_TAIL) {
+      if (hangarAxial.phase !== 'fire') {
+        hangarAxial.phase = 'fire';
+        hangarAxialButton.textContent = '轴炮发射中';
+        Sound.playAxialFire();
+      }
+      return 0;
+    }
+    setHangarView(hangarAxial.previousView);
+    return 0;
+  }
   let smoothHangarTarget = [0, -14, 0];
   let hangarCamGoal = { target: [0, -14, 0], yaw: null, pitch: null, dist: null };
 
@@ -6141,6 +6176,7 @@
 
   function startBattle() {
     if (config.mode === 'custom' && customRosterSize(1) === 0) return;
+    if (hangarAxial) setHangarView(hangarAxial.previousView);
     Sound.unlock();
     defenseInterceptors = [];
     ships = []; projectiles = []; missiles = []; drones = []; flares = [];
@@ -7708,6 +7744,7 @@
     const identity = m4.create();
     let preview;
     if (state === 'hangar') {
+      const axialTimer = tickHangarAxial(performance.now());
       preview = {
         id: 99, faction: config.faction, x: 0, z: 0, y3d: Math.sin(time * 0.9) * 2.2,
         angle: 0.25, aimAngle: 0.25 + Math.sin(time * 0.5) * 0.32, secAimAngle: 0.25 + Math.sin(time * 0.65) * 0.35,
@@ -7716,7 +7753,7 @@
         primary: config.primary, defense: defenseLoadout(config.faction, true),
         secondaryGroups: (config.secondaryGroupTypes[config.faction] || secondaryTypes(config.faction)).map(type => ({ type })),
         util: config.util, util2: config.util2,
-        recoil: 0, venting: false
+        recoil: 0, venting: false, axialTimer
       };
       if (hangarView === 'ship') {
         gl.uniform1i(locPBR.uScarCount, 0);
@@ -7877,6 +7914,27 @@
     };
     if (state === 'hangar') {
       drawPlumes(preview, 1.38);
+      if (hangarAxial) {
+        const mat = m4.create();
+        m4.fromShip(mat, preview.x, preview.y3d, preview.z, preview.angle, preview.pitch, preview.roll);
+        const [x, y, z] = m4.transformVec4(mat, (AXIAL_PORTS[preview.faction][0] + 1.5) * 1.38, 0, 0, 1);
+        const x2 = x + Math.cos(preview.angle) * HANGAR_AXIAL_LENGTH;
+        const z2 = z + Math.sin(preview.angle) * HANGAR_AXIAL_LENGTH;
+        if (preview.axialTimer > 0) {
+          const charge = 1 - preview.axialTimer / AXIAL_CHARGE;
+          drawAxialRibbon(x, y, z, x2, z2, 3.2 + charge * 2.1, charge * 0.52, eye);
+          drawFxMesh(meshQuad, billboardMat(x, y, z, 12 + 15 * charge), [0.65, 0.5, 1.8], charge * 0.8, 0);
+        } else if (hangarAxial.phase === 'fire') {
+          const age = (performance.now() - hangarAxial.startedAt) / 1000 - HANGAR_AXIAL_APPROACH - AXIAL_CHARGE;
+          const fade = clamp(1 - age / HANGAR_AXIAL_BEAM, 0, 1);
+          const reach = clamp(age / 0.10, 0.06, 1);
+          if (fade > 0) {
+            drawAxialRibbon(x, y, z, lerp(x, x2, reach), lerp(z, z2, reach),
+              13 + 26 * fade, Math.min(1, fade * 1.6), eye);
+            drawFxMesh(meshQuad, billboardMat(x, y, z, 14 + 34 * fade), [0.88, 0.73, 2.25], fade, 0);
+          }
+        }
+      }
     } else {
       for (const s of ships) {
         if (!s.alive) continue;
@@ -8513,6 +8571,8 @@
   const defenseSelect = document.getElementById('defense-loadout');
   defenseSelect.addEventListener('change', () => { config.defenseByHull[config.faction] = defenseSelect.value; });
   function renderHangarUI() {
+    if (hangarAxial && hangarAxial.faction !== config.faction) setHangarView(hangarAxial.previousView);
+    hangarAxialButton.hidden = !AXIAL_PORTS[config.faction];
     defenseSelect.value = defenseLoadout(config.faction, true);
     const fGrid = document.getElementById('faction-grid');
     const visibleFactions = Object.values(FACTIONS).filter(f =>
@@ -8658,6 +8718,11 @@
   });
   document.addEventListener('keydown', e => {
     if (state !== 'hangar' || e.code !== 'Escape') return;
+    if (hangarAxial) {
+      setHangarView(hangarAxial.previousView);
+      hangarAxialButton.focus();
+      return;
+    }
     const open = battleMenus.find(menu => !menu.panel.hidden);
     if (open) {
       setBattleMenu(null);
@@ -8724,6 +8789,7 @@
   document.getElementById('hud-mute-btn').addEventListener('click', toggleMute);
 
   function setHangarView(view) {
+    clearHangarAxial();
     hangarView = view;
     const category = shipClass(FACTIONS[config.faction]);
     const isT = category === 'titan';
@@ -8738,6 +8804,22 @@
   }
   document.getElementById('view-ship-btn').addEventListener('click', () => setHangarView('ship'));
   document.getElementById('view-weapon-btn').addEventListener('click', () => setHangarView('weapon'));
+
+  hangarAxialButton.addEventListener('click', () => {
+    const port = AXIAL_PORTS[config.faction];
+    if (state !== 'hangar' || !port || hangarAxial) return;
+    Sound.unlock();
+    hangarAxial = { faction: config.faction, startedAt: performance.now(), previousView: hangarView, phase: 'approach' };
+    hangarView = 'axial';
+    const targetX = (port[0] + 1.5) * 1.38 + 30;
+    hangarCamGoal = { target: [targetX * Math.cos(0.25), 0, targetX * Math.sin(0.25)],
+      yaw: 1.28, pitch: 0.23, dist: 235 };
+    hangarAxialButton.disabled = true;
+    hangarAxialButton.textContent = '准备试射';
+    document.getElementById('view-ship-btn').classList.remove('active');
+    document.getElementById('view-weapon-btn').classList.remove('active');
+    document.getElementById('rail-view-btn').classList.remove('active');
+  });
 
   // Hangar 360° orbit drag & zoom + combat input
   glCanvas.addEventListener('mousedown', e => {
