@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.41</title>
+<title>轨道防线 3D · 舰体版 R6.42</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1161,7 +1161,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.41]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.42]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3780,12 +3780,12 @@
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
-    cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77]],
-    cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72]],
-    us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77]],
-    ru_titan: [[35, 5.8, 34, 0.77], [-42, 8, 22, 0.77]],
-    ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71]],
-    eu_titan: [[46, 5.9, 34, 0.77], [-45, 5.9, 34, 0.77]],
+    cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77], [-3, 6.25, 20, 0.72]],
+    cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
+    us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77], [3, 6, 26, 0.72]],
+    ru_titan: [[35, 5.8, 34, 0.77], [-42, 8, 22, 0.77], [18, 5.7, 34, 0.72]],
+    ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71], [67, 8.3, 4.3, 0.68]],
+    eu_titan: [[46, 5.9, 34, 0.77], [-45, 5.9, 34, 0.77], [-7, 5.75, 34, 0.72]],
   };
   const CIWS_MOUNTS = Object.fromEntries(Object.entries(CIWS_LAYOUT).map(([faction, rows]) => [
     faction, rows.flatMap(([x, y, z, size]) => [-z, z].map(lateral => [x, y, lateral, size]))
@@ -6071,7 +6071,7 @@
 
   function updateCloseInDefense(ship) {
     if (ship.ciwsCd > 0) return;
-    let nearest = ship.isTitan ? 242 : ship.faction === 'jp_cruiser' ? 221 : 200;
+    let nearest = ship.isTitan ? 254 : ship.faction === 'jp_cruiser' ? 221 : 200;
     let target = -1;
     for (const [index, missile] of missiles.entries()) {
       // Cover nearby allied ships and intercept hostile missiles regardless of their guidance state.
