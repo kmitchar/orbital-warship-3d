@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.50</title>
+<title>轨道防线 3D · 舰体版 R6.51</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -614,6 +614,7 @@
   .custom-roster-row { margin-bottom: 3px; color: #e2edf7; }
   .custom-roster-row input { box-sizing: border-box; width: 100%; padding: 2px 2px 2px 4px; border: 1px solid #4f6680; border-radius: 3px; background: #0d1c2e; color: #e9f1fa; }
   .custom-flagship { margin: 4px 0; font-size: 10px; color: #a7c2dc; }
+  #defense-loadout { color: #e3eff6; background: #102539; border: 1px solid #526a7d; border-radius: 3px; padding: 3px; font: inherit; font-size: 11px; }
   .faction-grid {
     display: flex;
     align-items: stretch;
@@ -1172,7 +1173,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.50]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.51]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1278,7 +1279,9 @@
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
           <div class="wot-eq-label">防空 [自动]</div>
-          <span>区域防空</span>
+          <select id="defense-loadout" aria-label="自动防空武器">
+            <option value="gun">近防炮</option><option value="laser">激光防空</option>
+          </select>
         </div>
         <div class="wot-eq-divider"></div>
         <div class="wot-eq-group">
@@ -1362,7 +1365,7 @@
       </div>
       <div class="ab-box ready" id="ab-defense">
         <div class="ab-key">自动</div>
-        <div class="ab-name">区域防空</div>
+        <div class="ab-name" id="ab-defense-name">区域防空</div>
         <div class="ab-val" id="ab-defense-val">待命</div>
       </div>
       <div class="ab-box hidden" id="ab-axial">
@@ -3824,6 +3827,11 @@
     faction, rows.flatMap(([x, y, z, size]) => [-z, z].map(lateral => [x, y, lateral, size]))
   ]));
 
+  function defenseLoadout(faction, usePlayerConfig) {
+    return (usePlayerConfig && config.defenseByHull[faction]) ||
+      (shipClass(FACTIONS[faction]) === 'cruiser' ? 'laser' : 'gun');
+  }
+
   function ciwsTurretMatrix(out, mount, yaw, pitch) {
     const [x, y, z, size] = mount;
     m4.fromTRS(out, x, y + 0.6 * size, z, 0, -yaw, pitch, size, size, size);
@@ -3841,11 +3849,12 @@
       m4.mul(turret, P, local);
       drawPBRPart(turret, meshCupola, -0.25, 0.4, 0, 0, 0, 0, 4.6, 2.2, 4.2, 0, hull, stripe, 0.34, 0.33);
       drawPBRPart(turret, meshSphere, -0.72, 2.0, 0, 0, 0, 0, 1.6, 1.25, 1.6, 1, [0.47, 0.53, 0.58], stripe, 0.73, 0.27);
-      drawPBRPart(turret, meshCyl, 0.75, 1.7, 0, 0, 0, 0, 1.7, 0.85, 0.85,
-        1, [0.33, 0.40, 0.48], gold, 0.73, 0.32);
-      drawPBRPart(turret, meshCyl, 1.62, 1.7, 0, 0, 0, 0, 0.13, 0.58, 0.58,
-        7, stripe, gold, 0.45, 0.35, 0, 0, [0.14, 0.55, 0.92]);
-      for (const offset of [-0.55, 0.55]) {
+      if (ship.defense === 'laser') {
+        drawPBRPart(turret, meshCyl, 0.75, 1.7, 0, 0, 0, 0, 1.7, 0.85, 0.85,
+          1, [0.33, 0.40, 0.48], gold, 0.73, 0.32);
+        drawPBRPart(turret, meshCyl, 1.62, 1.7, 0, 0, 0, 0, 0.13, 0.58, 0.58,
+          7, stripe, gold, 0.45, 0.35, 0, 0, [0.14, 0.55, 0.92]);
+      } else for (const offset of [-0.55, 0.55]) {
         drawPBRPart(turret, meshCyl, 3.6, 1.25, offset, 0, 0, 0, 4.8, 0.46, 0.46, 1,
           [0.22, 0.25, 0.30], gold, 0.92, 0.22);
       }
@@ -5392,7 +5401,7 @@
    * 8. GAME STATE, PHYSICS & AI (PRESERVING FULL DEPTH)
    * ================================================================ */
   const config = {
-    faction: 'cn', primary: 'railgun', secondaryGroupTypes: {},
+    faction: 'cn', primary: 'railgun', secondaryGroupTypes: {}, defenseByHull: {},
     util: 'radiator', util2: 'reactor',
     mode: 'custom', orbit: 'leo', classFilter: 'all', nationFilter: 'all',
     customCounts: [{ cn: 1 }, { us: 2 }]
@@ -5461,7 +5470,8 @@
       ciwsRate: f.ciwsRate * ciwsMult, fcsMult,
       fireCd: 0, flareCharges: f.isTitan ? 4 : 3, flareCd: 0, flareRegen: 0,
       specialCd: 0, specialMaxCd: f.specialMaxCd || (f.nation === 'ru' ? 20 : f.nation === 'eu' ? 12 : f.nation === 'us' ? 16 : 11),
-      shieldTimer: 0, empTimer: 0, ciwsCd: 0, laserDefenseCd: 0, recoil: 0, alive: true, driftMode: false,
+      shieldTimer: 0, empTimer: 0, ciwsCd: 0, laserDefenseCd: 0, laserDefenseTime: 0, laserDefenseTarget: null, laserDefenseBeam: null,
+      defense: defenseLoadout(faction, isPlayer), recoil: 0, alive: true, driftMode: false,
       aiStrafeDir: Math.random() < 0.5 ? 1 : -1, aiSwitchTimer: 1.5 + Math.random() * 2.5,
       fireTime: 0, fireAttacker: null, fireFxCd: 0,
       extinguishCharges: 2, extinguishCd: 0, repairCharges: 2, repairCd: 0,
@@ -6305,16 +6315,31 @@
   const CIWS_GUN_RANGE = { std: 258, cruiser: 285, titan: 327 };
   const CIWS_LASER_RANGE = { std: 330, cruiser: 365, titan: 420 };
 
-  function updateCloseInDefense(ship) {
-    if (ship.laserDefenseCd <= 0) interceptMissile(ship, true);
-    if (ship.ciwsCd <= 0) interceptMissile(ship, false);
+  const LASER_DEFENSE_DURATION = 1.2;
+  const LASER_DEFENSE_DAMAGE_PER_SECOND = 20;
+
+  function stopDefenseLaser(ship) {
+    ship.laserDefenseTime = 0;
+    ship.laserDefenseTarget = null;
+    ship.laserDefenseBeam = null;
+    ship.laserDefenseCd = 1.65;
   }
 
-  function interceptMissile(ship, laser) {
+  function updateCloseInDefense(ship, dt) {
+    if (ship.defense === 'laser') {
+      if (ship.laserDefenseCd <= 0) interceptMissile(ship, true, dt);
+    } else if (ship.ciwsCd <= 0) {
+      interceptMissile(ship, false, dt);
+    }
+  }
+
+  function interceptMissile(ship, laser, dt) {
     const type = shipClass(FACTIONS[ship.faction]);
     let nearest = (laser ? CIWS_LASER_RANGE : CIWS_GUN_RANGE)[type];
     let target = -1;
+    const locked = laser ? ship.laserDefenseTarget : null;
     for (const [index, missile] of missiles.entries()) {
+      if (locked && missile !== locked) continue;
       // Cover nearby allied ships and intercept hostile missiles regardless of their guidance state.
       if (missile.team === ship.team) continue;
       const distance = Math.hypot(missile.x - ship.x, missile.z - ship.z);
@@ -6323,11 +6348,25 @@
         target = index;
       }
     }
-    if (target < 0) return;
+    if (target < 0) {
+      if (locked) stopDefenseLaser(ship);
+      return;
+    }
     const missile = missiles[target];
-    if (laser) ship.laserDefenseCd = 1.65;
-    else ship.ciwsCd = 0.32 / ship.ciwsRate;
-    missile.hp -= laser ? 24 : 17.5 * ship.ciwsRate;
+    if (laser) {
+      if (!locked) {
+        ship.laserDefenseTarget = missile;
+        ship.laserDefenseTime = LASER_DEFENSE_DURATION;
+        ship.laserDefenseBeam = { pointDefense: true, color: [0.13, 0.68, 2.15], width: 1.7, maxLife: 0.12 };
+        beams.push(ship.laserDefenseBeam);
+      }
+      const elapsed = Math.min(dt, ship.laserDefenseTime);
+      missile.hp -= LASER_DEFENSE_DAMAGE_PER_SECOND * elapsed;
+      ship.laserDefenseTime -= elapsed;
+    } else {
+      ship.ciwsCd = 0.32 / ship.ciwsRate;
+      missile.hp -= 17.5 * ship.ciwsRate;
+    }
 
     const hullMatrix = m4.create();
     m4.fromShip(hullMatrix, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
@@ -6357,8 +6396,7 @@
     const flightTime = Math.max(0.07, nearest / 1650);
     if (laser) {
       const [x, y, z] = m4.transformVec4(turret, 1.65, 1.7, 0, 1);
-      beams.push({ pointDefense: true, x1: x, y1: y, z1: z, x2: missile.x, y2: missile.y, z2: missile.z,
-        color: [0.24, 1.25, 2.08], width: 1.1, life: 0.13, maxLife: 0.13 });
+      Object.assign(ship.laserDefenseBeam, { x1: x, y1: y, z1: z, x2: missile.x, y2: missile.y, z2: missile.z, life: 0.12 });
     }
     for (let shot = 0; !laser && shot < 7; shot++) {
       const spread = (shot - 3) * 0.65;
@@ -6372,7 +6410,8 @@
       });
     }
     const destroyed = missile.hp <= 0;
-    spawnParticles(missile.x, missile.y, missile.z, destroyed ? 11 : 3, {
+    if (laser && (destroyed || ship.laserDefenseTime <= 0)) stopDefenseLaser(ship);
+    if (!laser || destroyed) spawnParticles(missile.x, missile.y, missile.z, destroyed ? 11 : 3, {
       color: laser ? [0.6, 1.4, 2.1] : [1.85, 0.94, 0.34], size: destroyed ? 12 : 5, life: destroyed ? 0.32 : 0.13
     });
     if (destroyed) {
@@ -6600,7 +6639,7 @@
       if (s.overheated && s.heat <= s.heatCap * 0.35) s.overheated = false;
 
       if (AXIAL_PORTS[s.faction]) updateAxialLaser(s, dt);
-      updateCloseInDefense(s);
+      updateCloseInDefense(s, dt);
     }
 
     // Ship collision separation
@@ -7061,7 +7100,7 @@
         angle: 0.25, aimAngle: 0.25 + Math.sin(time * 0.5) * 0.32, secAimAngle: 0.25 + Math.sin(time * 0.65) * 0.35,
         pitch: 0.03, roll: Math.sin(time * 0.4) * 0.04,
         hp: 100, maxHp: 100, heat: (Math.sin(time * 0.65) * 0.5 + 0.5) * 44, heatCap: 100,
-        primary: config.primary,
+        primary: config.primary, defense: defenseLoadout(config.faction, true),
         secondaryGroups: (config.secondaryGroupTypes[config.faction] || secondaryTypes(config.faction)).map(type => ({ type })),
         util: config.util, util2: config.util2,
         recoil: 0, venting: false
@@ -7583,7 +7622,11 @@
     document.getElementById('ab-secondary-val').textContent = prepping ? '战备锁定' : weaponLocked ? '热控锁定'
       : readyGroups ? `${readyGroups} 组已装填` : `${nextGroup.toFixed(1)}s`;
     document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && readyGroups > 0);
-    document.getElementById('ab-defense-val').textContent = p.ciwsCd > 0 ? '炮塔拦截' : p.laserDefenseCd > 1.48 ? '激光拦截' : '待命';
+    const laserDefense = p.defense === 'laser';
+    document.getElementById('ab-defense-name').textContent = laserDefense ? '激光防空' : '近防炮';
+    document.getElementById('ab-defense-val').textContent = laserDefense
+      ? p.laserDefenseTime > 0 ? '照射中' : p.laserDefenseCd > 0 ? `冷却 ${p.laserDefenseCd.toFixed(1)}s` : '待命'
+      : p.ciwsCd > 0 ? '炮塔拦截' : '待命';
 
     const axialHud = document.getElementById('ab-axial');
     axialHud.classList.toggle('hidden', !AXIAL_PORTS[p.faction]);
@@ -7830,7 +7873,10 @@
     updateCustomRosterUI();
   });
 
+  const defenseSelect = document.getElementById('defense-loadout');
+  defenseSelect.addEventListener('change', () => { config.defenseByHull[config.faction] = defenseSelect.value; });
   function renderHangarUI() {
+    defenseSelect.value = defenseLoadout(config.faction, true);
     const fGrid = document.getElementById('faction-grid');
     const visibleFactions = Object.values(FACTIONS).filter(f =>
       (config.classFilter === 'all' || config.classFilter === shipClass(f)) &&
