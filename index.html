@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.47</title>
+<title>轨道防线 3D · 舰体版 R6.48</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1172,7 +1172,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.47]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.48]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1501,7 +1501,7 @@
       color: '#df6557', stripeRGB: [0.72, 0.12, 0.09], goldRGB: [0.93, 0.60, 0.23],
       hullRGB: [0.74, 0.78, 0.82], shadeRGB: [0.32, 0.38, 0.45],
       solarRGB: [0.036, 0.16, 0.39], solarBusRGB: [0.75, 0.52, 0.23],
-      role: '单轴加压舱、棱面装甲和三翼旋转环组成紧凑远征舰体。',
+      role: '单轴加压舱配收尖装甲腰部、腹部散热龙骨和三翼旋转环。',
       specialName: '穿甲协同',
       specialDesc: '<strong>[Q] 穿甲协同：</strong>向瞄准方向齐射四发穿甲弹。',
       hp: 4920, armor: 0.19, thrust: 300, strafe: 232, turnRate: 0.65, turretRate: 2.55, maxSpeed: 250,
@@ -4194,7 +4194,29 @@
         drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter, 0, hull, steel, 0.46, 0.35, 0, dmg);
         drawModuleFlanges(P, x, 0, 0, length - 2, diameter + 0.12, steel, gold, 3);
       }
-      drawPBRPart(P, meshOcta, -1, 0, 0, 0, 0, 0, 32, 25.6, 31, 0, hull, shade, 0.48, 0.36, 0, dmg);
+      // Swept armor facets form a wide waist above the lower equipment keel.
+      drawPBRPart(P, meshOcta, -2, 0, 0, 0, 0, 0, 17, 25.6, 31, 0, hull, shade, 0.48, 0.36, 0, dmg);
+      for (const [x, yaw] of [[10, 0], [-14, Math.PI]]) {
+        drawPBRPart(P, meshTaper, x, 0, 0, 0, yaw, 0, 12.5, 24.8, 30,
+          0, hull, shade, 0.49, 0.36, 0, dmg);
+      }
+
+      // An integrated ventral keel carries two radiator recesses along the dark lower hull.
+      drawPBRPart(P, meshOcta, -8, -10.4, 0, 0, 0, 0, 37, 8.8, 12.2,
+        5, shade, steel, 0.62, 0.38, 0, dmg);
+      drawPBRPart(P, meshTaper, 13, -10.4, 0, 0, 0, 0, 9, 8.4, 11.6,
+        5, shade, steel, 0.62, 0.38);
+      drawPBRPart(P, meshTaper, -28, -9.7, 0, 0, Math.PI, 0, 8, 8.4, 11.6,
+        5, shade, steel, 0.62, 0.38);
+      for (const side of [-1, 1]) {
+        const cooling = m4.create(), panel = m4.create();
+        m4.fromTRS(panel, -8, -12.8, side * 3.55, side * 0.48, 0, 0, 1, 1, 1);
+        m4.mul(cooling, P, panel);
+        drawPBRPart(cooling, meshBox, 0, 0, 0, 0, 0, 0, 23, 0.62, 4.1, 5, shade, hull, 0.69, 0.40);
+        drawPBRPart(cooling, meshBox, 0, -0.37, 0, 0, 0, 0, 20.6, 0.22, 2.9,
+          4, steel, stripe, 0.53, 0.35, heatR);
+        for (const z of [-1.7, 1.7]) drawStrut(cooling, -10.9, -0.42, z, 10.9, -0.42, z, 0.32, gold);
+      }
       for (const [x, length, diameter, color] of [[-26, 3, 23.25, stripe], [22, 4, 23.3, stripe], [25, 1.5, 23.3, gold], [52, 3, 19.3, stripe]]) {
         drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter, 6, color, steel, 0.33, 0.39);
       }
@@ -4281,7 +4303,7 @@
       const [mx, my, mz, size] = TIANHENG_MAIN;
       drawTitanTurretFoundation(P, mx, my, mz, size, 8.4, hull, stripe);
       drawTurret3D(P, mx, my, mz, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
-      drawDishAntenna(P, 12, -10.3, 0, 3.7, -0.4, 0.65, hull, gold);
+      drawDishAntenna(P, 24, -11.1, 0, 3.7, -0.4, 0.65, hull, gold);
 
       const aft = TIANHENG_ENGINES;
       for (const z of aft.lanes) {
