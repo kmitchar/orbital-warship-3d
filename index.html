@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.87</title>
+<title>轨道防线 3D · 舰体版 R6.88</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.87]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.88]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3290,6 +3290,15 @@
     [59, 9, 4, -5.0], [70, 6, 3.7, -3.8], [77, 4.5, 3.1, -3.1],
   ]);
 
+  const meshZeusSideDeck = makeTitanArmorHull([
+    [10, 12.6, 5.4, -7.0], [16, 12.0, 5.2, -6.7], [23, 10.0, 5.0, -5.8],
+    [30, 7.2, 4.55, -4.8], [34.5, 5.0, 4.15, -2.8], [37.5, 2.4, 2.2, -0.8],
+  ]);
+  const meshAthenaSideDeck = makeTitanArmorHull([
+    [10, 14.4, 4.5, -6.0], [17, 13.0, 4.65, -5.6], [25, 10.1, 4.65, -4.65],
+    [33, 7.6, 4.65, -3.55], [39, 5.25, 4.55, -2.6], [43, 2.55, 2.85, -0.85],
+  ]);
+
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -5362,13 +5371,8 @@
         drawStrut(P, 20, 3.9, side * 22.2, 33, 3.8, side * 25.4, 0.62, gold);
       }
       drawTruss3D(P, -102, 102, -10, 0, 6.2, girder);
-      for (const [x, width, length] of [[-39, 65, 12], [-9, 62, 11], [36, 73, 15]]) {
-        drawPBRPart(P, meshOcta, x, -0.7, 0, 0, Math.PI / 2, 0, width, 10.9, length,
-          0, hull, girder, 0.59, 0.42, 0, dmg);
-      }
       for (const sgn of [-1, 1]) {
         drawStrut(P, 30, 0, sgn * 30, 30, 2.5, sgn * 48, 2.1, girder);
-        drawStrut(P, 8, -2.5, sgn * 11, 8, -2.5, sgn * 27, 4.2, girder);
         // Raise the hinges above the truss so the tilted wings clear its longerons.
         const arraySteel = [0.78, 0.82, 0.87];
         for (const [x, y, z, span, width, tilt, halfTruss] of [
@@ -5392,12 +5396,16 @@
       // Compact side platforms carry the original equipment and feed the rear engines.
       for (const sgn of [-1, 1]) {
         const oz = sgn * 26;
-        for (const [x, length, z] of [[-31, 34, 25], [8, 17, 27], [40, 16, 29]]) {
-          drawPBRPart(P, meshOcta, x, -1.2, sgn * z, 0, 0, 0, length, 12.5, 14.1,
-            0, hull, stripe, 0.53, 0.43, 0, dmg);
+        for (const [x, spanScale, chordScale] of [[-39, 0.95, 1.2], [-9, 0.82, 0.68], [10, 0.9, 0.72], [37, 1.0, 1.0]]) {
+          drawPBRPart(P, meshZeusSideDeck, x, 0, 0, 0, -sgn * Math.PI / 2, 0, spanScale, 1, chordScale,
+            0, hull, girder, 0.58, 0.42, 0, dmg, [0,0,0], 2.1, 1.4);
+          drawStrut(P, x - 3.6, 3.65, sgn * 18 * spanScale, x - 3.6, 3.15, sgn * 30 * spanScale,
+            0.54, gold);
         }
-        drawPBRPart(P, meshOcta, -52, 0, oz, 0, 0, 0, 22, 13, 14,
-          0, hull, girder, 0.65, 0.41, 0, dmg);
+        drawPBRPart(P, meshTaper, -51.7, -0.45, oz, 0, Math.PI, 0, 21.8, 15.1, 21.6,
+          0, hull, girder, 0.64, 0.41, 0, dmg);
+        drawPBRPart(P, meshOcta, -59.5, -0.35, oz, 0, 0, 0, 6.8, 10.1, 15.1,
+          5, shade, girder, 0.67, 0.44);
         for (const noff of [-4.2, 4.2]) {
           drawPBRPart(P, meshCyl, -62.8, 0, oz + noff, 0, 0, 0, 3.4, 4.5, 4.5, 1, girder, gold, 0.88, 0.30);
           drawPBRPart(P, meshNozzle, -66.2, 0, oz + noff, 0, 0, 0, 10.4, 7.8, 7.8, 5, shade, gold, 0.88, 0.30);
@@ -5781,12 +5789,6 @@
     } else if (f.id === 'eu_titan') {
       // A low single fuselage meets swept solid shoulder plates.
       drawTruss3D(P, -92, 92, -32, 0, 5.2, [0.78, 0.82, 0.88]);
-      for (const side of [-1, 1]) {
-        for (const [x, yaw, span] of [[-26, 1.18, 48], [8, 1.40, 43], [34, 1.32, 39]]) {
-          drawPBRPart(P, meshTaper, x, -1.3, side * 16, 0, Math.PI - side * yaw, 0, span, 10.4, 16,
-            0, hull, stripe, 0.52, 0.37, 0, dmg);
-        }
-      }
       for (const sgn of [-1, 1]) {
         // Swept cobalt-blue ESA solar wings mounted along outer rear truss booms!
         drawStrut(P, -32, 0, sgn * 66, -48, 6.2, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
@@ -5833,16 +5835,14 @@
       // Short sponsons support sensors, weapons and engines without forming secondary hulls.
       for (const sgn of [-1, 1]) {
         const nz = sgn * 34;
-        for (const [x, length, z] of [[-43, 24, 34], [-20, 20, 35], [7, 16, 37], [37, 27, 34]]) {
-          drawPBRPart(P, meshOcta, x, -0.2, sgn * z, 0, 0, 0, length, 10.2, 13.8,
-            0, hull, stripe, 0.52, 0.38, 0, dmg);
-          drawPBRPart(P, meshBox, x, 0.3, sgn * (z + 6.5), 0, 0, 0, length * 0.55, 0.68, 0.82,
-            6, stripe, gold, 0.44, 0.38);
+        for (const [x, spanScale, chordScale] of [[-40, 0.94, 1.05], [-17, 0.98, 0.76], [7, 1, 0.75], [36.5, 0.98, 1.10]]) {
+          drawPBRPart(P, meshAthenaSideDeck, x, 0, 0, 0, -sgn * Math.PI / 2, 0, spanScale, 1, chordScale,
+            0, hull, stripe, 0.53, 0.37, 0, dmg, [0,0,0], 2.1, 1.5);
+          drawStrut(P, x + 3.4, 3.55, sgn * 19 * spanScale, x + 2.5, 3.37, sgn * 37 * spanScale,
+            0.62, stripe);
         }
-        drawStrut(P, -35, -1.6, sgn * 11, -44, -1.6, nz, 5.3, hull);
-        drawStrut(P, -23, -1.2, sgn * 12, -18, -1.2, nz, 5.5, hull);
-        drawStrut(P, 8, -1.4, sgn * 10, 7, -1.4, sgn * 37, 4.0, hull);
-        drawStrut(P, 32, 1.8, sgn * 8, 32, 1.8, sgn * 28, 2.5, hull);
+        drawPBRPart(P, meshTaper, -47.5, -0.6, nz, 0, Math.PI, 0, 17.5, 12.5, 16.6,
+          0, hull, stripe, 0.61, 0.39, 0, dmg);
         // Outboard aft bulkhead + 2 bell nozzles per hull (staggered flush at backD = 63.8!)
         drawPBRPart(P, meshCyl, -54.8, 0, nz, 0, 0, 0, 2.4, 10.8, 10.8, 1, [0.34,0.38,0.44], gold, 0.86, 0.30);
         for (const noff of [-3.8, 3.8]) {
