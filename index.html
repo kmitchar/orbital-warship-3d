@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.60</title>
+<title>轨道防线 3D · 舰体版 R6.61</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.60]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.61]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4334,6 +4334,13 @@
       }
       drawPBRPart(P, meshCyl, 61, 0, 0, 0, 0, 0, 9, 13.4, 13.4, 5, dark, steel, 0.65, 0.37);
       drawPBRPart(P, meshRing, 65.5, 0, 0, 0, 0, 0, 1.8, 13.8, 13.8, 1, amber, steel, 0.74, 0.34);
+      drawPBRPart(P, meshRing, 66.1, 0, 0, 0, 0, 0, 1.25, 10.25, 10.25,
+        7, dark, steel, 0.65, 0.38, 0, 0, cyan);
+      for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3;
+        drawPBRPart(P, meshBox, 64.5, Math.cos(angle) * 7.25, Math.sin(angle) * 7.25,
+          angle, 0, 0, 3.9, 1.8, 2.6, 5, steel, amber, 0.67, 0.38);
+      }
       drawPBRPart(P, meshCupola, -15, 11.7, 0, 0, 0, 0, 26, 5, 12, 0, hull, stripe, 0.57, 0.36);
       drawDishAntenna(P, -24, 16.1, 0, 4.5, 0.44, -0.18, hull, gold);
 
@@ -4363,11 +4370,35 @@
           }
         }
 
+        // An armored throat joins the pressure hangar to the unpressurized launch rack.
+        for (const x of [5, 8]) {
+          drawPBRPart(P, meshRing, x, 3.05, z, 0, 0, 0, 1.45, 11.1, 11.1,
+            1, x === 5 ? steel : dark, amber, 0.71, 0.37);
+        }
+        for (const x of [-35, -15]) {
+          drawPBRPart(P, meshBox, x, 4.95, z, 0, 0, 0, 16.2, 1.75, 6.2,
+            5, dark, steel, 0.42, 0.47);
+          for (const offset of [-6, -2, 2, 6]) {
+            drawPBRPart(P, meshBox, x + offset, 5.82, z, 0, 0, 0, 1.15, 0.47, 6.0,
+              1, steel, stripe, 0.68, 0.34);
+          }
+        }
+        drawStrut(P, -29, 4.95, side * 9.5, -29, 4.95, side * 22.3, 2.0, steel);
+        drawStrut(P, -25, 4.95, side * 10.4, -25, 4.95, side * 22.3, 0.8, amber);
+
         // Twin launch rails run through three capture gantries with an open centerline.
         for (const rail of [-1, 1]) {
           const railZ = z + rail * 4.6;
           drawStrut(P, 3, 1.0, railZ, 53, 1.0, railZ, 1.55, steel);
           drawStrut(P, 7, 1.82, railZ, 52, 1.82, railZ, 0.23, amber);
+          for (const [x, end] of [[12, 28], [28, 46]]) {
+            drawStrut(P, x, 0.65, railZ, end, -3.3, railZ, 0.48, steel);
+            drawStrut(P, x, -3.3, railZ, end, 0.65, railZ, 0.48, steel);
+            drawStrut(P, x, -3.3, railZ, end, -3.3, railZ, 0.65, dark);
+          }
+          drawPBRPart(P, meshBox, 52.3, 1.2, railZ, 0, 0, 0, 2.45, 1.1, 1.75,
+            7, dark, steel, 0.61, 0.39, 0, 0, cyan);
+
         }
         for (const x of [12, 28, 46]) {
           for (const leg of [-1, 1]) {
@@ -4377,6 +4408,8 @@
           }
           drawStrut(P, x, 9.4, z - 5.9, x, 9.4, z + 5.9, 1.05, steel);
           drawStrut(P, x, 0.6, z - 5.9, x, 0.6, z + 5.9, 1.05, steel);
+          drawStrut(P, x, -3.3, z - 4.6, x, 0.6, z - 4.6, 0.68, steel);
+          drawStrut(P, x, -3.3, z + 4.6, x, 0.6, z + 4.6, 0.68, steel);
         }
         drawStrut(P, 46, 0.6, side * 23.5, 46, 0.6, z - side * 5.9, 1.5, steel);
 
