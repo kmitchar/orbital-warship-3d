@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.53</title>
+<title>轨道防线 3D · 舰体版 R6.54</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1173,7 +1173,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.53]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.54]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1280,7 +1280,7 @@
         <div class="wot-eq-group">
           <div class="wot-eq-label">防空 [自动]</div>
           <select id="defense-loadout" aria-label="自动防空武器">
-            <option value="gun">近防炮</option><option value="laser">激光防空</option>
+            <option value="gun">近防炮</option><option value="laser">激光防空</option><option value="missile">防空导弹</option>
           </select>
         </div>
         <div class="wot-eq-divider"></div>
@@ -1650,12 +1650,12 @@
   };
 
   const MISSILES = {
-    hj_twin: { id: 'hj_twin', short: '高超导弹', name: '高超反舰导弹 ×2', desc: '机动强 · 远程均衡', cooldown: 5.5, count: 2, damage: 82, speed: 620, turn: 3.4, hp: 26, life: 14.5, blast: 58, heat: 8 },
-    swarm4: { id: 'swarm4', short: '蜂群微导', name: '蜂群微导 ×4', desc: '数量多 · 难全拦截', cooldown: 6.2, count: 4, damage: 44, speed: 560, turn: 3.9, hp: 15, life: 13.8, blast: 38, heat: 10 },
-    torpedo: { id: 'torpedo', short: '重型鱼雷', name: '重型反站鱼雷 ×1', desc: '高爆毁伤 · 冲击大', cooldown: 7.8, count: 1, damage: 180, speed: 440, turn: 2.0, hp: 52, life: 17.5, blast: 92, heat: 11 },
-    darts2: { id: 'darts2', short: '动能飞镖', name: '动能制导飞镖 ×2', desc: '超高速 · 难被规避', cooldown: 4.8, count: 2, damage: 66, speed: 880, turn: 2.8, hp: 20, life: 11.5, blast: 32, heat: 6 },
-    cruise_salvo: { id: 'cruise_salvo', short: '巡航导弹', name: '远程巡航导弹 ×3', desc: '超远射程 · 齐射爆发', cooldown: 7.2, count: 3, damage: 94, speed: 560, turn: 3.2, hp: 32, life: 17.0, blast: 66, heat: 11 },
-    cluster_pod: { id: 'cluster_pod', short: '集束弹', name: '集束子母弹 ×2', desc: '爆裂分裂 · 范围覆盖', cooldown: 8.2, count: 2, damage: 80, speed: 500, turn: 2.8, hp: 36, life: 15.8, blast: 82, heat: 12, cluster: true }
+    hj_twin: { id: 'hj_twin', short: '高超导弹', name: '高超反舰导弹 ×2', desc: '机动强 · 远程均衡', cooldown: 5.5, count: 2, damage: 82, speed: 620, turn: 3.4, hp: 30, life: 14.5, blast: 58, heat: 8 },
+    swarm4: { id: 'swarm4', short: '蜂群微导', name: '蜂群微导 ×4', desc: '数量多 · 难全拦截', cooldown: 6.2, count: 4, damage: 44, speed: 560, turn: 3.9, hp: 17, life: 13.8, blast: 38, heat: 10 },
+    torpedo: { id: 'torpedo', short: '重型鱼雷', name: '重型反站鱼雷 ×1', desc: '高爆毁伤 · 冲击大', cooldown: 7.8, count: 1, damage: 180, speed: 440, turn: 2.0, hp: 60, life: 17.5, blast: 92, heat: 11 },
+    darts2: { id: 'darts2', short: '动能飞镖', name: '动能制导飞镖 ×2', desc: '超高速 · 难被规避', cooldown: 4.8, count: 2, damage: 66, speed: 880, turn: 2.8, hp: 23, life: 11.5, blast: 32, heat: 6 },
+    cruise_salvo: { id: 'cruise_salvo', short: '巡航导弹', name: '远程巡航导弹 ×3', desc: '超远射程 · 齐射爆发', cooldown: 7.2, count: 3, damage: 94, speed: 560, turn: 3.2, hp: 37, life: 17.0, blast: 66, heat: 11 },
+    cluster_pod: { id: 'cluster_pod', short: '集束弹', name: '集束子母弹 ×2', desc: '爆裂分裂 · 范围覆盖', cooldown: 8.2, count: 2, damage: 80, speed: 500, turn: 2.8, hp: 41, life: 15.8, blast: 82, heat: 12, cluster: true }
   };
 
   const SECONDARY_OPTIONS = { ...SECONDARY_WEAPONS, ...MISSILES };
@@ -3880,6 +3880,13 @@
           1, [0.33, 0.40, 0.48], gold, 0.73, 0.32);
         drawPBRPart(turret, meshCyl, 1.62, 1.7, 0, 0, 0, 0, 0.13, 0.58, 0.58,
           7, stripe, gold, 0.45, 0.35, 0, 0, [0.14, 0.55, 0.92]);
+      } else if (ship.defense === 'missile') {
+        for (const offset of [-0.9, 0.9]) {
+          drawPBRPart(turret, meshOcta, 0.7, 1.55, offset, 0, 0, 0, 3.9, 1.2, 1.3,
+            5, [0.25, 0.33, 0.43], stripe, 0.75, 0.37);
+          drawPBRPart(turret, meshRing, 2.59, 1.55, offset, 0, 0, 0, 0.42, 1.07, 1.07,
+            1, hull, gold, 0.75, 0.31);
+        }
       } else for (const offset of [-0.55, 0.55]) {
         drawPBRPart(turret, meshCyl, 3.6, 1.25, offset, 0, 0, 0, 4.8, 0.46, 0.46, 1,
           [0.22, 0.25, 0.30], gold, 0.92, 0.22);
@@ -5451,6 +5458,7 @@
   const keys = new Set();
   const mouse = { x: viewW / 2, y: viewH / 2, wx: 0, wz: 0, down: false, rdown: false };
 
+  let defenseInterceptors = [];
   let ships = [], projectiles = [], missiles = [], drones = [], flares = [], particles = [], debris = [], beams = [], shockwaves = [], killFeed = [];
   let stats = { kills: 0, damage: 0, intercepts: 0 };
   let nextId = 1;
@@ -5658,6 +5666,7 @@
   function startBattle() {
     if (config.mode === 'custom' && customRosterSize(1) === 0) return;
     Sound.unlock();
+    defenseInterceptors = [];
     ships = []; projectiles = []; missiles = []; drones = []; flares = [];
     particles = []; debris = []; beams = []; shockwaves = []; killFeed = [];
     matchTime = 0; hitstop = 0; shake = 0;
@@ -6341,6 +6350,7 @@
 
   const CIWS_GUN_RANGE = { std: 258, cruiser: 285, titan: 327 };
   const CIWS_LASER_RANGE = { std: 330, cruiser: 365, titan: 420 };
+  const CIWS_MISSILE_RANGE = { std: 470, cruiser: 520, titan: 590 };
 
   const LASER_DEFENSE_DURATION = 1.2;
   const LASER_DEFENSE_DAMAGE_PER_SECOND = 20;
@@ -6354,12 +6364,14 @@
 
   function updateCloseInDefense(ship, dt) {
     const laser = ship.defense === 'laser';
-    const range = (laser ? CIWS_LASER_RANGE : CIWS_GUN_RANGE)[shipClass(FACTIONS[ship.faction])];
+    const missileDefense = ship.defense === 'missile';
+    const range = (missileDefense ? CIWS_MISSILE_RANGE : laser ? CIWS_LASER_RANGE : CIWS_GUN_RANGE)[shipClass(FACTIONS[ship.faction])];
     const hull = m4.create();
     m4.fromShip(hull, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
     const contacts = new Map();
+    const reserved = missileDefense ? new Set(defenseInterceptors.map(interceptor => interceptor.target)) : null;
     for (const missile of missiles) {
-      if (missile.team === ship.team) continue;
+      if (missile.team === ship.team || reserved?.has(missile)) continue;
       const dx = missile.x - ship.x, dy = missile.y - (ship.y3d || 0), dz = missile.z - ship.z;
       const distance = Math.hypot(dx, dz);
       if (distance >= range) continue;
@@ -6399,6 +6411,19 @@
   }
 
   function fireDefenseTurret(ship, turret, { missile, distance, tx, ty, tz }, hull, laser, dt) {
+    if (ship.defense === 'missile') {
+      const [x, y, z, size] = turret.mount;
+      turret.yaw = Math.atan2(tz - z, tx - x);
+      turret.pitch = Math.atan2(ty - y - 2.15 * size, Math.hypot(tx - x, tz - z));
+      const local = m4.create(), launcher = m4.create();
+      ciwsTurretMatrix(local, turret.mount, turret.yaw, turret.pitch);
+      m4.mul(launcher, hull, local);
+      turret.launchSide = -(turret.launchSide || 1);
+      const [px, py, pz] = m4.transformVec4(launcher, 2.75, 1.55, 0.9 * turret.launchSide, 1);
+      defenseInterceptors.push({ x: px, y: py, z: pz, target: missile, life: 1.3, player: ship.isPlayer });
+      turret.cooldown = 3.2;
+      return;
+    }
     if (laser) {
       if (!turret.target) {
         turret.target = missile;
@@ -6444,6 +6469,35 @@
     if (destroyed) {
       missiles.splice(missiles.indexOf(missile), 1);
       if (ship.isPlayer) stats.intercepts++;
+    }
+  }
+
+  function updateDefenseInterceptors(dt) {
+    const remaining = new Set(missiles);
+    for (let index = defenseInterceptors.length - 1; index >= 0; index--) {
+      const interceptor = defenseInterceptors[index];
+      const target = interceptor.target;
+      interceptor.life -= dt;
+      if (interceptor.life <= 0 || !remaining.has(target)) {
+        defenseInterceptors.splice(index, 1);
+        continue;
+      }
+      const dx = target.x - interceptor.x, dy = target.y - interceptor.y, dz = target.z - interceptor.z;
+      const distance = Math.hypot(dx, dy, dz), travel = 1250 * dt;
+      if (distance <= travel + 5) {
+        target.hp -= 42;
+        spawnParticles(target.x, target.y, target.z, 7, { color: [1.65, 1.15, 0.48], size: 8, life: 0.24 });
+        if (target.hp <= 0) {
+          missiles.splice(missiles.indexOf(target), 1);
+          remaining.delete(target);
+          if (interceptor.player) stats.intercepts++;
+        }
+        defenseInterceptors.splice(index, 1);
+      } else {
+        interceptor.x += dx * travel / distance;
+        interceptor.y += dy * travel / distance;
+        interceptor.z += dz * travel / distance;
+      }
     }
   }
 
@@ -6542,6 +6596,7 @@
     }
     if (hitstop > 0) { hitstop -= dt; return; }
     matchTime += dt;
+    if (defenseInterceptors.length) updateDefenseInterceptors(dt);
 
     for (const s of ships) {
       if (!s.alive) continue;
@@ -7323,6 +7378,15 @@
         drawFxMesh(meshQuad, billboardMat(p.x + Math.cos(ang)*len*0.3, p.y, p.z + Math.sin(ang)*len*0.3, rad * 4.5), p.color, 0.65, 0);
       }
       // Beams
+      for (const interceptor of defenseInterceptors) {
+        const target = interceptor.target;
+        const dx = target.x - interceptor.x, dy = target.y - interceptor.y, dz = target.z - interceptor.z;
+        const model = m4.create();
+        m4.fromTRS(model, interceptor.x, interceptor.y, interceptor.z,
+          0, -Math.atan2(dz, dx), Math.atan2(dy, Math.hypot(dx, dz)), 14, 1.8, 1.8);
+        drawFxMesh(meshCone, model, [1.4, 0.92, 0.40], 0.82, 3);
+        drawFxMesh(meshQuad, billboardMat(interceptor.x, interceptor.y, interceptor.z, 5), [0.9, 1.2, 1.7], 0.72, 0);
+      }
       for (const b of beams) {
         if (b.pointDefense) {
           const dx = b.x2 - b.x1, dy = b.y2 - b.y1, dz = b.z2 - b.z1;
@@ -7648,7 +7712,7 @@
       : readyGroups ? `${readyGroups} 组已装填` : `${nextGroup.toFixed(1)}s`;
     document.getElementById('ab-secondary').classList.toggle('ready', !weaponLocked && readyGroups > 0);
     const laserDefense = p.defense === 'laser';
-    document.getElementById('ab-defense-name').textContent = laserDefense ? '激光防空' : '近防炮';
+    document.getElementById('ab-defense-name').textContent = laserDefense ? '激光防空' : p.defense === 'missile' ? '防空导弹' : '近防炮';
     const engaging = p.defenseTurrets.filter(t => laserDefense ? t.time > 0 : t.cooldown > 0).length;
     const ready = p.defenseTurrets.filter(t => t.time <= 0 && t.cooldown <= 0).length;
     document.getElementById('ab-defense-val').textContent = engaging ? `${engaging} 座${laserDefense ? '照射' : '拦截'}` : ready ? `${ready} 座就绪` : '冷却中';
