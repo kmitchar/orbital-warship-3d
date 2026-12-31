@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.91</title>
+<title>轨道防线 3D · 舰体版 R6.92</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.91]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.92]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4025,6 +4025,14 @@
       const [x, y, z, size] = mount;
       const defense = ship.defenseTurrets?.[index];
       const yaw = defense?.yaw ?? Math.atan2(Math.sign(z), Math.sign(x) * 0.65);
+      if (ship.faction === 'us_titan' || ship.faction === 'eu_titan') {
+        const deck = ship.faction === 'us_titan' ? 4.0 : 3.15;
+        const top = y - size * 0.62, height = top - deck;
+        drawPBRPart(P, meshTaper, x, deck + height * 0.5, z, 0, 0, Math.PI / 2,
+          height, 6.1 * size, 6.1 * size, 0, hull, stripe, 0.58, 0.4);
+        drawPBRPart(P, meshCyl, x, top - 0.10, z, 0, 0, Math.PI / 2,
+          0.47, 4.85 * size, 4.85 * size, 1, hull, stripe, 0.73, 0.36);
+      }
       drawPBRPart(P, meshCyl, x, y - size * 0.25, z, 0, 0, Math.PI * 0.5,
         size * 1.6, size * 4.6, size * 4.6, 1, [0.34, 0.38, 0.43], hull, 0.84, 0.32);
       ciwsTurretMatrix(local, mount, yaw, defense?.pitch ?? 0);
@@ -5239,6 +5247,9 @@
           drawStrut(P, x - 3.6, 3.65, sgn * 18 * spanScale, x - 3.6, 3.15, sgn * 30 * spanScale,
             0.54, gold);
         }
+        // A narrow armored rib closes the midship gap beneath the point-defense station.
+        drawPBRPart(P, meshZeusSideDeck, 3, -0.28, 0, 0, -sgn * Math.PI / 2, 0, 0.87, 1, 0.39,
+          0, hull, girder, 0.59, 0.42, 0, dmg);
         drawPBRPart(P, meshTaper, -51.7, -0.45, oz, 0, Math.PI, 0, 21.8, 15.1, 21.6,
           0, hull, girder, 0.64, 0.41, 0, dmg);
         drawPBRPart(P, meshOcta, -59.5, -0.35, oz, 0, 0, 0, 6.8, 10.1, 15.1,
@@ -5289,6 +5300,10 @@
         const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.us_titan.main[1];
         drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
+      }
+      for (const side of [-1, 1]) {
+        drawPBRPart(P, meshBox, -10, 3.05, side * 38, 0, 0, 0, 6.3, 1.15, 4.1,
+          1, girder, hull, 0.71, 0.4);
       }
       drawDishAntenna(P, -10, 4.2, -38, 4.6, 0.35, 0.58, hull, gold, 2.8);
       drawDishAntenna(P, -10, 4.2,  38, 4.2, -0.4, 0.52, hull, gold, 2.8);
@@ -5534,6 +5549,11 @@
           drawStrut(P, x + 3.4, 3.55, sgn * 19 * spanScale, x + 2.5, 3.37, sgn * 37 * spanScale,
             0.62, stripe);
         }
+        // Dedicated short shoulders carry the forward and midship point-defense stations.
+        for (const [x, chord] of [[-7, 0.48], [46, 0.55]]) {
+          drawPBRPart(P, meshAthenaSideDeck, x, -0.25, 0, 0, -sgn * Math.PI / 2, 0,
+            0.96, 1, chord, 0, hull, stripe, 0.53, 0.38, 0, dmg);
+        }
         drawPBRPart(P, meshTaper, -47.5, -0.6, nz, 0, Math.PI, 0, 17.5, 12.5, 16.6,
           0, hull, stripe, 0.61, 0.39, 0, dmg);
         // Outboard aft bulkhead + 2 bell nozzles per hull (staggered flush at backD = 63.8!)
@@ -5581,6 +5601,8 @@
         drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
+      drawPBRPart(P, meshCupola, -42, 3.25, 0, 0, 0, 0, 9.8, 1.85, 7.5,
+        0, hull, stripe, 0.57, 0.39);
       drawDishAntenna(P, -42, 5.2, 0, 4.0, 0.25, 0.48, hull, gold, 2.2);
 
       // Utility Hardpoints anchored flush onto EU trimaran hulls
