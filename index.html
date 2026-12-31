@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.94</title>
+<title>轨道战争 · 舰体版 R6.95</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.94]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.95]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3258,10 +3258,6 @@
   const ATHENA_ENGINE_LANES = [-20, -12, -4, 4, 12, 20];
   const ATHENA_NOZZLE_X = -57, ATHENA_NOZZLE_LENGTH = 11, ATHENA_NOZZLE_DIAMETER = 7;
 
-  const meshZeusSideDeck = makeTitanArmorHull([
-    [10, 12.6, 5.4, -7.0], [16, 12.0, 5.2, -6.7], [23, 10.0, 5.0, -5.8],
-    [30, 7.2, 4.55, -4.8], [34.5, 5.0, 4.15, -2.8], [37.5, 2.4, 2.2, -0.8],
-  ]);
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -3902,8 +3898,8 @@
     },
     us_titan: {
       main: [[30, 14.7, 0, 0.86, 8], [-16, 18.8, 0, 0.88, 8]],
-      secondary: [[40, 9.6, 30, 0.48, 4.5], [-27, 8.5, 26, 0.48, 4.5]],
-      pods: [[12, 7.6, 29, 0.74], [-10, 7.6, 23, 0.72]],
+      secondary: [[40, 10.6, 12, 0.48, 7.3], [-27, 11, 13.2, 0.48, 8.1]],
+      pods: [[15, 10.2, 10.9, 0.74], [-13, 10.4, 11.4, 0.72]],
     },
     ru_mir: {
       main: [[90, 13.1, 0, 0.86, 7.5], [-32, 22.1, 0, 0.91, 16.5]],
@@ -3998,7 +3994,7 @@
     cn_carrier: [[46, 8.2, 7.5, 0.68], [-57, 8.5, 8.7, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
-    us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77], [3, 6, 26, 0.72]],
+    us_titan: [[51, 7.75, 7.6, 0.77], [-43, 9.65, 11.6, 0.77], [1, 9.75, 12.2, 0.72]],
     ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71], [67, 8.3, 4.3, 0.68]],
     eu_titan: [[46, 5.9, 7.4, 0.77], [-45, 7.25, 9.7, 0.77], [-7, 6.55, 15.0, 0.72]],
   };
@@ -4023,7 +4019,7 @@
       const defense = ship.defenseTurrets?.[index];
       const yaw = defense?.yaw ?? Math.atan2(Math.sign(z), Math.sign(x) * 0.65);
       if (ship.faction === 'us_titan' || ship.faction === 'eu_titan') {
-        const deck = ship.faction === 'us_titan' ? 4.0 : (x < -30 ? 5.55 : 3.8);
+        const deck = ship.faction === 'us_titan' ? (x > 40 ? 5.9 : 7.5) : (x < -30 ? 5.55 : 3.8);
         const top = y - size * 0.62, height = top - deck;
         drawPBRPart(P, meshTaper, x, deck + height * 0.5, z, 0, 0, Math.PI / 2,
           height, 6.1 * size, 6.1 * size, 0, hull, stripe, 0.58, 0.4);
@@ -5224,18 +5220,15 @@
         drawStrut(P, -22, -1.8, sgn * 60, -43, -6.45, sgn * 60, 1.25, girder);
       }
 
-      // Compact side platforms carry the original equipment and feed the rear engines.
+      // Short stern roots only carry propulsion; weapon seats are on the armored hull.
       for (const sgn of [-1, 1]) {
         const oz = sgn * 26;
-        for (const [x, spanScale, chordScale] of [[-39, 0.95, 1.2], [-9, 0.82, 0.68], [10, 0.9, 0.72], [37, 1.0, 1.0]]) {
-          drawPBRPart(P, meshZeusSideDeck, x, 0, 0, 0, -sgn * Math.PI / 2, 0, spanScale, 1, chordScale,
-            0, hull, girder, 0.58, 0.42, 0, dmg, [0,0,0], 2.1, 1.4);
-          drawStrut(P, x - 3.6, 3.65, sgn * 18 * spanScale, x - 3.6, 3.15, sgn * 30 * spanScale,
-            0.54, gold);
+        drawPBRPart(P, meshTaper, -48.5, -1.8, sgn * 19.8, 0, Math.PI + sgn * 0.93, 0,
+          17.4, 10.4, 13.2, 0, hull, girder, 0.61, 0.41, 0, dmg);
+        for (const [px, py, pz] of TITAN_TURRET_MOUNTS.us_titan.pods) {
+          drawPBRPart(P, meshOcta, px, py - 1.25, sgn * pz, 0, 0, Math.PI / 2,
+            2.4, 7.8, 7.8, 1, girder, hull, 0.69, 0.39);
         }
-        // A narrow armored rib closes the midship gap beneath the point-defense station.
-        drawPBRPart(P, meshZeusSideDeck, 3, -0.28, 0, 0, -sgn * Math.PI / 2, 0, 0.87, 1, 0.39,
-          0, hull, girder, 0.59, 0.42, 0, dmg);
         drawPBRPart(P, meshTaper, -51.7, -0.45, oz, 0, Math.PI, 0, 21.8, 15.1, 21.6,
           0, hull, girder, 0.64, 0.41, 0, dmg);
         drawPBRPart(P, meshOcta, -59.5, -0.35, oz, 0, 0, 0, 6.8, 10.1, 15.1,
@@ -5297,16 +5290,18 @@
       // Utility Hardpoints anchored flush onto US open-truss silos
       if (hasArmor) {
         for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 46, 1.5, sgn * 34.5, 0, -sgn * 0.25, 0, 2.2, 9.4, 11.8, 0, hull, stripe, 0.34, 0.30);
-          drawStrut(P, 40, 1.5, sgn * 29.0, 46, 1.5, sgn * 34.0, 1.5, [0.46,0.50,0.56]);
+          drawPBRPart(P, meshBox, 43, 0.4, sgn * 17.8, 0, -sgn * 0.25, 0, 2.2, 9.4, 11.8, 0, hull, stripe, 0.34, 0.30);
+          drawStrut(P, 40, 0.4, sgn * 12.7, 43, 0.4, sgn * 17.4, 1.5, [0.46,0.50,0.56]);
         }
       }
       if (hasCap) {
         for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 6, 10.6, sgn * 10.5, 0, 0, 0, 11.6, 2.8, 5.0, 1, [0.34,0.38,0.44], hull, 0.86, 0.30);
+          drawPBRPart(P, meshBox, 6, 8.75, sgn * 8.2, 0, 0, 0, 11.9, 1.52, 5.8,
+            1, girder, hull, 0.68, 0.39);
+          drawPBRPart(P, meshBox, 6, 10.6, sgn * 8.2, 0, 0, 0, 11.6, 2.8, 5.0, 1, [0.34,0.38,0.44], hull, 0.86, 0.30);
           for (let i = 0; i < 4; i++) {
-            drawPBRPart(P, meshCyl, 2 + i*2.7, 12.4, sgn * 10.5, 0, 0, Math.PI*0.5, 3.0, 1.85, 1.85, 0, hull, stripe, 0.34, 0.30);
-            drawPBRPart(P, meshRing, 2 + i*2.7, 13.7, sgn * 10.5, 0, 0, Math.PI*0.5, 0.42, 2.0, 2.0, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
+            drawPBRPart(P, meshCyl, 2 + i*2.7, 12.4, sgn * 8.2, 0, 0, Math.PI*0.5, 3.0, 1.85, 1.85, 0, hull, stripe, 0.34, 0.30);
+            drawPBRPart(P, meshRing, 2 + i*2.7, 13.7, sgn * 8.2, 0, 0, Math.PI*0.5, 0.42, 2.0, 2.0, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
           }
         }
       }
@@ -5317,7 +5312,7 @@
       }
       if (hasFcs) {
         for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 46, 8.6, sgn * 10.5, 0, -sgn * 0.45, 0.20, 1.5, 3.6, 5.0, 8, [0.10, 0.28, 0.42], gold, 0.92, 0.08);
+          drawPBRPart(P, meshBox, 46, 7.9, sgn * 8.2, 0, -sgn * 0.45, 0.20, 1.5, 3.6, 5.0, 8, [0.10, 0.28, 0.42], gold, 0.92, 0.08);
         }
       }
       const stUS = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
