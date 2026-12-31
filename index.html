@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.92</title>
+<title>轨道战争 · 舰体版 R6.93</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.92]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.93]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1626,11 +1626,11 @@
     eu_titan: {
       id: 'eu_titan', battleRating: 64, nation: 'eu', isTitan: true, short: '欧', code: 'EU',
       agency: 'ESA · TRIMARAN LATTICE OBSERVATORY', hullCode: 'EU-AT1',
-      name: '欧洲 · 雅典娜-T', shipTitle: '雅典娜-T 掠翼方舟', callsign: 'ATHENA',
+      name: '欧洲 · 雅典娜-T', shipTitle: '雅典娜-T 装甲方舟', callsign: 'ATHENA',
       color: '#46bddb', stripeRGB: [0.08, 0.35, 0.70], goldRGB: [0.90, 0.80, 0.56],
       hullRGB: [0.79, 0.82, 0.87], shadeRGB: [0.43, 0.48, 0.56],
       solarRGB: [0.025, 0.17, 0.52], solarBusRGB: [0.74, 0.86, 0.98],
-      role: '单体装甲主舱与前掠肩翼，配错层六喷口与 ERA 机械臂。',
+      role: '单体装甲舰身、紧凑双太阳翼和并列六喷口，配备聚焦粒子轴炮。',
       specialName: '双联聚能',
       specialDesc: '<strong>[Q] 雅典娜·双束聚能：</strong>双侧背桥同时发射平行高能粒子宽束，融化目标装甲并汽化前方弹幕。',
       hp: 6300, armor: 0.17, thrust: 282, strafe: 220, turnRate: 0.52, turretRate: 2.35, maxSpeed: 232,
@@ -3251,20 +3251,17 @@
     [46, 19, 7.1, -8], [59, 9.5, 5.3, -4.3], [63, 5.5, 4.4, -2.8],
   ]);
   const meshAthenaArmorHull = makeTitanArmorHull([
-    [-48, 9, 3.6, -6], [-36, 17, 4.6, -9.4], [-16, 21, 4.7, -10.6],
-    [9, 24, 4.7, -10], [26, 22, 4.6, -8.6], [42, 16, 4.45, -7.0],
-    [59, 9, 4, -5.0], [70, 6, 3.7, -3.8], [77, 4.5, 3.1, -3.1],
+    [-55, 21.5, 5.6, -8.4], [-48, 24.5, 6.2, -10.8], [-29, 23.4, 6.0, -12],
+    [-8, 21, 5.35, -11.4], [16, 19.4, 4.7, -9.1],
+    [34, 16.5, 4.65, -7.4], [53, 11.8, 4.45, -5.65], [68, 7.1, 3.55, -4.2], [77, 4.8, 3.2, -3.3],
   ]);
+  const ATHENA_ENGINE_LANES = [-20, -12, -4, 4, 12, 20];
+  const ATHENA_NOZZLE_X = -57, ATHENA_NOZZLE_LENGTH = 11, ATHENA_NOZZLE_DIAMETER = 7;
 
   const meshZeusSideDeck = makeTitanArmorHull([
     [10, 12.6, 5.4, -7.0], [16, 12.0, 5.2, -6.7], [23, 10.0, 5.0, -5.8],
     [30, 7.2, 4.55, -4.8], [34.5, 5.0, 4.15, -2.8], [37.5, 2.4, 2.2, -0.8],
   ]);
-  const meshAthenaSideDeck = makeTitanArmorHull([
-    [10, 14.4, 4.5, -6.0], [17, 13.0, 4.65, -5.6], [25, 10.1, 4.65, -4.65],
-    [33, 7.6, 4.65, -3.55], [39, 5.25, 4.55, -2.6], [43, 2.55, 2.85, -0.85],
-  ]);
-
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -3916,8 +3913,8 @@
     },
     eu_titan: {
       main: [[24, 8.8, 0, 0.86, 4.8], [-20, 11.6, 0, 0.88, 4.8]],
-      secondary: [[38, 8.4, 34, 0.48, 4.5], [-16, 10.4, 36, 0.48, 4.5]],
-      pods: [[9, 7.4, 38, 0.76], [-32, 7.3, 30, 0.74]],
+      secondary: [[38, 8.4, 10.5, 0.48, 4.5], [-16, 10.4, 12.7, 0.48, 4.5]],
+      pods: [[9, 7.4, 13.6, 0.76], [-32, 7.9, 12.2, 0.74]],
     },
   };
 
@@ -4003,7 +4000,7 @@
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
     us_titan: [[39, 6.1, 26, 0.77], [-42, 6.35, 26, 0.77], [3, 6, 26, 0.72]],
     ru_mir: [[99, 8.1, 5.2, 0.71], [-73, 8.5, 4.5, 0.71], [67, 8.3, 4.3, 0.68]],
-    eu_titan: [[46, 5.9, 34, 0.77], [-45, 5.9, 34, 0.77], [-7, 5.75, 34, 0.72]],
+    eu_titan: [[46, 5.9, 7.4, 0.77], [-45, 7.25, 9.7, 0.77], [-7, 6.55, 15.0, 0.72]],
   };
   const CIWS_MOUNTS = Object.fromEntries(Object.entries(CIWS_LAYOUT).map(([faction, rows]) => [
     faction, rows.flatMap(([x, y, z, size]) => [-z, z].map(lateral => [x, y, lateral, size]))
@@ -4026,7 +4023,7 @@
       const defense = ship.defenseTurrets?.[index];
       const yaw = defense?.yaw ?? Math.atan2(Math.sign(z), Math.sign(x) * 0.65);
       if (ship.faction === 'us_titan' || ship.faction === 'eu_titan') {
-        const deck = ship.faction === 'us_titan' ? 4.0 : 3.15;
+        const deck = ship.faction === 'us_titan' ? 4.0 : (x < -30 ? 5.55 : 3.8);
         const top = y - size * 0.62, height = top - deck;
         drawPBRPart(P, meshTaper, x, deck + height * 0.5, z, 0, 0, Math.PI / 2,
           height, 6.1 * size, 6.1 * size, 0, hull, stripe, 0.58, 0.4);
@@ -5493,90 +5490,40 @@
           MIR_NOZZLES.diameter, MIR_NOZZLES.diameter, 5, shade, gold, 0.82, 0.37);
       }
     } else if (f.id === 'eu_titan') {
-      // A low single fuselage meets swept solid shoulder plates.
-      drawTruss3D(P, -92, 92, -32, 0, 5.2, [0.78, 0.82, 0.88]);
-      for (const sgn of [-1, 1]) {
-        // Swept cobalt-blue ESA solar wings mounted along outer rear truss booms!
-        drawStrut(P, -32, 0, sgn * 66, -48, 6.2, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
-        drawSupportedSolarWing(P, -35, 6, sgn * 58, 46, 12.6, sgn * 0.22 + solarTilt * 0.5, -32, 2.49, sgn * 58, sc, sb, gold, dmg);
-        drawSupportedSolarWing(P, -48, 6.2, sgn * 79, 36, 11.4, sgn * 0.30 + solarTilt * 0.5, -32, 2.49, sgn * 79, sc, sb, gold, dmg);
-        // A matched aft radiator pair mounts on the undersides of the outer truss.
-        drawPBRPart(P, meshBox, -52, -5.6, sgn * 60, 0, -sgn * 0.24, 0, 20, 0.60, 16 * radScale,
-          4, [0.91,0.94,0.98], hull, 0.26, 0.32, heatR, 0, [0,0,0], 1.8, 1.4);
-        for (const z of [55, 65]) {
-          drawStrut(P, -32, -1.65, sgn * z, -55, -6.2, sgn * z, 1.06, [0.70,0.74,0.80]);
-        }
-        drawPBRPart(P, meshCyl, -52, -5.97, sgn * 60, 0, Math.PI * 0.5 - sgn * 0.24, 0,
-          14 * radScale, 0.68, 0.68, 1, hull, stripe, 0.75, 0.4);
-      }
-
-      // Twin outboard optical pods form a fork around the long central lance.
-      for (const side of [-1, 1]) {
-        const z = side * 41;
-        drawStrut(P, 44, 0, side * 34, 60, 2.6, z, 1.8, hull);
-        drawStrut(P, 34, 0, side * 36, 57, 2.6, z, 1.25, hull);
-        drawPBRPart(P, meshCyl, 61, 2.6, z, 0, 0, 0, 14, 5.4, 5.4, 0, hull, stripe, 0.58, 0.26);
-        drawPBRPart(P, meshRing, 68.1, 2.6, z, 0, 0, 0, 1.8, 5.4, 5.4, 6, stripe, gold, 0.69, 0.24);
-        drawPBRPart(P, meshCyl, 68.3, 2.6, z, 0, 0, 0, 0.55, 3.8, 3.8, 8, [0.06, 0.23, 0.35], gold, 0.90, 0.10, 0, 0, [0.06, 0.24, 0.32]);
-      }
-
+      const ceramic = [0.79, 0.84, 0.89], steel = [0.43, 0.51, 0.61], glass = [0.12, 0.48, 0.83];
       drawPBRPart(P, meshAthenaArmorHull, 0, 0, 0, 0, 0, 0, 1, 1, 1,
-        0, hull, stripe, 0.52, 0.36, 0, dmg, [0,0,0], 4.6, 1.9);
-      for (const side of [-1, 1]) {
-        drawStrut(P, 7, 1.35, side * 23.8, 25, 1.35, side * 22.0, 0.68, stripe);
-        drawStrut(P, 25, 1.35, side * 22.0, 42, 1.35, side * 16.2, 0.68, stripe);
-        drawStrut(P, 42, 1.35, side * 16.2, 61, 1.24, side * 8.55, 0.62, stripe);
-      }
+        0, ceramic, stripe, 0.52, 0.38, 0, dmg, [0,0,0], 4.4, 1.8);
+      drawPBRPart(P, meshCupola, 49, 3.76, 0, 0, 0, 0, 21, 3.7, 14.2,
+        0, ceramic, steel, 0.58, 0.37);
+      drawPBRPart(P, meshOcta, 48.5, 6.0, 0, 0, 0, 0, 12, 1.5, 9.0,
+        7, shade, stripe, 0.52, 0.31, 0, 0, glass);
       drawAxialPort(P, ship, hull, gold);
-      drawPBRPart(P, meshCupola, 51, 3.65, 0, 0, 0, 0, 16.5, 4.3, 9.1, 0, hull, stripe, 0.57, 0.38);
+
       for (const side of [-1, 1]) {
-        drawPBRPart(P, meshBox, 51, 5.5, side * 3.91, side * 0.25, 0, 0, 6.2, 0.73, 0.44,
-          7, shade, stripe, 0.59, 0.34, 0, 0, [0.13, 0.48, 0.82]);
+        // Two compact power panels attach directly to the recessed aft shoulder.
+        drawStrut(P, -28, -3.5, side * 17, -28, -5.2, side * 27.5, 2.1, steel);
+        drawSolarWing3D(P, -28, -5.2, side * 27.5, 23, 9.8, side * 0.13, sc, sb, gold, dmg);
+        drawPBRPart(P, meshBox, -44, -7.65, side * 18.5, 0, 0, 0, 13, 0.64, 9.2 * radScale,
+          4, ceramic, steel, 0.32, 0.41, heatR);
+        drawStrut(P, -22, 1.32, side * 22.6, -6, 0.98, side * 20.5, 0.72, stripe);
+        drawStrut(P, -6, 0.98, side * 20.5, 16, 0.7, side * 19.1, 0.72, stripe);
+        drawStrut(P, 16, 0.7, side * 19.1, 38, 0.85, side * 15.0, 0.72, stripe);
+        for (const [x, z, y, width] of [[38, 10.5, 3.6, 9], [-16, 12.7, 3.75, 9], [9, 13.6, 3.4, 8], [-32, 12.2, 4.7, 8]]) {
+          drawPBRPart(P, meshOcta, x, y, side * z, 0, 0, 0, 8.4, 2.35, width,
+            0, ceramic, steel, 0.56, 0.38, 0, dmg);
+        }
+        drawPBRPart(P, meshSphere, -27.6, -5.0, side * 33.15, 0, 0, 0, 1.04, 1.04, 1.04,
+          7, shade, steel, 0.55, 0.35, 0, 0, side < 0 ? [1.22, 0.24, 0.12] : [0.2, 0.87, 0.56]);
       }
-      // Center spine aft bulkhead + 2 bell nozzles (flush at backD = 56.4!)
-      drawPBRPart(P, meshCyl, -46.8, 0, 0, 0, 0, 0, 2.4, 11.8, 11.8, 1, [0.34,0.38,0.44], gold, 0.86, 0.30);
-      for (const oz of [-4.5, 4.5]) {
-        drawPBRPart(P, meshCyl, -47.8, 0, oz, 0, 0, 0, 3.2, 4.2, 4.2, 1, [0.46,0.50,0.56], gold, 0.88, 0.28);
-        drawPBRPart(P, meshNozzle, -51.4, 0, oz, 0, 0, 0, 10.6, 7.6, 7.6, 5, [0.24,0.28,0.34], gold, 0.88, 0.28);
-      }
-
-      // Short sponsons support sensors, weapons and engines without forming secondary hulls.
-      for (const sgn of [-1, 1]) {
-        const nz = sgn * 34;
-        for (const [x, spanScale, chordScale] of [[-40, 0.94, 1.05], [-17, 0.98, 0.76], [7, 1, 0.75], [36.5, 0.98, 1.10]]) {
-          drawPBRPart(P, meshAthenaSideDeck, x, 0, 0, 0, -sgn * Math.PI / 2, 0, spanScale, 1, chordScale,
-            0, hull, stripe, 0.53, 0.37, 0, dmg, [0,0,0], 2.1, 1.5);
-          drawStrut(P, x + 3.4, 3.55, sgn * 19 * spanScale, x + 2.5, 3.37, sgn * 37 * spanScale,
-            0.62, stripe);
-        }
-        // Dedicated short shoulders carry the forward and midship point-defense stations.
-        for (const [x, chord] of [[-7, 0.48], [46, 0.55]]) {
-          drawPBRPart(P, meshAthenaSideDeck, x, -0.25, 0, 0, -sgn * Math.PI / 2, 0,
-            0.96, 1, chord, 0, hull, stripe, 0.53, 0.38, 0, dmg);
-        }
-        drawPBRPart(P, meshTaper, -47.5, -0.6, nz, 0, Math.PI, 0, 17.5, 12.5, 16.6,
-          0, hull, stripe, 0.61, 0.39, 0, dmg);
-        // Outboard aft bulkhead + 2 bell nozzles per hull (staggered flush at backD = 63.8!)
-        drawPBRPart(P, meshCyl, -54.8, 0, nz, 0, 0, 0, 2.4, 10.8, 10.8, 1, [0.34,0.38,0.44], gold, 0.86, 0.30);
-        for (const noff of [-3.8, 3.8]) {
-          drawPBRPart(P, meshCyl, -55.8, 0, nz + noff, 0, 0, 0, 3.0, 3.9, 3.9, 1, [0.46,0.50,0.56], gold, 0.88, 0.28);
-          drawPBRPart(P, meshNozzle, -59.2, 0, nz + noff, 0, 0, 0, 9.8, 7.0, 7.0, 5, [0.24,0.28,0.34], gold, 0.88, 0.28);
-        }
-        // Articulated ERA robotic arms mounted on forward truss bridges!
-        const armYaw = turretYaw * 0.28 + sgn * -0.55;
-        const A1 = m4.create(), A1L = m4.create(), A2 = m4.create(), A2L = m4.create();
-        m4.fromTRS(A1L, 32, 3.2, sgn * 18, 0, -armYaw, 0.14, 1, 1, 1);
-        m4.mul(A1, P, A1L);
-        drawPBRPart(A1, meshSphere, 0, 0, 0, 0, 0, 0, 2.0, 2.0, 2.0, 6, stripe, gold, 0.4, 0.28);
-        drawPBRPart(A1, meshBox, 6.8, 0, 0, 0, 0, 0, 13.6, 1.3, 1.3, 0, [0.92,0.95,0.98], stripe, 0.4, 0.28);
-        m4.fromTRS(A2L, 13.6, 0, 0, 0, sgn * 0.82, -0.22, 1, 1, 1);
-        m4.mul(A2, A1, A2L);
-        drawPBRPart(A2, meshSphere, 0, 0, 0, 0, 0, 0, 1.45, 1.45, 1.45, 2, gold, gold, 0.94, 0.24);
-        drawPBRPart(A2, meshBox, 5.6, 0, 0, 0, 0, 0, 11.2, 1.1, 1.1, 0, [0.92,0.95,0.98], stripe, 0.4, 0.28);
-        drawPBRPart(A2, meshCyl, 11.2, 0, 0, 0, 0, 0, 1.3, 1.6, 1.6, 1, [0.76,0.80,0.86], gold, 0.9, 0.24);
+      for (const z of ATHENA_ENGINE_LANES) {
+        drawPBRPart(P, meshOcta, -54.7, 0, z, 0, 0, 0, 6.9, 7.5, 7.3,
+          5, shade, steel, 0.7, 0.41);
+        drawPBRPart(P, meshNozzle, ATHENA_NOZZLE_X, 0, z, 0, 0, 0,
+          ATHENA_NOZZLE_LENGTH, ATHENA_NOZZLE_DIAMETER, ATHENA_NOZZLE_DIAMETER, 5, shade, steel, 0.83, 0.38);
+        drawPBRPart(P, meshRing, -62.15, 0, z, 0, 0, 0, 1.75, 7.0, 7.0, 1, steel, stripe, 0.75, 0.36);
       }
 
-      // Weapons: 4 Secondary Turrets on outboard silos + 4 Missile Pods on truss bridge saddles + Twin Main Turrets!
+      // Retained weapon systems sit on the new central hull.
       for (const sgn of [-1, 1]) {
         {
           const [x, y, z, size, deck] = TITAN_TURRET_MOUNTS.eu_titan.secondary[0];
@@ -5601,23 +5548,22 @@
         drawTitanTurretFoundation(P, x, y, z, size, deck, hull, stripe);
         drawTurret3D(P, x, y, z, turretYaw, ship.primary, ship.recoil * 0.85, stripe, gold, heatR, size, hull);
       }
-      drawPBRPart(P, meshCupola, -42, 3.25, 0, 0, 0, 0, 9.8, 1.85, 7.5,
-        0, hull, stripe, 0.57, 0.39);
-      drawDishAntenna(P, -42, 5.2, 0, 4.0, 0.25, 0.48, hull, gold, 2.2);
+      drawPBRPart(P, meshCupola, -40, 5.65, 0, 0, 0, 0, 10.2, 2.75, 9.5, 0, ceramic, stripe, 0.57, 0.4);
+      drawPBRPart(P, meshOcta, -40, 7.35, 0, 0, 0, 0, 6.4, 1.35, 6.9, 7, shade, stripe, 0.57, 0.35, 0, 0, glass);
 
-      // Utility Hardpoints anchored flush onto EU trimaran hulls
+      // Equipment stays within the armor silhouette.
       if (hasArmor) {
         for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 48, 0, sgn * 41.5, 0, -sgn * 0.34, 0, 2.0, 8.6, 11.2, 0, hull, stripe, 0.36, 0.30);
-          drawStrut(P, 44, 0, sgn * 36.5, 48, 0, sgn * 41.0, 1.5, [0.46,0.50,0.56]);
+          drawPBRPart(P, meshBox, 43, -0.7, sgn * 14.25, 0, -sgn * 0.34, 0, 2.0, 8.6, 11.2, 0, hull, stripe, 0.36, 0.30);
+          drawStrut(P, 40, -0.7, sgn * 11, 43, -0.7, sgn * 14.0, 1.5, [0.46,0.50,0.56]);
         }
       }
       if (hasCap) {
         for (const sgn of [-1, 1]) {
-          drawPBRPart(P, meshBox, 0, 6.2, sgn * 34, 0, 0, 0, 11.0, 2.8, 4.6, 1, [0.34,0.38,0.44], hull, 0.86, 0.30);
+          drawPBRPart(P, meshBox, 0, 6.2, sgn * 8.5, 0, 0, 0, 11.0, 2.8, 4.6, 1, [0.34,0.38,0.44], hull, 0.86, 0.30);
           for (let i = 0; i < 4; i++) {
-            drawPBRPart(P, meshCyl, -4 + i*2.7, 8.0, sgn * 34, 0, 0, Math.PI*0.5, 2.8, 1.8, 1.8, 0, hull, stripe, 0.34, 0.30);
-            drawPBRPart(P, meshRing, -4 + i*2.7, 9.3, sgn * 34, 0, 0, Math.PI*0.5, 0.40, 1.95, 1.95, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
+            drawPBRPart(P, meshCyl, -4 + i*2.7, 8.0, sgn * 8.5, 0, 0, Math.PI*0.5, 2.8, 1.8, 1.8, 0, hull, stripe, 0.34, 0.30);
+            drawPBRPart(P, meshRing, -4 + i*2.7, 9.3, sgn * 8.5, 0, 0, Math.PI*0.5, 0.40, 1.95, 1.95, 7, [0,0,0],[0,0,0],0,0,0,0, [0.14,0.62,1.15]);
           }
         }
       }
@@ -5631,9 +5577,6 @@
           drawPBRPart(P, meshBox, 52, 3.6, sgn * 8.4, 0, -sgn * 0.50, 0.22, 1.4, 3.4, 4.8, 8, [0.10, 0.28, 0.42], gold, 0.92, 0.08);
         }
       }
-      const stEU = Math.sin(timeNow * 5 + (ship.id || 0)) > 0.65 ? 2.6 : 0.45;
-      drawPBRPart(P, meshSphere, -32, 3.8, -92, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [stEU, 0.14, 0.10]);
-      drawPBRPart(P, meshSphere, -32, 3.8,  92, 0, 0, 0, 1.25, 1.25, 1.25, 7, [0,0,0],[0,0,0],0,0,0,0, [0.12, stEU, 0.32]);
     }
 
     // === STANDARD-SHIP UTILITY HARDPOINT HARDWARE & BEACONS (Titans use bespoke hull-specific mounts above) ===
@@ -7732,7 +7675,7 @@
         ]),
         us_titan: [[71.1, -28.2, 6.2], [71.1, -19.8, 6.2], [71.1, -4.2, 6.2], [71.1, 4.2, 6.2], [71.1, 19.8, 6.2], [71.1, 28.2, 6.2]],
         ru_mir: MIR_NOZZLES.lanes.map(z => [-MIR_NOZZLES.x + MIR_NOZZLES.length * 0.5, z, MIR_NOZZLES.diameter * 0.83]),
-        eu_titan: [[56.4, -4.5, 5.9], [56.4, 4.5, 5.9], [63.8, -37.8, 5.5], [63.8, -30.2, 5.5], [63.8, 30.2, 5.5], [63.8, 37.8, 5.5]]
+        eu_titan: ATHENA_ENGINE_LANES.map(z => [-ATHENA_NOZZLE_X + ATHENA_NOZZLE_LENGTH / 2, z, ATHENA_NOZZLE_DIAMETER * 0.83])
       };
       const nozzles = PLUME_CFG[s.faction] || PLUME_CFG.cn;
       for (const [backD, off, baseD, yaw = 0, plumeScale = 1] of nozzles) {
