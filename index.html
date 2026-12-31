@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.40</title>
+<title>轨道防线 3D · 舰体版 R6.41</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1161,7 +1161,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.40]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.41]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1946,6 +1946,7 @@
   uniform vec3 uScarAxis;
   uniform float uScarTime;
   uniform float uScarCritical;
+  uniform float uScarFire;
   uniform int uMatType; // 0 hull, 1 titanium/truss, 2 gold MLI, 3 solar, 4 radiator, 5 dark armor, 6 paint stripe, 7 emissive, 8 window/glass
   uniform vec3 uEmissive;
 
@@ -2124,6 +2125,10 @@
         float core = (1.0 - smoothstep(0.11, 0.47, shape)) * facing;
         float flicker = smoothstep(0.88, 0.99, sin(uScarTime * 14.0 + float(i) * 4.8 + grain));
         emis += core * vec3(2.4, 0.54, 0.12) * side.w;
+        if (i == uScarCount - 1) {
+          float ember = (0.47 + 0.25 * sin(uScarTime * 9.0 + grain * 12.0)) * uScarFire;
+          emis += core * vec3(0.95, 0.24, 0.045) * ember;
+        }
         emis += core * vec3(0.27, 0.85, 1.9) * flicker * uScarCritical;
       }
     }
@@ -2401,8 +2406,8 @@
       fragColor = vec4(uColor * (0.18 + f * 1.6) * uAlpha, (0.18 + f) * uAlpha);
     } else if (uFxMode == 4) {
       float d = abs(vUV.y - 0.5) * 2.0;
-      float core = exp(-d * d * 118.0);
-      float halo = exp(-d * d * 13.0) * 0.38;
+      float core = exp(-d * d * 96.0);
+      float halo = exp(-d * d * 13.0) * 0.33;
       float tip = 1.0 - smoothstep(0.965, 1.0, vUV.x);
       fragColor = vec4(mix(uColor, vec3(1.48, 1.50, 1.70), core) * uAlpha,
         (core + halo) * tip * uAlpha);
@@ -2464,6 +2469,7 @@
     uScarAxis: gl.getUniformLocation(progPBR, 'uScarAxis'),
     uScarTime: gl.getUniformLocation(progPBR, 'uScarTime'),
     uScarCritical: gl.getUniformLocation(progPBR, 'uScarCritical'),
+    uScarFire: gl.getUniformLocation(progPBR, 'uScarFire'),
     uMatType: gl.getUniformLocation(progPBR, 'uMatType'),
     uEmissive: gl.getUniformLocation(progPBR, 'uEmissive'),
     uTexHullAlb: gl.getUniformLocation(progPBR, 'uTexHullAlb'),
@@ -3872,6 +3878,7 @@
     gl.uniform4fv(locPBR.uScarSides, sides);
     gl.uniform3f(locPBR.uScarAxis, matrix[0], matrix[1], matrix[2]);
     gl.uniform1f(locPBR.uScarTime, now + ship.id * 0.21);
+    gl.uniform1f(locPBR.uScarFire, ship.fireTime > 0 ? 1 : 0);
     gl.uniform1f(locPBR.uScarCritical, Math.max(0, 1 - ship.hp / (ship.maxHp * 0.42)));
   }
 
@@ -5324,7 +5331,7 @@
       [3640,   960, [3360, 1140], 10, 340]
     ];
     const varied = slots.map(([depth, lateral, rally, releaseAt, rangeBonus]) => ({
-      depth: depth + (random() - 0.5) * 200,
+      depth: depth * 1.20 + (random() - 0.5) * 200,
       lateral: lateral + (random() - 0.5) * 180,
       rally, releaseAt, rangeBonus
     }));
@@ -5373,7 +5380,7 @@
     const slot = rear ? index - frontCount : index;
     const lane = slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? -1 : 1);
     const direction = team === 0 ? -1 : 1;
-    const x = direction * (2370 + (rear ? 620 : 0) + Math.abs(lane) * 95);
+    const x = direction * (2844 + (rear ? 620 : 0) + Math.abs(lane) * 95);
     const z = lane * 540 + (rear && rowCount > 1 ? 160 : 0);
     return { x, z, angle: Math.atan2(-z * 0.24, -x) };
   }
@@ -5395,10 +5402,10 @@
     if (config.mode === 'ffa') {
       // Ultra-wide orbital separation (~3220–4560m between combatants!)
       const spawns = [
-        { x: -2280, z: 0, ang: 0 },
-        { x:  2280, z: 0, ang: Math.PI },
-        { x: 0, z: -2280, ang: Math.PI * 0.5 },
-        { x: 0, z:  2280, ang: -Math.PI * 0.5 }
+        { x: -2736, z: 0, ang: 0 },
+        { x:  2736, z: 0, ang: Math.PI },
+        { x: 0, z: -2736, ang: Math.PI * 0.5 },
+        { x: 0, z:  2736, ang: -Math.PI * 0.5 }
       ];
       const omittedNation = rivalNations[Math.floor(Math.random() * rivalNations.length)];
       const participants = nations.filter(nat => nat !== omittedNation);
@@ -5544,7 +5551,7 @@
   }
 
   const HULL_FIRE = { duration: 10, fractionPerSecond: 0.0055 };
-  const CONSUMABLES = { extinguish: { cooldown: 18 }, repair: { cooldown: 32, fraction: 0.15 } };
+  const CONSUMABLES = { extinguish: { cooldown: 18 }, repair: { cooldown: 32, fraction: 0.20 } };
 
   function useConsumable(ship, type) {
     if (!ship.alive || ship[type + 'Charges'] <= 0 || ship[type + 'Cd'] > 0) return false;
@@ -5572,9 +5579,17 @@
       if (ship.fireTime <= 0 || !ship.alive) ship.fireAttacker = null;
       ship.fireFxCd -= dt;
       if (ship.alive && ship.fireFxCd <= 0) {
-        ship.fireFxCd = 0.15;
-        spawnParticles(ship.x, (ship.y3d || 0) + (ship.isTitan ? 14 : 8), ship.z, 3, {
-          speedMin: 10, speedMax: 42, color: [1.9, 0.61, 0.13], size: 10, life: 0.45
+        ship.fireFxCd = 0.17 + Math.random() * 0.1;
+        const scar = ship.hullScars.at(-1);
+        const matrix = m4.create();
+        m4.fromShip(matrix, ship.x, ship.y3d || 0, ship.z, ship.angle, ship.pitch || 0, ship.roll || 0);
+        const [x, y, z] = m4.transformVec4(matrix, scar?.x ?? 0, ship.isTitan ? 11 : 6,
+          (scar?.nz ?? 0) * (ship.isTitan ? 8 : 4.5), 1);
+        spawnParticles(x, y, z, 2, {
+          speedMin: 4, speedMax: 15, color: [1.38, 0.48, 0.13], size: 5.2, life: 0.29
+        });
+        spawnParticles(x, y, z, 1, {
+          speedMin: 18, speedMax: 35, color: [0.68, 0.31, 0.13], size: 2.6, life: 0.38
         });
       }
     }
@@ -5951,7 +5966,7 @@
     hits.sort((a, b) => a.along - b.along);
     for (const [index, { target, along }] of hits.entries()) {
       const impactX = x + cx * along, impactZ = z + cz * along;
-      applyDamage(target, index === 0 ? 1950 : 1150, 0.68, ship, impactX, y, impactZ);
+      applyDamage(target, index === 0 ? 3412.5 : 2012.5, 0.68, ship, impactX, y, impactZ);
       spawnParticles(impactX, y, impactZ, 16, {
         speedMin: 40, speedMax: 205, color: [2.15, 1.58, 0.94], size: 10, life: 0.42
       });
@@ -6998,7 +7013,7 @@
       for (const b of beams) {
         if (b.axial) {
           const fade = b.life / b.maxLife;
-          drawAxialRibbon(b.x1, b.y1, b.z1, b.x2, b.z2, 15 + 19 * fade, Math.min(1, fade * 1.6), eye);
+          drawAxialRibbon(b.x1, b.y1, b.z1, b.x2, b.z2, 20 + 29 * fade, Math.min(1, fade * 1.6), eye);
           drawFxMesh(meshQuad, billboardMat(b.x1, b.y1, b.z1, 13 + 42 * fade),
             [0.88, 0.73, 2.25], fade, 0);
           continue;
