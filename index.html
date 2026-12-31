@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.71</title>
+<title>轨道防线 3D · 舰体版 R6.72</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.71]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.72]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1520,7 +1520,7 @@
       color: '#df5550', stripeRGB: [0.63, 0.085, 0.063], goldRGB: [0.87, 0.62, 0.26],
       hullRGB: [0.72, 0.76, 0.80], shadeRGB: [0.27, 0.32, 0.37],
       solarRGB: [0.06, 0.16, 0.36], solarBusRGB: [0.64, 0.67, 0.72],
-      role: '承袭长征级的分段轴舱与环架，采用上下错层的贯通发射舱和内置弹射轨。',
+      role: '承袭长征级的分段轴舱，舰体正上方和正下方配有贯通发射舱，尾部双环架搭载两组太阳翼。',
       specialName: '', specialDesc: '<strong>[左键] 舰载机出击：</strong>对 6800 公里内选定的敌舰派出五架攻击机，机载武器射程 900 公里，舰载机可被防空武器击落。',
       hp: 7400, armor: 0.16, thrust: 221, strafe: 155, turnRate: 0.40, turretRate: 2.1, maxSpeed: 190,
       heatCap: 135, coolRate: 27, ciwsRate: 1.32, radius: 83, defaultPrimary: null, defaultUtil: 'radiator',
@@ -4434,22 +4434,27 @@
       drawPBRPart(P, meshBox, 15.4, 17, 0, 0, 0, 0, 0.32, 0.92, 4.9, 7, dark, steel, 0.51, 0.31, 0, 0, guide);
       drawDishAntenna(P, -9, 15, 0, 3.1, 0.42, -0.24, hull, gold);
 
-      // A double annular frame carries the staggered launch capsules on opposite quadrants.
-      for (const x of [-29, -23.5]) {
+      // Aft hoops carry the lateral solar wings. Keep their booms clear of the vertical flight lanes.
+      const ringCenter = -44;
+      for (const x of [ringCenter - 2.75, ringCenter + 2.75]) {
         drawPBRPart(P, meshRing, x, 0, 0, 0, 0, 0, 10.8, 45, 45,
-          1, x < -26 ? steel : stripe, gold, 0.68, 0.37);
+          1, x < ringCenter ? steel : stripe, gold, 0.68, 0.37);
       }
       for (let i = 0; i < 8; i++) {
         const angle = i * Math.PI / 4;
-        drawStrut(P, -26.25, Math.cos(angle) * 12.2, Math.sin(angle) * 12.2,
-          -26.25, Math.cos(angle) * 22.5, Math.sin(angle) * 22.5, 2.0, steel);
+        drawStrut(P, ringCenter, Math.cos(angle) * 11, Math.sin(angle) * 11,
+          ringCenter, Math.cos(angle) * 22.5, Math.sin(angle) * 22.5, 2.0, steel);
       }
       for (const side of [-1, 1]) {
         const { x, y } = CN_CARRIER_PODS[side];
-        const z = side * CN_CARRIER_POD_Z;
-        const supportX = x - 20;
-        drawStrut(P, supportX, side * 7, side * 8, supportX, y, z, 6.2, hull);
-        drawStrut(P, -23.5, side * 15.9, side * 15.9, x - 29, y - side * 1.4, z - side * 3.5, 3.1, stripe);
+        const z = 0;
+        for (const station of [x - 27, x - 11]) {
+          drawStrut(P, station, side * 10, 0, station, y - side * 6.55, 0, 5.4, hull);
+        }
+        drawStrut(P, ringCenter, 0, side * 21.8, ringCenter, 0, side * 37, 2.35, steel);
+        drawStrut(P, ringCenter - 2.75, 0, side * 21.8, ringCenter, 0, side * 30, 1.25, gold);
+        drawSolarWing3D(P, ringCenter, 0, side * 37, 28, 18, side * 0.14,
+          f.solarRGB, f.solarBusRGB, gold, dmg);
         drawPBRPart(P, meshCarrierHangar, x, y - CARRIER_HANGAR_CENTER_Y, z, 0, 0, 0, 0.74, 1, 1,
           0, hull, steel, 0.55, 0.41, 0, dmg);
         for (const offset of [-35.9, 4.8]) {
@@ -6382,8 +6387,7 @@
   }
 
   const CARRIER_LAUNCH_Z = 29;
-  const CN_CARRIER_POD_Z = 21;
-  const CN_CARRIER_PODS = { '-1': { x: 24, y: -18 }, 1: { x: 11, y: 18 } };
+  const CN_CARRIER_PODS = { '-1': { x: 37, y: -27 }, 1: { x: 37, y: 27 } };
   const CARRIER_SORTIE = { range: 6800, weaponRange: 900, cooldown: 16, size: 5, duration: 22, aircraftHp: 80 };
   function launchCarrierWing(ship, target) {
     if (ship.fireCd > 0 || !target?.alive || target.team === ship.team ||
@@ -6392,7 +6396,7 @@
     for (let i = 0; i < CARRIER_SORTIE.size; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const pod = ship.faction === 'cn_carrier' ? CN_CARRIER_PODS[side] : null;
-      const mount = pod ? [pod.x + 6 + i * 2, pod.y, CN_CARRIER_POD_Z, 1] :
+      const mount = pod ? [pod.x + 6 + i * 2, pod.y, 0, 1] :
         [56 + i * 2, CARRIER_HANGAR_CENTER_Y, CARRIER_LAUNCH_Z, 1];
       const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 0, 0, side);
       drones.push({ ownerId: ship.id, team: ship.team, x, y, z, wingTarget: target, heading: ship.angle, hp: CARRIER_SORTIE.aircraftHp,
