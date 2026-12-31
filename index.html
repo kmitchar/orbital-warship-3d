@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.42</title>
+<title>轨道防线 3D · 舰体版 R6.43</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -835,22 +835,35 @@
     gap: 8px;
     padding: 6px 12px;
   }
-  .faction-pip-group {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-left: 2px solid var(--f-color);
+  .battle-fleet {
+    position: absolute; top: 72px; width: clamp(90px, 13vw, 170px); max-height: 45vh;
+    overflow: auto; display: grid; gap: 3px; pointer-events: auto; scrollbar-width: thin;
   }
-  .pip-dots { display: flex; gap: 3px; }
-  .pip-dot {
-    width: 8px; height: 8px;
-    border: 1px solid var(--f-color);
-    background: var(--f-color);
+  .battle-fleet.friendly { left: 14px; color: #70b8ff; }
+  .battle-fleet.hostile { right: 14px; color: #ff625f; }
+  .battle-fleet-row { display: flex; align-items: center; gap: 5px; padding: 3px 5px;
+    background: #091526bf; border-left: 2px solid currentColor; font-size: 11px; }
+  .hostile .battle-fleet-row { flex-direction: row-reverse; border-left: 0; border-right: 2px solid currentColor; }
+  .battle-fleet-row.dead { opacity: 0.4; text-decoration: line-through; }
+  .battle-fleet-row.player { background: #223f60d9; }
+  .battle-fleet-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fleet-silhouette { display: block; width: 34px; height: 12px; flex: 0 0 auto; background: currentColor;
+    clip-path: polygon(0 44%,16% 38%,29% 38%,37% 18%,50% 18%,54% 38%,73% 38%,83% 45%,100% 56%,83% 69%,57% 69%,51% 87%,42% 87%,38% 70%,8% 70%); }
+  .fleet-silhouette.cruiser { clip-path: polygon(0 29%,16% 29%,29% 42%,43% 23%,57% 23%,66% 39%,79% 39%,100% 56%,78% 71%,45% 71%,21% 92%,28% 70%,6% 73%); }
+  .fleet-silhouette.titan { clip-path: polygon(0 29%,11% 29%,19% 41%,31% 41%,39% 11%,52% 11%,55% 36%,66% 24%,76% 24%,81% 43%,100% 56%,89% 72%,66% 72%,60% 88%,26% 88%,19% 72%,0 78%); }
+  .hostile .fleet-silhouette { transform: scaleX(-1); }
+  .battle-class-counts { display: flex; gap: 7px; white-space: nowrap; font-size: 11px; }
+  .battle-class-counts.friendly { color: #70b8ff; }
+  .battle-class-counts.hostile { color: #ff625f; }
+  @media (max-width: 1000px) {
+    .hud-controls { position: absolute; right: 0; top: 37px; }
+    .battle-fleet { top: 90px; }
   }
-  .pip-dot.dead { background: transparent; opacity: 0.3; }
+  @media (max-width: 550px) {
+    .battle-class-counts { gap: 4px; font-size: 10px; }
+    .battle-fleet-row { gap: 3px; font-size: 10px; }
+    .fleet-silhouette { width: 23px; }
+  }
   .hud-timer {
     font-family: var(--font-mono);
     font-size: 12.5px;
@@ -1161,7 +1174,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.42]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.43]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1305,6 +1318,8 @@
     </div>
   </div>
 
+  <aside class="battle-fleet friendly" id="battle-fleet-friendly" aria-label="己方战舰"></aside>
+  <aside class="battle-fleet hostile" id="battle-fleet-hostile" aria-label="敌方战舰"></aside>
   <div id="red-alert-vignette"></div>
   <div id="red-alert-banner" class="hidden">
     <div class="ra-kicker"><span class="ra-dot"></span><span id="ra-kicker-txt">RED ALERT · 战斗准备</span><span class="ra-dot"></span></div>
@@ -5212,7 +5227,7 @@
     const maxHeat = Math.round(f.heatCap * heatCapMult);
     return {
       id: nextId++, faction, nation: f.nation || f.id, isTitan: !!f.isTitan, team, isPlayer, opening,
-      callsign: callsign || `${f.callsign}-${nextId % 9 + 1}`,
+      callsign: callsign || `${f.shipTitle.split(' ')[0]}·${nextId % 9 + 1}`,
       x, z, y3d: 0, vx: 0, vz: 0, angle, aimAngle: angle, secAimAngle: angle, angVel: 0, pitch: 0, roll: 0,
       radius: f.radius || (f.id === 'ru' ? 44 : f.id === 'us' ? 46 : 42),
       hp: maxHp, maxHp, armor: clamp(f.armor + armorAdd, 0, 0.55),
@@ -5418,7 +5433,7 @@
           primary: isP ? config.primary : f.defaultPrimary,
           util: isP ? config.util : f.defaultUtil,
           util2: isP ? config.util2 : f.defaultUtil2,
-          callsign: `${f.callsign}-${idx + 1}`
+          callsign: `${f.shipTitle.split(' ')[0]}·${idx + 1}`
         }));
       });
     } else {
@@ -5434,7 +5449,7 @@
             primary: isPlayer ? config.primary : f.defaultPrimary,
             util: isPlayer ? config.util : f.defaultUtil,
             util2: isPlayer ? config.util2 : f.defaultUtil2,
-            callsign: `${f.callsign}-${team === 1 ? 'R' : ''}${i + 1}`
+            callsign: `${f.shipTitle.split(' ')[0]}·${i + 1}`
           }));
         }
       }
@@ -6071,7 +6086,7 @@
 
   function updateCloseInDefense(ship) {
     if (ship.ciwsCd > 0) return;
-    let nearest = ship.isTitan ? 254 : ship.faction === 'jp_cruiser' ? 221 : 200;
+    let nearest = (ship.isTitan ? 254 : ship.faction === 'jp_cruiser' ? 221 : 200) * 1.15;
     let target = -1;
     for (const [index, missile] of missiles.entries()) {
       // Cover nearby allied ships and intercept hostile missiles regardless of their guidance state.
@@ -7108,7 +7123,7 @@
         hctx.fillStyle = marker; hctx.textAlign = 'center';
         const lx = clamp(ix - c*38, 44, viewW - 44);
         const ly = clamp(iy + (sn < 0 ? 18 : -16), prepTimer > 0 ? 194 : 80, viewH - 20);
-        hctx.fillText(`${f.code} ${km}km`, lx, ly);
+        hctx.fillText(`${s.callsign} ${km}km`, lx, ly);
         hctx.restore();
         continue;
       }
@@ -7262,28 +7277,28 @@
    * 11. DOM UI BINDING & HANGAR
    * ================================================================ */
   function renderHudScoreHeader() {
-    const el = document.getElementById('hud-score-strip');
-    const teams = [...new Set(ships.map(s => s.team))];
-    const playerTeam = ships.find(s => s.isPlayer)?.team;
-    const parts = teams.map(t => {
-      const ts = ships.filter(s => s.team === t);
-      const f = FACTIONS[ts[0].faction];
-      const friendly = t === playerTeam;
-      const color = friendly ? FRIENDLY_MARKER : HOSTILE_MARKER;
-      if (config.mode !== 'ffa') {
-        const weight = ts.reduce((sum, s) => sum + FACTIONS[s.faction].battleRating, 0) / 10;
-        const dots = ts.map(s => {
-          const hull = FACTIONS[s.faction];
-          return `<span class="pip-dot ${s.alive ? '' : 'dead'}" title="${hull.name} · ${formatBattleRating(hull)}"></span>`;
-        }).join('');
-        const side = friendly ? '己方' : '敌方';
-        return `<div class="faction-pip-group" style="--f-color:${color}"><span>${side} · ${weight.toFixed(1)}</span><div class="pip-dots">${dots}</div></div>`;
-      }
-      const dots = ts.map(s => `<span class="pip-dot ${s.alive ? '' : 'dead'}"></span>`).join('');
-      return `<div class="faction-pip-group" style="--f-color:${color}"><span>${f.code}</span><div class="pip-dots">${dots}</div></div>`;
-    });
-    const mm = String(Math.floor(matchTime/60)).padStart(2,'0'), ss = String(Math.floor(matchTime%60)).padStart(2,'0');
-    el.innerHTML = `${parts.slice(0, Math.ceil(parts.length/2)).join('')}<span class="hud-timer" id="hud-clock">${mm}:${ss}</span>${parts.slice(Math.ceil(parts.length/2)).join('')}`;
+    const player = ships.find(s => s.isPlayer);
+    if (!player) return;
+    const friendly = ships.filter(s => s.team === player.team);
+    const hostile = ships.filter(s => s.team !== player.team);
+    function drawRoster(side, fleet) {
+      document.getElementById('battle-fleet-' + side).innerHTML = fleet.map(s => {
+        const type = shipClass(FACTIONS[s.faction]);
+        return `<div class="battle-fleet-row ${s.alive ? '' : 'dead'} ${s.isPlayer ? 'player' : ''}" title="${s.callsign} · ${SHIP_CLASS_NAMES[type]}${s.alive ? '' : ' · 已击毁'}">
+          <span class="fleet-silhouette ${type}" aria-hidden="true"></span><span class="battle-fleet-name">${s.callsign}</span>
+        </div>`;
+      }).join('');
+      const counts = Object.keys(SHIP_CLASS_NAMES).map(type => {
+        const count = fleet.filter(s => s.alive && shipClass(FACTIONS[s.faction]) === type).length;
+        return `<span title="${SHIP_CLASS_NAMES[type]}剩余 ${count} 艘">${SHIP_CLASS_NAMES[type].slice(0, 2)} ${count}</span>`;
+      }).join('');
+      const weight = fleet.reduce((sum, s) => sum + FACTIONS[s.faction].battleRating, 0) / 10;
+      return `<div class="battle-class-counts ${side}" title="开战总权重 ${weight.toFixed(1)}">${counts}</div>`;
+    }
+
+    const left = drawRoster('friendly', friendly), right = drawRoster('hostile', hostile);
+    document.getElementById('hud-score-strip').innerHTML =
+      `${left}<span class="hud-timer" id="hud-clock" title="战斗时间">${String(Math.floor(matchTime/60)).padStart(2,'0')}:${String(Math.floor(matchTime%60)).padStart(2,'0')}</span>${right}`;
   }
 
   function updateHudLive() {
@@ -7295,7 +7310,7 @@
     document.getElementById('hud-ship-panel').classList.toggle('titan-hud', isT);
     document.getElementById('hud-keyhint').classList.toggle('titan-kh', isT);
 
-    document.getElementById('hud-callsign').textContent = `${p.callsign} · ${FACTIONS[p.faction].short}${isT ? ' [T]' : ''}`;
+    document.getElementById('hud-callsign').textContent = `${p.callsign} · ${FACTIONS[p.faction].short}${isT ? ' · 战列舰' : ''}`;
     const sas = document.getElementById('hud-sas');
     sas.textContent = p.empTimer > 0 ? 'EMP 受扰' : p.driftMode ? '惯性漂移' : 'SAS 稳定';
     sas.className = 'sas-tag' + ((p.driftMode || p.empTimer > 0) ? ' drift' : '');
