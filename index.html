@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.55</title>
+<title>轨道防线 3D · 舰体版 R6.56</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.55]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.56]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1301,7 +1301,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
         </button>
         <div class="ship-filter-panel" id="ship-filter-panel" hidden>
-          <label>舰种<select id="ship-filter-class"><option value="all">全部</option><option value="std">驱逐舰</option><option value="cruiser">巡洋舰</option><option value="titan">战列舰</option></select></label>
+          <label>舰种<select id="ship-filter-class"><option value="all">全部</option><option value="std">驱逐舰</option><option value="cruiser">巡洋舰</option><option value="titan">战列舰</option><option value="carrier">航母</option></select></label>
           <label>国家<select id="ship-filter-nation"><option value="all">全部</option><option value="cn">中国</option><option value="us">美国</option><option value="ru">俄罗斯</option><option value="eu">欧洲</option><option value="jp">日本</option></select></label>
           <button class="seg-btn" id="ship-filter-reset" type="button">清除筛选</button>
         </div>
@@ -1389,7 +1389,7 @@
 
   <div class="hud-keyhint" id="hud-keyhint">
     <span><kbd>WASD</kbd>机动</span>
-    <span><kbd>左键</kbd>主炮</span>
+    <span><kbd>左键</kbd><span id="hud-primary-key-label">主炮</span></span>
     <span><kbd>右键</kbd>副炮</span>
     <span><kbd>Q</kbd>阵营技能</span>
     <span><kbd>F</kbd>灭火 <kbd>T</kbd>损管</span>
@@ -1499,6 +1499,19 @@
       heatCap: 122, coolRate: 26, ciwsRate: 1.25,
       defaultPrimary: 'laser', defaultMissile: 'darts2', defaultUtil: 'ciws',
       stats: { hull: 68, fire: 74, mob: 94, therm: 95 }
+    },
+    us_carrier: {
+      id: 'us_carrier', nation: 'us', shipClass: 'carrier', battleRating: 59, short: '美', code: 'US',
+      agency: 'US ORBITAL FLEET · CARRIER', hullCode: 'US-CV1',
+      name: '美国 · 星港级', shipTitle: '星港级 轨道航母',
+      color: '#68a9df', stripeRGB: [0.14, 0.36, 0.65], goldRGB: [0.84, 0.63, 0.28],
+      hullRGB: [0.68, 0.74, 0.81], shadeRGB: [0.25, 0.32, 0.41],
+      solarRGB: [0.046, 0.15, 0.39], solarBusRGB: [0.60, 0.65, 0.74],
+      role: '双轨飞行甲板与舰桥岛，投送舰载机并以近防系统自卫。',
+      specialName: '', specialDesc: '<strong>[左键] 舰载机出击：</strong>对指向范围内的敌舰派出五架攻击机。',
+      hp: 7400, armor: 0.16, thrust: 221, strafe: 155, turnRate: 0.40, turretRate: 2.1, maxSpeed: 190,
+      heatCap: 135, coolRate: 27, ciwsRate: 1.32, radius: 75, defaultPrimary: null, defaultUtil: 'radiator',
+      stats: { hull: 85, fire: 79, mob: 53, therm: 87 }
     },
     cn_cruiser: {
       id: 'cn_cruiser', battleRating: 50, nation: 'cn', shipClass: 'cruiser', isTitan: false, short: '中', code: 'CN',
@@ -3799,6 +3812,7 @@
 
   function secondaryTypes(faction) {
     const f = FACTIONS[faction];
+    if (f.shipClass === 'carrier') return [];
     const cannon = f.defaultSecondary || 'sec_pulse';
     if (f.isTitan) return [cannon, cannon, f.defaultMissile, f.defaultMissile2 || f.defaultMissile];
     return f.shipClass === 'cruiser' ? [cannon, f.defaultMissile, f.defaultMissile2] : [cannon, f.defaultMissile];
@@ -3842,6 +3856,7 @@
     ru: [[16, 5.2, 16.5, 0.61]],
     eu: [[15, 5.25, 10, 0.61]],
     cn_cruiser: [[17, 9.1, 6.7, 0.68], [-55, 8.2, 4.1, 0.67]],
+    us_carrier: [[46, 5.4, 16, 0.68], [-45, 5.4, 16, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
     cn_titan: [[46, 6.35, 20, 0.77], [-45, 6.35, 20, 0.77], [-3, 6.25, 20, 0.72]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
@@ -4304,6 +4319,21 @@
       }
       drawTurret3D(P, 16, 4.75, 0, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, 0.64, hull);
 
+    } else if (f.id === 'us_carrier') {
+      const deck = [0.26, 0.32, 0.39], paint = [0.88, 0.87, 0.73];
+      drawPBRPart(P, meshOcta, -2, 0, 0, 0, 0, 0, 126, 13.5, 31, 0, hull, stripe, 0.49, 0.38);
+      drawPBRPart(P, meshTaper, 64, -0.2, 0, 0, 0, 0, 17, 13, 28, 5, shade, hull, 0.56, 0.4);
+      drawPBRPart(P, meshOcta, 2, 4.1, 0, 0, 0, 0, 112, 2.4, 41, 5, deck, stripe, 0.44, 0.49);
+      for (const side of [-1, 1]) {
+        drawPBRPart(P, meshOcta, -8, 0, side * 15, 0, 0, 0, 112, 9, 10, 0, hull, shade, 0.50, 0.36);
+        drawStrut(P, -54, 5.35, side * 15, 54, 5.35, side * 15, 0.24, paint);
+        for (const x of [-44, -27, -10, 7, 24, 41]) drawStrut(P, x, 5.36, side * 5, x + 7, 5.36, side * 5, 0.3, paint);
+        drawPBRPart(P, meshNozzle, -65, 0, side * 9, 0, 0, 0, 12, 9.4, 9.4, 5, shade, gold, 0.84, 0.38);
+        drawPBRPart(P, meshRing, -70, 0, side * 9, 0, 0, 0, 1.1, 9.2, 9.2, 1, hull, stripe, 0.77, 0.34);
+      }
+      drawPBRPart(P, meshCupola, -15, 5.2, 11, 0, 0, 0, 19, 7.3, 9, 0, hull, stripe, 0.52, 0.37);
+      drawPBRPart(P, meshBox, -15, 11.5, 11, 0, 0, 0, 10, 1.5, 5.2, 8, shade, stripe, 0.86, 0.16);
+      drawDishAntenna(P, -20, 12.2, 11.5, 3.8, 0.6, 0.4, hull, gold);
     } else if (f.id === 'cn_cruiser') {
       const steel = [0.55, 0.62, 0.70];
       for (const [x, length, diameter] of [[-45, 34, 19], [-14, 32, 23], [17, 32, 23], [44, 27, 19]]) {
@@ -5351,7 +5381,7 @@
     // === STANDARD-SHIP UTILITY HARDPOINT HARDWARE & BEACONS (Titans use bespoke hull-specific mounts above) ===
     const isT = !!f.isTitan;
     const nat = f.nation || f.id;
-    if (!isT && f.shipClass !== 'cruiser') {
+    if (!isT && f.shipClass !== 'cruiser' && f.shipClass !== 'carrier') {
       if (hasArmor) {
         const ax = nat === 'us' ? 21.5 : nat === 'ru' ? 24.4 : nat === 'eu' ? 23.0 : 25.5;
         const azOff = nat === 'ru' ? 8.8 : nat === 'eu' ? 11.4 : 9.6;
@@ -5526,7 +5556,7 @@
     return faction.shipClass || (faction.isTitan ? 'titan' : 'std');
   }
 
-  const SHIP_CLASS_NAMES = { std: '驱逐舰', cruiser: '巡洋舰', titan: '战列舰' };
+  const SHIP_CLASS_NAMES = { std: '驱逐舰', cruiser: '巡洋舰', titan: '战列舰', carrier: '航母' };
 
   function pickOpponent(player, allowedNations, enemyTier, random = Math.random) {
     const allowed = Object.values(FACTIONS).filter(ship => allowedNations.includes(ship.nation));
@@ -5993,7 +6023,7 @@
   function findFireControlTarget(ship, cursorX, cursorY) {
     const w = PRIMARY_WEAPONS[ship.primary];
     const isBeam = ship.primary === 'laser' || ship.primary === 'plasma_beam';
-    const spd = isBeam ? 0 : (w.speed || 2000);
+    const spd = !w || isBeam ? 0 : (w.speed || 2000);
     const maxPx = 195 * (ship.fcsMult || 1);
     let best = null, bestScore = Infinity, bestLead = null, bestDistPx = Infinity;
     for (const s of ships) {
@@ -6065,9 +6095,23 @@
     return titanMuzzle(ship, mounts.main[row], ship.aimAngle, PRIMARY_MUZZLE_REACH[ship.primary] - recoil, 2.65);
   }
 
+  const CARRIER_SORTIE = { range: 3400, cooldown: 18, size: 5, duration: 15 };
+  function launchCarrierWing(ship, target) {
+    if (ship.fireCd > 0 || !target?.alive || target.team === ship.team ||
+        Math.hypot(target.x - ship.x, target.z - ship.z) > CARRIER_SORTIE.range) return;
+    ship.fireCd = CARRIER_SORTIE.cooldown;
+    for (let i = 0; i < CARRIER_SORTIE.size; i++) {
+      const mount = [22 + i * 3, 6.2, 6, 1];
+      const [x, y, z] = titanMuzzle(ship, mount, ship.angle, 0, 0, i % 2 === 0 ? -1 : 1);
+      drones.push({ ownerId: ship.id, team: ship.team, x, y, z, wingTarget: target, heading: ship.angle,
+        orbitAng: i * Math.PI * 2 / CARRIER_SORTIE.size, orbitRad: 145, fireCd: 0.22 * i, life: CARRIER_SORTIE.duration });
+    }
+    if (ship.isPlayer) Sound.playSpecial();
+  }
+
   function firePrimary(ship, dt) {
     const w = PRIMARY_WEAPONS[ship.primary];
-    if (ship.overheated || ship.venting) return;
+    if (!w || ship.overheated || ship.venting) return;
     const [mx, my, mz] = primaryMuzzle(ship);
 
     if (ship.primary === 'laser' || ship.primary === 'plasma_beam') {
@@ -6268,7 +6312,7 @@
   }
 
   function triggerSpecial(ship) {
-    if (ship.specialCd > 0) return;
+    if (!ship.primary || ship.specialCd > 0) return;
     ship.specialCd = ship.specialMaxCd;
     if (ship.isPlayer) Sound.playSpecial();
     const nat = ship.nation || ship.faction;
@@ -6359,9 +6403,9 @@
     return [(c[0]/c[3] * 0.5 + 0.5) * viewW, (0.5 - c[1]/c[3] * 0.5) * viewH, c[3]];
   }
 
-  const CIWS_GUN_RANGE = { std: 258, cruiser: 285, titan: 327 };
-  const CIWS_LASER_RANGE = { std: 330, cruiser: 365, titan: 420 };
-  const CIWS_MISSILE_RANGE = { std: 470, cruiser: 520, titan: 590 };
+  const CIWS_GUN_RANGE = { std: 258, cruiser: 285, titan: 327, carrier: 320 };
+  const CIWS_LASER_RANGE = { std: 330, cruiser: 365, titan: 420, carrier: 410 };
+  const CIWS_MISSILE_RANGE = { std: 470, cruiser: 520, titan: 590, carrier: 575 };
 
   const LASER_DEFENSE_DURATION = 1.2;
   const LASER_DEFENSE_DAMAGE_PER_SECOND = 20;
@@ -6670,8 +6714,12 @@
         s.vx *= damp; s.vz *= damp;
         s.venting = keys.has('KeyR') && s.heat > 4;
         s.laserActive = false;
-        if (mouse.down) firePrimary(s, dt);
-        if (mouse.rdown) fireSecondary(s, true);
+        if (!s.primary) {
+          if (mouse.down) launchCarrierWing(s, fcs?.distPx < 120 ? fcs.ship : null);
+        } else {
+          if (mouse.down) firePrimary(s, dt);
+          if (mouse.rdown) fireSecondary(s, true);
+        }
       } else {
         s.aiSwitchTimer -= dt;
         if (s.aiSwitchTimer <= 0) { s.aiSwitchTimer = 2.0 + Math.random()*2.8; s.aiStrafeDir *= -1; }
@@ -6684,7 +6732,7 @@
         if (tgt) {
           const w = PRIMARY_WEAPONS[s.primary];
           const isBeam = s.primary === 'laser' || s.primary === 'plasma_beam';
-          const lt = isBeam ? 0 : Math.min(1.2, bd / (w.speed || 1200));
+          const lt = !w || isBeam ? 0 : Math.min(1.2, bd / (w.speed || 1200));
           const aimTo = Math.atan2(tgt.z + tgt.vz*lt*0.72 - s.z, tgt.x + tgt.vx*lt*0.72 - s.x);
           const diff = angleDiff(s.aimAngle, aimTo);
           s.aimAngle += clamp(diff, -s.turretRate * dt, s.turretRate * dt);
@@ -6707,7 +6755,8 @@
           targetRoll = approach ? 0 : s.aiStrafeDir * 0.11;
           const damp = Math.exp(-0.9 * dt); s.vx *= damp; s.vz *= damp;
           s.laserActive = false;
-          if (Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 1850) : 2350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
+          if (!w) launchCarrierWing(s, tgt);
+          if (w && Math.abs(diff) < 0.22 && bd < (isBeam ? (w.range || 1850) : 2350) && !s.overheated && s.heat < s.heatCap*0.9) firePrimary(s, dt);
           if (bd < 2650 && Math.abs(diff) < 0.65 && s.heat < s.heatCap * 0.85) fireSecondary(s);
           if (s.flareCharges > 0 && s.flareCd <= 0 && missiles.some(ms => ms.team !== s.team && Math.hypot(ms.x-s.x, ms.z-s.z) < 250)) popFlareAndVent(s);
           if (s.specialCd <= 0 && bd < 1580 && Math.abs(diff) < 0.28) triggerSpecial(s);
@@ -6831,6 +6880,27 @@
       const o = ships.find(s => s.id === dr.ownerId && s.alive);
       if (dr.life <= 0 || !o) { drones.splice(i, 1); continue; }
       dr.orbitAng += dt * 1.9;
+      if (dr.wingTarget) {
+        const tgt = dr.wingTarget;
+        if (!tgt.alive) { drones.splice(i, 1); continue; }
+        const dx = tgt.x + Math.cos(dr.orbitAng) * dr.orbitRad - dr.x;
+        const dz = tgt.z + Math.sin(dr.orbitAng) * dr.orbitRad - dr.z;
+        const step = Math.min(1, 510 * dt / Math.max(1, Math.hypot(dx, dz)));
+        dr.heading = Math.atan2(dz, dx);
+        dr.x += dx * step;
+        dr.z += dz * step;
+        dr.y = lerp(dr.y, 18, Math.min(1, dt * 2));
+        dr.fireCd -= dt;
+        const distance = Math.hypot(tgt.x - dr.x, tgt.z - dr.z);
+        if (dr.fireCd <= 0 && distance < 410) {
+          const aim = Math.atan2(tgt.z - dr.z, tgt.x - dr.x);
+          dr.fireCd = 0.82;
+          projectiles.push({ ownerId: dr.ownerId, team: dr.team, type: 'drone', x: dr.x, px: dr.x,
+            y: dr.y, z: dr.z, pz: dr.z, vx: Math.cos(aim) * 1200, vz: Math.sin(aim) * 1200,
+            damage: 34, armorPen: 0.30, knock: 5, life: 0.65, radius: 2.8, color: [0.63, 1.02, 1.62] });
+        }
+        continue;
+      }
       dr.x = lerp(dr.x, o.x + Math.cos(dr.orbitAng)*dr.orbitRad, Math.min(1, dt*6));
       dr.z = lerp(dr.z, o.z + Math.sin(dr.orbitAng)*dr.orbitRad, Math.min(1, dt*6));
       dr.fireCd -= dt;
@@ -7259,8 +7329,17 @@
       // 3D Escort CubeSat Drones (gold bus + optical sensor + mini gun + nozzle + twin solar paddles)
       for (const dr of drones) {
         const D = m4.create();
-        const yaw = dr.orbitAng + Math.PI * 0.5;
+        const yaw = dr.wingTarget ? dr.heading : dr.orbitAng + Math.PI * 0.5;
         m4.fromTRS(D, dr.x, dr.y, dr.z, 0, -yaw, Math.sin(time * 3 + dr.orbitAng) * 0.12, 1, 1, 1);
+        if (dr.wingTarget) {
+          drawPBRPart(D, meshTaper, 0, 0, 0, 0, 0, 0, 11, 2.8, 3.2, 5,
+            [0.48,0.56,0.66], [0.18,0.37,0.60], 0.66, 0.36);
+          for (const side of [-1, 1]) drawPBRPart(D, meshBox, -1.6, 0, side * 3.6, 0, -side * 0.54, 0,
+            4.8, 0.44, 6.4, 0, [0.60,0.66,0.74], [0.18,0.37,0.60], 0.48, 0.39);
+          drawPBRPart(D, meshSphere, 1.9, 1.1, 0, 0, 0, 0, 2.2, 1.2, 1.4, 8,
+            [0.15,0.29,0.48], [0.2,0.5,0.9], 0.88, 0.12);
+          continue;
+        }
         drawPBRPart(D, meshBox, 0, 0, 0, 0, 0, 0, 5.8, 5.2, 5.2, 2, [0.92,0.74,0.32], [0.2,0.5,0.9], 0.92, 0.26);
         drawPBRPart(D, meshBox, 0, 0.1, 0, 0, 0, 0, 6.2, 1.4, 5.6, 5, [0.32,0.36,0.44], [0.2,0.5,0.9], 0.84, 0.34);
         drawPBRPart(D, meshCyl, 3.4, 0.4, 0, 0, 0, 0, 1.6, 2.4, 2.4, 1, [0.76,0.8,0.86], [0.2,0.5,0.9], 0.9, 0.26);
@@ -7302,6 +7381,7 @@
         us: [[30.45, -4.4, 4.4], [30.45, 4.4, 4.4]],
         ru: [[37.0, -5.2, 3.9], [37.0, 0, 3.9], [37.0, 5.2, 3.9]],
         eu: [[25.8, -10.0, 4.1], [25.8, 10.0, 4.1]],
+        us_carrier: [[71, -9, 7.8], [71, 9, 7.8]],
         cn_cruiser: TIANHENG_ENGINES.lanes.map(z => [-TIANHENG_ENGINES.x + TIANHENG_ENGINES.length / 2, z, TIANHENG_ENGINES.diameter * 0.83]),
         jp_cruiser: JP_ENGINES.map(({ x, z, yaw, length, diameter }) => [
           -x + Math.cos(yaw) * length * 0.5, z + Math.sin(yaw) * length * 0.5, diameter * 0.83, yaw, 0.86
@@ -7529,7 +7609,7 @@
     }
 
     // Exact quadratic ballistic lead pip + dashed vector line + FCS lock indicator
-    if (prepTimer <= 0 && player.alive && player.primary !== 'laser' && player.primary !== 'plasma_beam') {
+    if (prepTimer <= 0 && player.alive && player.primary && player.primary !== 'laser' && player.primary !== 'plasma_beam') {
       const w = PRIMARY_WEAPONS[player.primary];
       let targetShip = fcsState.targetId ? ships.find(s => s.id === fcsState.targetId && s.alive) : null;
       let lead = null;
@@ -7713,8 +7793,11 @@
 
     const prepping = prepTimer > 0;
     const weaponLocked = prepping || p.venting || p.overheated;
-    document.getElementById('ab-primary-name').textContent = SHORT_LABELS[p.primary] || PRIMARY_WEAPONS[p.primary].name;
-    document.getElementById('ab-primary-val').textContent = prepping ? '战备锁定' : weaponLocked ? '热控锁定' : p.fireCd > 0 ? `${p.fireCd.toFixed(1)}s` : '就绪';
+    const carrier = !p.primary;
+    document.getElementById('hud-primary-key-label').textContent = carrier ? '舰载机出击' : '主炮';
+    document.getElementById('ab-primary-name').textContent = carrier ? '舰载机出击' : SHORT_LABELS[p.primary] || PRIMARY_WEAPONS[p.primary].name;
+    document.getElementById('ab-secondary').classList.toggle('hidden', carrier);
+    document.getElementById('ab-primary-val').textContent = prepping ? '战备锁定' : !carrier && weaponLocked ? '热控锁定' : p.fireCd > 0 ? `${p.fireCd.toFixed(1)}s` : '就绪';
     document.getElementById('ab-primary').classList.toggle('ready', !weaponLocked && p.fireCd <= 0);
     const readyGroups = p.secondaryGroups.filter(group => group.cooldown <= 0).length;
     const nextGroup = Math.min(...p.secondaryGroups.map(group => group.cooldown));
@@ -7736,7 +7819,7 @@
     document.getElementById('ab-special-name').textContent = FACTIONS[p.faction].specialName;
     document.getElementById('ab-special-val').textContent = p.specialCd > 0 ? `${p.specialCd.toFixed(1)}s` : '就绪';
     document.getElementById('ab-special-cd').style.width = `${(p.specialCd/p.specialMaxCd)*100}%`;
-    document.getElementById('ab-special').className = 'ab-box' + (p.shieldTimer > 0 ? ' active' : p.specialCd <= 0 ? ' ready' : '');
+    document.getElementById('ab-special').className = 'ab-box' + (carrier ? ' hidden' : '') + (p.shieldTimer > 0 ? ' active' : p.specialCd <= 0 ? ' ready' : '');
 
     for (const type of Object.keys(CONSUMABLES)) {
       const charges = p[type + 'Charges'], cd = p[type + 'Cd'];
@@ -7787,7 +7870,7 @@
   };
 
   const TIER_TAGS = {
-    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', cn_cruiser: 'CA-I',
+    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', us_carrier: 'CV-I', cn_cruiser: 'CA-I',
     cn_titan: 'T-I', cn_changzheng: 'BB-I', us_titan: 'T-I', ru_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
@@ -7899,7 +7982,7 @@
         primary: f.defaultPrimary,
         util: f.defaultUtil, util2: f.defaultUtil2, recoil: 0, venting: false
       };
-      renderStation3D(mock, f.isTitan ? 0.40 : shipClass(f) === 'cruiser' ? 0.72 : 1.0, 0.2);
+      renderStation3D(mock, f.isTitan ? 0.40 : f.shipClass === 'carrier' ? 0.58 : shipClass(f) === 'cruiser' ? 0.72 : 1.0, 0.2);
       gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       // Flip vertically from GL bottom-left to Canvas top-left
       for (let y = 0; y < th; y++) {
@@ -8051,8 +8134,15 @@
         Sound.unlock(); config[key] = b.getAttribute(attr); renderHangarUI();
       }));
     };
-    bindOpt('primary-grid', PRIMARY_WEAPONS, 'primary', 'data-primary');
+    const carrier = shipClass(f) === 'carrier';
+    const primaryGrid = document.getElementById('primary-grid');
     const groupGrid = document.getElementById('secondary-grid');
+    const primaryLabel = primaryGrid.previousElementSibling;
+    primaryLabel.textContent = carrier ? '舰载机 [左键]' : '主炮 [左键]';
+    groupGrid.closest('.wot-eq-group').classList.toggle('hidden', carrier);
+    document.getElementById('equip-special-name').closest('.wot-eq-group').classList.toggle('hidden', carrier);
+    if (carrier) primaryGrid.textContent = '攻击机编队 ×5';
+    else bindOpt('primary-grid', PRIMARY_WEAPONS, 'primary', 'data-primary');
     const groupTypes = config.secondaryGroupTypes[f.id] || secondaryTypes(f.id);
     const options = Object.values(SECONDARY_OPTIONS);
     groupGrid.innerHTML = groupTypes.map((type, index) => `
@@ -8189,7 +8279,7 @@
     if (view === 'weapon') {
       hangarCamGoal = { target: [isT ? 10 : 10, isT ? 10.0 : 1.8, isT ? 0 : 1.8], yaw: 0.88, pitch: isT ? 0.36 : 0.30, dist: isT ? 182 : 92 };
     } else {
-      hangarCamGoal = { target: [0, isT ? -28 : -14, 0], yaw: 0.72, pitch: isT ? 0.44 : 0.36, dist: isT ? 395 : category === 'cruiser' ? 260 : 178 };
+      hangarCamGoal = { target: [0, isT ? -28 : -14, 0], yaw: 0.72, pitch: isT ? 0.44 : 0.36, dist: isT ? 395 : category === 'carrier' ? 335 : category === 'cruiser' ? 260 : 178 };
     }
   }
   document.getElementById('view-ship-btn').addEventListener('click', () => setHangarView('ship'));
