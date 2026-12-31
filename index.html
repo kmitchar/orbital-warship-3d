@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.90</title>
+<title>轨道防线 3D · 舰体版 R6.91</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.90]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.91]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5220,11 +5220,15 @@
           }
           drawSolarWing3D(P, x, y, hingeZ, span, width, tilt, sc, sb, gold, dmg);
         }
-        // Giant white ammonia radiator sheets extending aft from x=-34
-        drawPBRPart(P, meshBox, -36, 0, sgn * 42, 0, 0, 0, 18, 0.65, 24 * radScale, 4, [0.92,0.94,0.98], hull, 0.24, 0.32, heatR, 0, [0,0,0], 1.8, 1.8);
-        drawStrut(P, -36, 0, sgn * 30, -10, 0, sgn * 30, 1.2, [0.70,0.74,0.80]);
+        // The white radiator hangs below the outboard solar truss, clear of its engine shoulder.
+        drawPBRPart(P, meshBox, -36, -6.1, sgn * 57, 0, 0, 0, 18, 0.65, 24 * radScale,
+          4, [0.92,0.94,0.98], hull, 0.24, 0.32, heatR, 0, [0,0,0], 1.8, 1.8);
+        for (const z of [49, 65]) {
+          drawStrut(P, -10, -1.8, sgn * z, -40, -6.8, sgn * z, 1.25, girder);
+        }
+        drawPBRPart(P, meshCyl, -36, -6.53, sgn * 57, 0, Math.PI * 0.5, 0, 22 * radScale, 0.76, 0.76,
+          1, girder, hull, 0.76, 0.42);
       }
-      drawPBRPart(P, meshCyl, -36, 0, 0, 0, Math.PI * 0.5, 0, 96 * radScale, 1.1, 1.1, 1, [0.76,0.80,0.86], hull, 0.86, 0.30);
 
       // Compact side platforms carry the original equipment and feed the rear engines.
       for (const sgn of [-1, 1]) {
@@ -5481,11 +5485,15 @@
         drawStrut(P, -32, 0, sgn * 66, -48, 6.2, sgn * 79, 1.2, [0.76, 0.80, 0.86]);
         drawSupportedSolarWing(P, -35, 6, sgn * 58, 46, 12.6, sgn * 0.22 + solarTilt * 0.5, -32, 2.49, sgn * 58, sc, sb, gold, dmg);
         drawSupportedSolarWing(P, -48, 6.2, sgn * 79, 36, 11.4, sgn * 0.30 + solarTilt * 0.5, -32, 2.49, sgn * 79, sc, sb, gold, dmg);
-        // Swept aft white ammonia radiator sheets angled gracefully
-        drawPBRPart(P, meshBox, -52, 0, sgn * 18.5, 0, -sgn * 0.24, 0, 20, 0.60, 16 * radScale, 4, [0.91,0.94,0.98], hull, 0.26, 0.32, heatR, 0, [0,0,0], 1.8, 1.4);
-        drawStrut(P, -50, 0, sgn * 10, -32, 0, sgn * 20, 1.0, [0.70,0.74,0.80]);
+        // A matched aft radiator pair mounts on the undersides of the outer truss.
+        drawPBRPart(P, meshBox, -52, -5.6, sgn * 60, 0, -sgn * 0.24, 0, 20, 0.60, 16 * radScale,
+          4, [0.91,0.94,0.98], hull, 0.26, 0.32, heatR, 0, [0,0,0], 1.8, 1.4);
+        for (const z of [55, 65]) {
+          drawStrut(P, -32, -1.65, sgn * z, -55, -6.2, sgn * z, 1.06, [0.70,0.74,0.80]);
+        }
+        drawPBRPart(P, meshCyl, -52, -5.97, sgn * 60, 0, Math.PI * 0.5 - sgn * 0.24, 0,
+          14 * radScale, 0.68, 0.68, 1, hull, stripe, 0.75, 0.4);
       }
-      drawPBRPart(P, meshCyl, -52, 0, 0, 0, Math.PI * 0.5, 0, 62 * radScale, 0.95, 0.95, 1, [0.76,0.80,0.86], hull, 0.86, 0.30);
 
       // Twin outboard optical pods form a fork around the long central lance.
       for (const side of [-1, 1]) {
