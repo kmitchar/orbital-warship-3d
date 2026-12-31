@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道防线 3D · 舰体版 R6.81</title>
+<title>轨道防线 3D · 舰体版 R6.82</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.81]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.82]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4603,9 +4603,17 @@
             7, dark, steel, 0.55, 0.35, 0, 0, blue);
         }
       }
-      drawPBRPart(P, meshCupola, -15, 12.5, 0, 0, 0, 0, 10.8, 2.75, 7.9,
+      // Low communications saddle, with a dish and paired directional panels.
+      drawPBRPart(P, meshCupola, -15, 11.8, 0, 0, 0, 0, 11.6, 2.9, 8.3,
         0, hull, steel, 0.59, 0.43);
-      drawDishAntenna(P, -15, 16.0, 0, 3.5, 0.42, -0.2, steel, gold);
+      drawPBRPart(P, meshCyl, -15.5, 14.65, 0, 0, 0, Math.PI / 2, 1.5, 3.3, 3.3,
+        1, dark, steel, 0.74, 0.4);
+      drawDishAntenna(P, -15.5, 16.1, 0, 3.05, 0.42, -0.24, steel, gold, 1.4);
+      for (const side of [-1, 1]) {
+        drawStrut(P, -17.7, 13.75, side * 1.1, -18.5, 16.05, side * 3.15, 0.72, steel);
+        drawPBRPart(P, meshBox, -18.5, 16.05, side * 3.15, side * 0.35, 0, 0,
+          3.3, 0.52, 2.1, 5, dark, steel, 0.69, 0.41);
+      }
 
       // Oversized shoulder magazines enclose three-sided armor around the launch bores.
       for (const side of [-1, 1]) {
@@ -4653,7 +4661,21 @@
             1, dark, steel, 0.76, 0.39);
         }
       }
+      // The aft bulkhead tapers into a shared thruster cradle.
+      drawPBRPart(P, meshTaper, -61, 0, 0, 0, Math.PI, 0, 15, 26.2, 35.8,
+        0, hull, steel, 0.62, 0.46, 0, dmg);
+      drawPBRPart(P, meshOcta, -66, 0, 0, 0, 0, 0, 6.4, 19.8, 25.5,
+        5, shade, steel, 0.67, 0.44);
+      for (const side of [-1, 1]) {
+        for (const y of [-5.2, 5.2]) {
+          drawStrut(P, -54, y, side * 12.2, -66.8, y * 0.74, side * 15.35, 1.45, steel);
+        }
+      }
       for (const z of [-13.5, 0, 13.5]) {
+        drawPBRPart(P, meshTaper, -67.1, 0, z, 0, Math.PI, 0, 9.6, 13.8, 13.8,
+          5, dark, steel, 0.73, 0.42);
+        drawPBRPart(P, meshRing, -69.2, 0, z, 0, 0, 0, 2.9, 10.9, 10.9,
+          1, steel, oxide, 0.77, 0.37);
         drawPBRPart(P, meshOcta, -59, 0, z, 0, 0, 0, 22, 12.5, 12.5,
           0, hull, steel, 0.68, 0.45, 0, dmg);
         drawPBRPart(P, meshNozzle, -73, 0, z, 0, 0, 0, 12, 12, 12,
