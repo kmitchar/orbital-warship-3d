@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R7.01</title>
+<title>轨道战争 · 舰体版 R7.02</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R7.01]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R7.02]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5131,24 +5131,24 @@
             5, metal, stripe, 0.62, 0.42);
         }
       }
-      // Offset the pilothouse so the forward view passes beside the centerline main turret.
+      // Raise the glazed deck above the gun cupola and leave the armor beneath it.
       const bridgeX = russian ? 4.0 : -9.0;
       const bridgeY = russian ? 10.4 : 7.65;
       const bridgeZ = 5.65;
       drawPBRPart(P, meshOcta, bridgeX, bridgeY - 1.05, bridgeZ - 0.5, 0, 0, 0, 13.4, 3.0, 9.1,
         0, hull, stripe, 0.57, 0.4, 0, dmg);
       drawPBRPart(P, meshCupola, bridgeX, bridgeY, bridgeZ, 0, 0, 0,
-        13.2, 4.4, 8.9, 0, hull, stripe, 0.55, 0.36);
-      drawPBRPart(P, meshOcta, bridgeX + 1.05, bridgeY + 2.67, bridgeZ, 0, 0, 0, 8.1, 1.22, 5.9,
+        13.2, 5.85, 8.9, 0, hull, stripe, 0.55, 0.36);
+      drawPBRPart(P, meshOcta, bridgeX - 0.65, bridgeY + 6.12, bridgeZ, 0, 0, 0, 8.3, 1.76, 6.4,
         7, shade, metal, 0.6, 0.33, 0, 0, glass);
-      for (const side of [-1, 1]) {
-        for (const offset of [-0.8, 2.35]) {
-          drawPBRPart(P, meshBox, bridgeX + offset, bridgeY + 2.64, bridgeZ + side * 2.9, 0, 0, 0,
-            2.55, 0.67, 0.24, 7, shade, metal, 0.57, 0.34, 0, 0, glass);
-        }
+      drawPBRPart(P, meshOcta, bridgeX - 0.65, bridgeY + 7.05, bridgeZ, 0, 0, 0, 8.7, 0.67, 6.65,
+        0, hull, stripe, 0.57, 0.38);
+      for (const offset of [-1.3, 1.3]) {
+        drawPBRPart(P, meshBox, bridgeX + 3.56, bridgeY + 6.16, bridgeZ + offset, 0, 0, 0,
+          0.29, 1.49, 0.20, 1, metal, shade, 0.62, 0.38);
       }
-      drawStrut(P, bridgeX - 2.6, bridgeY + 3.03, bridgeZ, bridgeX - 4.1, bridgeY + 5.8, bridgeZ, 0.42, metal);
-      drawPBRPart(P, meshBox, bridgeX - 4.1, bridgeY + 5.8, bridgeZ, 0, 0, 0, 2.45, 0.33, 1.6,
+      drawStrut(P, bridgeX - 2.8, bridgeY + 7.23, bridgeZ, bridgeX - 3.95, bridgeY + 8.8, bridgeZ, 0.39, metal);
+      drawPBRPart(P, meshBox, bridgeX - 3.95, bridgeY + 8.8, bridgeZ, 0, 0, 0, 2.35, 0.29, 1.35,
         1, metal, stripe, 0.67, 0.37);
       if (russian) {
         drawPBRPart(P, meshTaper, -55.5, 0, 0, 0, Math.PI, 0, 13.4, 18.8, 29.0,
