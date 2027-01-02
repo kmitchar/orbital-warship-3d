@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.97</title>
+<title>轨道战争 · 舰体版 R6.98</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.97]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.98]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -5066,6 +5066,26 @@
             0, hull, stripe, 0.6, 0.42, 0, dmg);
         }
       }
+      // Each inspection strip is backed by the pressure hull and follows its outer shoulder.
+      for (const side of [-1, 1]) {
+        if (russian) {
+          for (const [x, z] of [[-38, 10.15], [18, 9.75]]) {
+            drawPBRPart(P, meshBox, x, 0.8, side * z, 0, 0, 0, 10.4, 2.65, 0.8,
+              5, shade, metal, 0.65, 0.45);
+            for (const offset of [-3, 0, 3]) {
+              drawPBRPart(P, meshBox, x + offset, 0.8, side * (z + 0.44), 0, 0, 0,
+                0.32, 1.9, 0.26, 1, metal, stripe, 0.69, 0.42);
+            }
+          }
+        } else {
+          for (const x of [-37, -4, 26]) {
+            drawPBRPart(P, meshBox, x, 0.65, side * 9.72, 0, 0, 0, 8.9, 1.05, 0.84,
+              5, stripe, metal, 0.54, 0.4);
+            drawPBRPart(P, meshBox, x, 0.67, side * 10.17, 0, 0, 0, 4.7, 0.22, 0.2,
+              7, shade, metal, 0.54, 0.4, 0, 0, glass);
+          }
+        }
+      }
       const noseX = russian ? 51 : 53;
       drawPBRPart(P, meshTaper, noseX - 3, 0, 0, 0, 0, 0, 9, 15.5, 17.6,
         0, hull, stripe, 0.54, 0.40, 0, dmg);
@@ -5074,8 +5094,21 @@
       drawPBRPart(P, meshCupola, 8, bridgeY, 0, 0, 0, 0, 15, 4.4, 9.8, 0, hull, stripe, 0.55, 0.36);
       drawPBRPart(P, meshOcta, 9.5, bridgeY + 2.6, 0, 0, 0, 0, 9.2, 1.2, 6.4,
         7, shade, metal, 0.6, 0.33, 0, 0, glass);
+      for (const side of [-1, 1]) {
+        for (const x of [6.8, 10.5]) {
+          drawPBRPart(P, meshBox, x, bridgeY + 2.6, side * 3.1, 0, 0, 0, 2.8, 0.66, 0.28,
+            7, shade, metal, 0.57, 0.34, 0, 0, glass);
+        }
+      }
+      drawStrut(P, 4.4, bridgeY + 3.08, 0, 2.1, bridgeY + 6.2, 0, 0.42, metal);
+      drawPBRPart(P, meshBox, 2.1, bridgeY + 6.2, 0, 0, 0, 0, 2.6, 0.34, 1.65,
+        1, metal, stripe, 0.67, 0.37);
       const engine = NEW_CRUISER_ENGINES[f.id];
       for (const z of engine.lanes) {
+        drawPBRPart(P, meshTaper, engine.x + 5.4, 0, z, 0, Math.PI, 0, 9.9,
+          russian ? 10.8 : 11.3, russian ? 10.8 : 11.3, 0, hull, stripe, 0.62, 0.42, 0, dmg);
+        drawPBRPart(P, meshRing, engine.x + 2.25, 0, z, 0, 0, 0, 2.1, 7.5, 7.5,
+          1, russian ? stripe : gold, metal, 0.72, 0.39);
         drawPBRPart(P, meshCyl, engine.x + 5, 0, z, 0, 0, 0, 7.5, 7.6, 7.6, 1, metal, stripe, 0.77, 0.37);
         drawPBRPart(P, meshNozzle, engine.x, 0, z, 0, 0, 0, engine.length, engine.diameter, engine.diameter,
           5, shade, metal, 0.81, 0.39);
