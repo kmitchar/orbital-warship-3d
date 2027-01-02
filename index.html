@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.99</title>
+<title>轨道战争 · 舰体版 R7.00</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.99]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R7.00]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -3294,6 +3294,12 @@
   const ZEUS_NOZZLE_X = -66.2, ZEUS_NOZZLE_LENGTH = 10.4, ZEUS_NOZZLE_DIAMETER = 7.8;
   const ZEUS_ENGINE_LANES = [-30.2, -21.8, -4.2, 4.2, 21.8, 30.2];
 
+  const meshPathfinderSpine = makeTitanArmorHull([
+    [-51, 7.4, 4.8, -5.0], [-41, 9.1, 6.3, -6.0], [-22, 10.6, 7.0, -7.4],
+    [3, 10.5, 7.5, -7.2], [25, 10.1, 7.7, -6.5], [39, 9.2, 6.9, -5.6],
+    [48, 7.4, 5.6, -4.8], [51, 6.2, 5.0, -4.4],
+  ]);
+
   const meshBox = makeBox();
   const meshCyl = makeCylX(36, 0.5, 0.5);
   const meshTaper = makeCylX(36, 0.36, 0.52);
@@ -5065,7 +5071,7 @@
         }
         drawPBRPart(P, meshOcta, -52, 0, 0, 0, 0, 0, 15, 17, 28, 0, hull, stripe, 0.60, 0.44, 0, dmg);
       } else {
-        drawPBRPart(P, meshOcta, -1, 0, 0, 0, 0, 0, 99, 15.8, 20.2,
+        drawPBRPart(P, meshPathfinderSpine, 0, 0, 0, 0, 0, 0, 1, 1, 1,
           0, hull, stripe, 0.56, 0.39, 0, dmg);
         const copperCells = [0.39, 0.18, 0.06], brightAlloy = [0.78, 0.82, 0.87];
         drawTruss3D(P, -36, 36, -18, -0.7, 4.4, brightAlloy);
@@ -5107,6 +5113,16 @@
       drawPBRPart(P, meshTaper, noseX - 3, 0, 0, 0, 0, 0, 9, 15.5, 17.6,
         0, hull, stripe, 0.54, 0.40, 0, dmg);
       drawDockingPort3D(P, noseX + 1.5, 0, 0, 8.6, hull, gold);
+      if (!russian) {
+        drawPBRPart(P, meshOcta, 48.5, 0, 0, 0, 0, 0, 6, 12.2, 15.5,
+          0, hull, stripe, 0.51, 0.36, 0, dmg);
+        for (const side of [-1, 1]) {
+          drawPBRPart(P, meshBox, 50, -0.9, side * 6.55, 0, 0, 0, 4.8, 2.5, 1.35,
+            5, shade, metal, 0.62, 0.42);
+          drawPBRPart(P, meshBox, 51.1, -0.3, side * 7.3, 0, 0, 0, 2.5, 0.32, 0.24,
+            7, metal, stripe, 0.58, 0.35, 0, 0, glass);
+        }
+      }
       if (russian) {
         drawPBRPart(P, meshOcta, 41.5, 0, 0, 0, 0, 0, 8.8, 16.2, 20.6,
           0, shade, metal, 0.64, 0.43);
@@ -5128,6 +5144,12 @@
       drawStrut(P, 4.4, bridgeY + 3.08, 0, 2.1, bridgeY + 6.2, 0, 0.42, metal);
       drawPBRPart(P, meshBox, 2.1, bridgeY + 6.2, 0, 0, 0, 0, 2.6, 0.34, 1.65,
         1, metal, stripe, 0.67, 0.37);
+      if (russian) {
+        drawPBRPart(P, meshTaper, -55.5, 0, 0, 0, Math.PI, 0, 13.4, 18.8, 29.0,
+          0, hull, metal, 0.61, 0.43, 0, dmg);
+        drawPBRPart(P, meshOcta, -59.65, 0, 0, 0, 0, 0, 4.4, 11.8, 25.3,
+          5, shade, metal, 0.65, 0.43);
+      }
       const engine = NEW_CRUISER_ENGINES[f.id];
       for (const z of engine.lanes) {
         drawPBRPart(P, meshTaper, engine.x + 5.4, 0, z, 0, Math.PI, 0, 9.9,
