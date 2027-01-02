@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R7.03</title>
+<title>轨道战争 · 舰体版 R7.04</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R7.03]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R7.04]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -4003,6 +4003,20 @@
     return f.shipClass === 'cruiser' ? [cannon, f.defaultMissile, f.defaultMissile2] : [cannon, f.defaultMissile];
   }
 
+  const AFT_CRUISER_BRIDGES = {
+    us_cruiser: { x: -43, y: 5.95 },
+    ru_cruiser: { x: -45, y: 9.5 }
+  };
+
+  function cruiserBridgeBlocks(faction, x, z, yaw) {
+    const bridge = AFT_CRUISER_BRIDGES[faction];
+    if (!bridge) return false;
+    const dx = bridge.x - x, dz = -z;
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    // Reserve a conservative clearance around the widest part of the bridge.
+    return dx * cos + dz * sin > 0 && Math.abs(dx * sin - dz * cos) < 8.2;
+  }
+
   function secondaryCanBear(faction, index, yaw) {
     if (faction === 'cn_changzheng') {
       // Keep both shoulder batteries pointed away from the rounded pressure drum.
@@ -4022,7 +4036,8 @@
     if (MISSILES[type]) {
       drawMissilePod3D(P, x, y, side * z, type, stripe, gold, size, hull);
     } else {
-      const facing = secondaryCanBear(ship.faction, index, yaw) ? yaw : index === 3 ? Math.PI : 0;
+      const facing = secondaryCanBear(ship.faction, index, yaw) && !cruiserBridgeBlocks(ship.faction, x, side * z, yaw)
+        ? yaw : index === 3 ? Math.PI : 0;
       drawSecondaryTurret3D(P, x, y, side * z, facing, type, stripe, gold, hull, size);
     }
   }
@@ -5131,10 +5146,9 @@
             5, metal, stripe, 0.62, 0.42);
         }
       }
-      // A low pilothouse is built into the outboard shoulder.
-      const bridgeX = russian ? 5.5 : -10.5;
-      const bridgeY = russian ? 9.2 : 6.5;
-      const bridgeZ = 7.5;
+      // A low aft pilothouse stays behind the deck batteries.
+      const { x: bridgeX, y: bridgeY } = AFT_CRUISER_BRIDGES[f.id];
+      const bridgeZ = 0;
       drawPBRPart(P, meshOcta, bridgeX - 0.8, bridgeY - 1.1, bridgeZ - 1.65, 0, 0, 0,
         14.8, 5.2, 10.5, 0, hull, stripe, 0.58, 0.41, 0, dmg);
       drawPBRPart(P, meshCupola, bridgeX, bridgeY, bridgeZ, 0, 0, 0,
@@ -5183,7 +5197,8 @@
       }
       const [mx, my, mz, size] = CRUISER_MAIN_MOUNTS[f.id];
       drawTitanTurretFoundation(P, mx, my, mz, size, russian ? 9.4 : 7.5, hull, stripe);
-      drawTurret3D(P, mx, my, mz, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
+      const gunYaw = cruiserBridgeBlocks(f.id, mx, mz, turretYaw) ? 0 : turretYaw;
+      drawTurret3D(P, mx, my, mz, gunYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
     } else if (f.id === 'jp_cruiser') {
       const alloy = [0.53, 0.61, 0.71];
       const ceramicWhite = [0.9, 0.91, 0.91], vermilion = [0.72, 0.075, 0.13];
@@ -6543,6 +6558,11 @@
   function firePrimary(ship, dt) {
     const w = PRIMARY_WEAPONS[ship.primary];
     if (!w || ship.overheated || ship.venting) return;
+    const mount = CRUISER_MAIN_MOUNTS[ship.faction];
+    if (mount && cruiserBridgeBlocks(ship.faction, mount[0], mount[2], ship.aimAngle - ship.angle)) {
+      ship.laserActive = false;
+      return;
+    }
     const [mx, my, mz] = primaryMuzzle(ship);
 
     if (ship.primary === 'laser' || ship.primary === 'plasma_beam') {
@@ -6620,7 +6640,11 @@
       const aim = target
         ? Math.atan2(target.z + target.vz * lead - ship.z, target.x + target.vx * lead - ship.x)
         : ship.aimAngle;
-      if (!secondaryCanBear(ship.faction, index, aim - ship.angle)) continue;
+      const relativeYaw = aim - ship.angle;
+      if (!secondaryCanBear(ship.faction, index, relativeYaw)) continue;
+      const mount = mounts[index];
+      if (!missile && AFT_CRUISER_BRIDGES[ship.faction] &&
+          [-1, 1].every(side => cruiserBridgeBlocks(ship.faction, mount[0], side * mount[2], relativeYaw))) continue;
 
       group.cooldown = sw.cooldown;
       ship.secAimAngle = aim;
@@ -6641,6 +6665,7 @@
     const optical = sw.id === 'sec_pulse' || sw.id === 'sec_emp';
     const reach = optical ? 8.8 : 4.8 + (sw.id === 'sec_rail' ? 14.2 : 9.4) * 0.94;
     for (const side of [-1, 1]) {
+      if (cruiserBridgeBlocks(ship.faction, mount[0], side * mount[2], aimAng - ship.angle)) continue;
       const [mx, my, mz] = titanMuzzle(ship, mount, aimAng, reach, 2, side);
       if (sw.id === 'sec_pulse') {
         let distance = sw.range, hit = null;
