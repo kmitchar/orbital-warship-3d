@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>轨道战争 · 舰体版 R6.96</title>
+<title>轨道战争 · 舰体版 R6.97</title>
 <style>
   :root {
     --bg-deep: #02040a;
@@ -1175,7 +1175,7 @@
     <div class="wot-player">
       <div class="wot-emblem mono">ORB</div>
       <div class="wot-player-meta">
-        <div class="wot-pname">轨道指挥官<span>[R6.96]</span></div>
+        <div class="wot-pname">轨道指挥官<span>[R6.97]</span></div>
         <div class="wot-prank mono" id="hangar-orbit-tag">LEO · 408 KM</div>
       </div>
     </div>
@@ -1571,6 +1571,34 @@
       defaultPrimary: 'railgun', defaultSecondary: 'sec_rail', defaultMissile: 'darts2',
       defaultMissile2: 'swarm4', defaultUtil: 'radiator',
       stats: { hull: 78, fire: 82, mob: 76, therm: 88 }
+    },
+    us_cruiser: {
+      id: 'us_cruiser', battleRating: 50, nation: 'us', shipClass: 'cruiser', isTitan: false, short: '美', code: 'US',
+      agency: 'US ORBITAL FLEET · ORBITAL CRUISER', hullCode: 'US-CA1',
+      name: '美国 · 开拓者级', shipTitle: '开拓者级 轨道巡洋舰', callsign: 'PATHFINDER',
+      color: '#6ca9e8', stripeRGB: [0.10, 0.32, 0.62], goldRGB: [0.78, 0.57, 0.30],
+      hullRGB: [0.77, 0.81, 0.87], shadeRGB: [0.27, 0.33, 0.40],
+      solarRGB: [0.055, 0.17, 0.35], solarBusRGB: [0.63, 0.68, 0.76],
+      role: '开架能源翼和低位双推进舱，偏重机动。', specialName: '微星护航', specialDesc: '<strong>[Q] 微星护航：</strong>释放武装立方星无人机护航。',
+      hp: 4800, armor: 0.17, thrust: 318, strafe: 245, turnRate: 0.68, turretRate: 2.52, maxSpeed: 264,
+      heatCap: 140, coolRate: 28, ciwsRate: 1.28, radius: 61, specialMaxCd: 17,
+      defaultPrimary: 'railgun', defaultSecondary: 'sec_rail', defaultMissile: 'darts2',
+      defaultMissile2: 'swarm4', defaultUtil: 'radiator',
+      stats: { hull: 80, fire: 82, mob: 81, therm: 85 }
+    },
+    ru_cruiser: {
+      id: 'ru_cruiser', battleRating: 51, nation: 'ru', shipClass: 'cruiser', isTitan: false, short: '俄', code: 'RU',
+      agency: 'ROSCOSMOS · ORBITAL CRUISER', hullCode: 'RU-CA1',
+      name: '俄罗斯 · 北风级', shipTitle: '北风级 轨道巡洋舰', callsign: 'BOREY',
+      color: '#9caec8', stripeRGB: [0.16, 0.26, 0.48], goldRGB: [0.78, 0.57, 0.30],
+      hullRGB: [0.65, 0.69, 0.74], shadeRGB: [0.27, 0.33, 0.40],
+      solarRGB: [0.055, 0.17, 0.35], solarBusRGB: [0.63, 0.68, 0.76],
+      role: '宽厚的分段承压筒舱、三色识别环和三喷口推进座，偏重防护。', specialName: '反应护盾', specialDesc: '<strong>[Q] 反应护盾：</strong>短时减伤并清除周围的敌方导弹。',
+      hp: 5250, armor: 0.2, thrust: 282, strafe: 206, turnRate: 0.55, turretRate: 2.52, maxSpeed: 236,
+      heatCap: 140, coolRate: 28, ciwsRate: 1.28, radius: 61, specialMaxCd: 20,
+      defaultPrimary: 'heavy_cannon', defaultSecondary: 'sec_rail', defaultMissile: 'darts2',
+      defaultMissile2: 'swarm4', defaultUtil: 'radiator',
+      stats: { hull: 85, fire: 82, mob: 71, therm: 85 }
     },
     cn_changzheng: {
       id: 'cn_changzheng', battleRating: 64, nation: 'cn', isTitan: true, short: '中', code: 'CN',
@@ -3936,9 +3964,19 @@
   const TIANHENG_MAIN = [47, 11, 0, 0.77];
   const TIANHENG_ENGINES = { x: -64, length: 12, diameter: 7.8, lanes: [-6.2, 6.2] };
   const JP_MAIN_MOUNT = [34, 10.4, 0, 0.74];
+  const CRUISER_MAIN_MOUNTS = {
+    cn_cruiser: TIANHENG_MAIN, jp_cruiser: JP_MAIN_MOUNT,
+    us_cruiser: [32, 10.5, 0, 0.73], ru_cruiser: [32, 12.25, 0, 0.76]
+  };
+  const NEW_CRUISER_ENGINES = {
+    us_cruiser: { x: -59, length: 11.5, diameter: 8.5, lanes: [-14, 14] },
+    ru_cruiser: { x: -63, length: 10.5, diameter: 8.1, lanes: [-9, 0, 9] }
+  };
   const JP_ENGINES = [-1, 1].map(side => ({ x: -48, z: side * 13, yaw: side * 0.10, length: 13, diameter: 8.4 }));
   const LIGHT_SECONDARY_MOUNTS = {
     cn_cruiser: [[31, 10.4, 6.6, 0.47, 6.3], [4, 12, 8, 0.50, 7.4], [-23, 10.7, 6.8, 0.48, 6.0]],
+    us_cruiser: [[20, 8.7, 7.3, 0.48, 5.75], [-3, 8.5, 8.2, 0.48, 5.75], [-24, 8.65, 7.8, 0.47, 5.75]],
+    ru_cruiser: [[19, 10.4, 7.0, 0.48, 7.4], [-3, 11.7, 8.5, 0.49, 8.65], [-26, 10.8, 7.5, 0.48, 7.55]],
     jp_cruiser: [[19, 7.4, 13, 0.47, 3.6], [-7, 5.8, 24, 0.46, 1.5], [-25, 6.8, 13, 0.48, 3.4]],
     cn: [[6, 4.70, 16, 0.42], [-9, 4.55, 13, 0.35]],
     us: [[0, 3.50, 22, 0.42], [-12, 4.25, 11, 0.35]],
@@ -4000,6 +4038,8 @@
     ru_carrier: [[17, 12.1, 28, 0.72], [-34, 8.1, 15.5, 0.72]],
     us_carrier: [[46, 5.4, 16, 0.68], [-45, 5.4, 16, 0.68]],
     cn_carrier: [[46, 8.2, 7.5, 0.68], [-57, 8.5, 8.7, 0.68]],
+    us_cruiser: [[40, 7.1, 5.1, 0.65], [-35, 7.5, 6.2, 0.67]],
+    ru_cruiser: [[41, 8.3, 5.2, 0.67], [-38, 8.7, 6.0, 0.68]],
     jp_cruiser: [[7, 5.6, 13, 0.68], [-35, 4.8, 13, 0.68]],
     cn_changzheng: [[46, 9.15, 7.4, 0.72], [-84, 9.5, 5.8, 0.72], [72, 9, 6.1, 0.69]],
     us_titan: [[51, 7.75, 7.6, 0.77], [-43, 9.65, 11.6, 0.77], [1, 9.75, 12.2, 0.72]],
@@ -5000,6 +5040,67 @@
             aft.x - aft.length * 0.42, cy * 3.87, z + cz * 3.87, 0.46, steel);
         }
       }
+    } else if (f.id === 'us_cruiser' || f.id === 'ru_cruiser') {
+      const russian = f.id === 'ru_cruiser';
+      const metal = [0.52, 0.58, 0.65], glass = [0.12, 0.47, 0.80];
+      if (russian) {
+        for (const [x, length, diameter] of [[-38, 32, 20.6], [-10, 28, 22.6], [19, 33, 19.8], [40, 15, 17.4]]) {
+          drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, length, diameter, diameter, 0, hull, metal, 0.55, 0.43, 0, dmg);
+          drawModuleFlanges(P, x, 0, 0, length - 2, diameter + 0.18, metal, gold, 3);
+        }
+        drawPBRPart(P, meshBulgedDrum, -10, 0, 0, 0, 0, 0, 25, 25.6, 26.4,
+          0, hull, stripe, 0.58, 0.4, 0, dmg);
+        for (const [x, color] of [[-25.5, [0.86, 0.87, 0.90]], [-23.1, stripe], [-20.7, [0.57, 0.10, 0.13]]]) {
+          drawPBRPart(P, meshCyl, x, 0, 0, 0, 0, 0, 2.2, 23.0, 23.0, 1, color, metal, 0.57, 0.4);
+        }
+        drawPBRPart(P, meshOcta, -52, 0, 0, 0, 0, 0, 15, 17, 28, 0, hull, stripe, 0.60, 0.44, 0, dmg);
+      } else {
+        drawPBRPart(P, meshOcta, -1, 0, 0, 0, 0, 0, 99, 15.8, 20.2,
+          0, hull, stripe, 0.56, 0.39, 0, dmg);
+        drawTruss3D(P, -27, 27, -18, -0.7, 4.0, metal);
+        for (const side of [-1, 1]) {
+          drawSupportedSolarWing(P, -18, 2.8, side * 22.5, 21, 8.7, side * 0.13,
+            -18, 1.05, side * 22.5, sc, sb, gold, dmg);
+          drawStrut(P, -35, -1.0, side * 6.4, -49, -0.5, side * 12.5, 4.4, metal);
+          drawPBRPart(P, meshOcta, -50, 0, side * 14, 0, 0, 0, 15, 10.5, 11,
+            0, hull, stripe, 0.6, 0.42, 0, dmg);
+        }
+      }
+      const noseX = russian ? 51 : 53;
+      drawPBRPart(P, meshTaper, noseX - 3, 0, 0, 0, 0, 0, 9, 15.5, 17.6,
+        0, hull, stripe, 0.54, 0.40, 0, dmg);
+      drawDockingPort3D(P, noseX + 1.5, 0, 0, 8.6, hull, gold);
+      const bridgeY = russian ? 10.8 : 7.2;
+      drawPBRPart(P, meshCupola, 8, bridgeY, 0, 0, 0, 0, 15, 4.4, 9.8, 0, hull, stripe, 0.55, 0.36);
+      drawPBRPart(P, meshOcta, 9.5, bridgeY + 2.6, 0, 0, 0, 0, 9.2, 1.2, 6.4,
+        7, shade, metal, 0.6, 0.33, 0, 0, glass);
+      const engine = NEW_CRUISER_ENGINES[f.id];
+      for (const z of engine.lanes) {
+        drawPBRPart(P, meshCyl, engine.x + 5, 0, z, 0, 0, 0, 7.5, 7.6, 7.6, 1, metal, stripe, 0.77, 0.37);
+        drawPBRPart(P, meshNozzle, engine.x, 0, z, 0, 0, 0, engine.length, engine.diameter, engine.diameter,
+          5, shade, metal, 0.81, 0.39);
+        drawPBRPart(P, meshRing, engine.x - engine.length * 0.47, 0, z, 0, 0, 0, 1.65, engine.diameter, engine.diameter,
+          1, metal, gold, 0.76, 0.35);
+      }
+      for (const mount of secondaryMounts(f.id)) {
+        const [x, y, z, size, deck] = mount;
+        for (const side of [-1, 1]) {
+          drawPBRPart(P, meshOcta, x, deck - 2.15, side * z, 0, 0, 0, 8, 4.7, 8,
+            0, hull, stripe, 0.56, 0.4, 0, dmg);
+          drawTitanTurretFoundation(P, x, y, side * z, size, deck, hull, stripe);
+          drawSecondaryGroupMount(P, ship, side, mount, secYaw, hull, stripe, gold);
+        }
+      }
+      for (const [x, y, z, size] of CIWS_LAYOUT[f.id]) {
+        for (const side of [-1, 1]) {
+          const top = y - size * 0.73;
+          drawPBRPart(P, meshOcta, x, top - 1.65, side * z, 0, 0, Math.PI / 2, 3.3, 5.2, 5.2,
+            1, hull, stripe, 0.63, 0.39);
+        }
+      }
+      const [mx, my, mz, size] = CRUISER_MAIN_MOUNTS[f.id];
+      drawTitanTurretFoundation(P, mx, my, mz, size, russian ? 9.4 : 7.5, hull, stripe);
+      drawTurret3D(P, mx, my, mz, turretYaw, ship.primary, ship.recoil, stripe, gold, heatR, size, hull);
     } else if (f.id === 'jp_cruiser') {
       const alloy = [0.53, 0.61, 0.71];
       const ceramicWhite = [0.9, 0.91, 0.91], vermilion = [0.72, 0.075, 0.13];
@@ -6320,10 +6421,10 @@
   }
 
   function primaryMuzzle(ship) {
-    if (ship.faction === 'jp_cruiser' || ship.faction === 'cn_cruiser') {
+    if (CRUISER_MAIN_MOUNTS[ship.faction]) {
       const optical = ship.primary === 'laser' || ship.primary === 'plasma_beam';
       const reach = PRIMARY_MUZZLE_REACH[ship.primary] - (optical ? 0 : ship.recoil * 3.2);
-      return titanMuzzle(ship, ship.faction === 'cn_cruiser' ? TIANHENG_MAIN : JP_MAIN_MOUNT, ship.aimAngle, reach, 2.65);
+      return titanMuzzle(ship, CRUISER_MAIN_MOUNTS[ship.faction], ship.aimAngle, reach, 2.65);
     }
     const mounts = TITAN_TURRET_MOUNTS[ship.faction];
     if (!mounts) {
@@ -7669,6 +7770,8 @@
         us_carrier: [[71, -9, 7.8], [71, 9, 7.8]],
         cn_carrier: [[88, -9.4, 9.7], [88, 9.4, 9.7]],
         cn_cruiser: TIANHENG_ENGINES.lanes.map(z => [-TIANHENG_ENGINES.x + TIANHENG_ENGINES.length / 2, z, TIANHENG_ENGINES.diameter * 0.83]),
+        us_cruiser: NEW_CRUISER_ENGINES.us_cruiser.lanes.map(z => [-NEW_CRUISER_ENGINES.us_cruiser.x + NEW_CRUISER_ENGINES.us_cruiser.length / 2, z, NEW_CRUISER_ENGINES.us_cruiser.diameter * 0.83]),
+        ru_cruiser: NEW_CRUISER_ENGINES.ru_cruiser.lanes.map(z => [-NEW_CRUISER_ENGINES.ru_cruiser.x + NEW_CRUISER_ENGINES.ru_cruiser.length / 2, z, NEW_CRUISER_ENGINES.ru_cruiser.diameter * 0.83]),
         jp_cruiser: JP_ENGINES.map(({ x, z, yaw, length, diameter }) => [
           -x + Math.cos(yaw) * length * 0.5, z + Math.sin(yaw) * length * 0.5, diameter * 0.83, yaw, 0.86
         ]),
@@ -8177,7 +8280,7 @@
   };
 
   const TIER_TAGS = {
-    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', ru_carrier: 'CV-I', us_carrier: 'CV-I', cn_carrier: 'CV-I', cn_cruiser: 'CA-I',
+    cn: 'V', us: 'IX', ru: 'M', eu: 'X', jp_cruiser: 'CA-I', us_cruiser: 'CA-I', ru_cruiser: 'CA-I', ru_carrier: 'CV-I', us_carrier: 'CV-I', cn_carrier: 'CV-I', cn_cruiser: 'CA-I',
     cn_changzheng: 'BB-I', us_titan: 'T-I', ru_mir: 'BB-I', eu_titan: 'T-I'
   };
   function flagStar(x, y, radius, rotation = 0) {
